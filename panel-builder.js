@@ -7,7 +7,18 @@
     { id: 'chint', name: 'شينت (CHINT)', origin: 'صيني (درجة أولى)', mult: 0.75, color: '#f59e0b' }
   ];
 
-  function toggleCleanHome(showProducts) {
+  function detectBrandOrigin(text) {
+    var t = (text || '').toLowerCase();
+    if (t.indexOf('schneider') !== -1 || t.indexOf('شنايدر') !== -1 || t.indexOf('lc1') !== -1) return 'شنايدر (Schneider) — فرنسي / أوروبي';
+    if (t.indexOf('siemens') !== -1 || t.indexOf('سيمنس') !== -1 || t.indexOf('3rt') !== -1) return 'سيمنس (Siemens) — ألماني';
+    if (t.indexOf('abb') !== -1 || t.indexOf('ايه بي بي') !== -1) return 'إيه بي بي (ABB) — سويسري / أوروبي';
+    if (t.indexOf('lovato') !== -1 || t.indexOf('لوفاتو') !== -1) return 'لوفاتو (Lovato) — إيطالي';
+    if (t.indexOf('chint') !== -1 || t.indexOf('شينت') !== -1 || t.indexOf('nc1') !== -1) return 'شينت (CHINT) — صيني درجة أولى';
+    if (t.indexOf('السويدي') !== -1 || t.indexOf('elsewedy') !== -1) return 'السويدي للكابلات — صناعة مصرية';
+    return 'ماركة معتمدة (أوروبي / صيني درجة أولى)';
+  }
+
+  function setHomeView(showProducts) {
     var grids = document.querySelectorAll('.product-grid, #productGrid, #grid');
     var hint = document.getElementById('clean-search-hint');
     for (var i = 0; i < grids.length; i++) {
@@ -17,90 +28,109 @@
   }
 
   function startTools() {
-    if (document.getElementById('magid-pro-bar')) return;
+    if (document.getElementById('magid-tools-ready')) return;
+    var marker = document.createElement('div');
+    marker.id = 'magid-tools-ready';
+    marker.style.display = 'none';
+    document.body.appendChild(marker);
 
-    var bar = document.createElement('div');
-    bar.id = 'magid-pro-bar';
-    bar.dir = 'rtl';
-    bar.style.cssText = 'display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:12px;background:#0b1120;border-bottom:2px solid #f59e0b;position:sticky;top:0;z-index:9999;';
+    // إضافة الأزرار بشكل شيك داخل شريط الفلاتر والأقسام
+    var filterBar = document.querySelector('.filters, .filter-row, .cat-bar') || document.querySelector('.filter-btn').parentNode;
+    if (filterBar) {
+      var homeBtn = document.createElement('button');
+      homeBtn.type = 'button';
+      homeBtn.className = 'filter-btn';
+      homeBtn.textContent = '🏠 الرئيسية';
+      homeBtn.style.cssText = 'background:#1e293b;color:#fbbf24;border:1px solid #fbbf24;font-weight:bold;cursor:pointer;';
+      homeBtn.onclick = function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var inputs = document.querySelectorAll('input[type="text"], input[type="search"]');
+        for (var i = 0; i < inputs.length; i++) {
+          if (inputs[i].id !== 'pb-hp') inputs[i].value = '';
+        }
+        setHomeView(false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
 
-    var btnHome = document.createElement('button');
-    btnHome.textContent = '🏠 الصفحة الرئيسية';
-    btnHome.style.cssText = 'background:#1e293b;color:#fff;font-weight:bold;border:1px solid #475569;border-radius:10px;padding:10px 16px;cursor:pointer;font-size:14px;';
-    btnHome.onclick = function() {
-      var inp = document.querySelector('input[type="text"], input[type="search"]');
-      if (inp) {
-        inp.value = '';
-        inp.dispatchEvent(new Event('input', { bubbles: true }));
-      }
-      toggleCleanHome(false);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
+      var panelBtn = document.createElement('button');
+      panelBtn.type = 'button';
+      panelBtn.className = 'filter-btn';
+      panelBtn.textContent = '⚡ تجميع لوحات';
+      panelBtn.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;border:none;font-weight:800;cursor:pointer;';
+      panelBtn.onclick = function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        document.getElementById('pb-hp').value = '';
+        document.getElementById('pb-out').innerHTML = '<div style="text-align:center;color:#94a3b8;padding:20px;">اكتب القدرة بالحصان في الخانة أعلاه ثم اضغط على زر حساب المقايسة</div>';
+        document.getElementById('pbModal').style.display = 'block';
+      };
 
-    var btnPanel = document.createElement('button');
-    btnPanel.textContent = '⚡ تجميع لوحات';
-    btnPanel.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;font-weight:800;border:none;border-radius:10px;padding:10px 18px;cursor:pointer;font-size:14px;';
-    btnPanel.onclick = function() {
-      document.getElementById('pb-hp').value = '';
-      document.getElementById('pb-out').innerHTML = '<div style="text-align:center;color:#94a3b8;padding:20px;font-size:14px;">اكتب القدرة بالحصان في الخانة أعلاه ثم اضغط على زر حساب المقايسة</div>';
-      document.getElementById('pbModal').style.display = 'block';
-    };
+      var catBtn = document.createElement('button');
+      catBtn.type = 'button';
+      catBtn.className = 'filter-btn';
+      catBtn.textContent = '📚 الكتالوجات';
+      catBtn.style.cssText = 'background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;border:none;font-weight:800;cursor:pointer;';
+      catBtn.onclick = function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        document.getElementById('catModal').style.display = 'block';
+      };
 
-    var btnCat = document.createElement('button');
-    btnCat.textContent = '📚 الكتالوجات الفنية';
-    btnCat.style.cssText = 'background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;font-weight:800;border:none;border-radius:10px;padding:10px 18px;cursor:pointer;font-size:14px;';
-    btnCat.onclick = function() {
-      document.getElementById('catModal').style.display = 'block';
-    };
+      filterBar.insertBefore(catBtn, filterBar.firstChild);
+      filterBar.insertBefore(panelBtn, filterBar.firstChild);
+      filterBar.insertBefore(homeBtn, filterBar.firstChild);
+    }
 
-    bar.appendChild(btnHome);
-    bar.appendChild(btnPanel);
-    bar.appendChild(btnCat);
-    document.body.insertBefore(bar, document.body.firstChild);
-
-    // إخفاء زحمة المنتجات في الواجهة الرئيسية وإظهارها عند البحث فقط
+    // صندوق الترحيب الهادئ في الواجهة الرئيسية
     var hintBox = document.createElement('div');
     hintBox.id = 'clean-search-hint';
     hintBox.dir = 'rtl';
-    hintBox.style.cssText = 'max-width:650px;margin:25px auto;padding:25px;text-align:center;background:#0f172a;border:1px dashed #334155;border-radius:16px;color:#cbd5e1;';
-    hintBox.innerHTML = '<div style="font-size:36px;margin-bottom:10px;">🔍</div><h3 style="color:#fbbf24;margin-bottom:8px;">ابحث بالاسم أو الماركة</h3><p style="font-size:14px;color:#94a3b8;">اكتب في شريط البحث أعلاه لعرض المنتجات والأسعار فوراً.</p>';
+    hintBox.style.cssText = 'max-width:650px;margin:20px auto;padding:22px;text-align:center;background:#0f172a;border:1px dashed #334155;border-radius:16px;color:#cbd5e1;';
+    hintBox.innerHTML = '<div style="font-size:32px;margin-bottom:8px;">🔍</div><h3 style="color:#fbbf24;margin-bottom:6px;font-size:17px;">ابحث عن أي معدة أو اختر قسماً</h3><p style="font-size:13px;color:#94a3b8;">اكتب اسم المعدة في البحث (مثل: قاطع، كونتاكتور، كابل) أو اختر من الأقسام أعلاه لعرض المنتجات والأسعار.</p>';
 
     var firstGrid = document.querySelector('.product-grid, #productGrid, #grid');
     if (firstGrid && firstGrid.parentNode) {
       firstGrid.parentNode.insertBefore(hintBox, firstGrid);
-      toggleCleanHome(false);
+      setHomeView(false);
     }
 
-    var searchInputs = document.querySelectorAll('input[type="text"], input[type="search"]');
-    for (var s = 0; s < searchInputs.length; s++) {
-      searchInputs[s].addEventListener('input', function(e) {
-        if (e.target.id === 'pb-hp') return;
-        var val = e.target.value.trim();
-        toggleCleanHome(val.length > 0);
-      });
-    }
-
-    var filterBtns = document.querySelectorAll('.filter-btn');
-    for (var f = 0; f < filterBtns.length; f++) {
-      filterBtns[f].addEventListener('click', function() {
-        toggleCleanHome(true);
-      });
+    // تفعيل العرض تلقائياً عند الكتابة أو اختيار قسم
+    var allFilters = document.querySelectorAll('.filter-btn');
+    for (var f = 0; f < allFilters.length; f++) {
+      if (allFilters[f].textContent.indexOf('الرئيسية') === -1 && allFilters[f].textContent.indexOf('تجميع') === -1 && allFilters[f].textContent.indexOf('الكتالوجات') === -1) {
+        allFilters[f].addEventListener('click', function() { setHomeView(true); });
+      }
     }
 
     setInterval(function() {
-      var imgs = document.querySelectorAll('img');
-      for (var i = 0; i < imgs.length; i++) {
-        var img = imgs[i];
-        if (!img.dataset.fixed && (img.naturalWidth === 0 || img.src.indexOf('no-img') !== -1)) {
-          img.dataset.fixed = '1';
-          var box = document.createElement('div');
-          box.style.cssText = 'background:linear-gradient(135deg,#1e293b,#0f172a);height:95px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:34px;margin-bottom:8px;border:1px solid #334155;';
-          box.textContent = '⚡';
-          if (img.parentNode) img.parentNode.replaceChild(box, img);
+      // مراقبة مربع البحث لإظهار النتائج فوراً
+      var inputs = document.querySelectorAll('input[type="text"], input[type="search"]');
+      for (var i = 0; i < inputs.length; i++) {
+        if (inputs[i].id !== 'pb-hp' && inputs[i].value.trim().length > 0) {
+          setHomeView(true);
         }
       }
-    }, 1000);
 
+      // إضافة الماركة والصناعة تلقائياً داخل نافذة مواصفات المنتج عند فتحها
+      var modals = document.querySelectorAll('.modal, [id*="modal"], [class*="modal"]');
+      for (var m = 0; m < modals.length; m++) {
+        var mod = modals[m];
+        if (mod.id === 'pbModal' || mod.id === 'catModal') continue;
+        if (mod.offsetParent !== null && !mod.querySelector('.auto-brand-tag')) {
+          var box = mod.querySelector('.modal-content, .modal-box, div');
+          if (box && box.textContent.trim().length > 10) {
+            var tag = document.createElement('div');
+            tag.className = 'auto-brand-tag';
+            tag.style.cssText = 'background:#1e293b;border-right:4px solid #fbbf24;color:#fbbf24;padding:8px 12px;border-radius:8px;margin:10px 0;font-size:13px;font-weight:bold;';
+            tag.textContent = '🏷️ الماركة والصناعة: ' + detectBrandOrigin(box.textContent);
+            var btn = box.querySelector('button');
+            if (btn && btn.parentNode) btn.parentNode.insertBefore(tag, btn);
+            else box.appendChild(tag);
+          }
+        }
+      }
+    }, 600);
     var pbModal = document.createElement('div');
     pbModal.id = 'pbModal';
     pbModal.dir = 'rtl';
@@ -172,6 +202,7 @@
     pbBox.appendChild(outDiv);
     pbModal.appendChild(pbBox);
     document.body.appendChild(pbModal);
+
     var catModal = document.createElement('div');
     catModal.id = 'catModal';
     catModal.dir = 'rtl';
@@ -189,12 +220,8 @@
     catTitle.textContent = '📚 مكتبة الكتالوجات الفنية المعتمدة (PDF)';
     catTitle.style.cssText = 'color:#38bdf8;margin-bottom:8px;font-size:20px;';
 
-    var catDesc = document.createElement('p');
-    catDesc.textContent = 'تصفح وحمّل الكتالوجات الفنية الرسمية لكل ماركة للتعرف على الجداول الهندسية وأبعاد القواطع والكونتاكتورات:';
-    catDesc.style.cssText = 'color:#94a3b8;font-size:13px;margin-bottom:15px;';
-
     var catGrid = document.createElement('div');
-    catGrid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;';
+    catGrid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:15px;';
 
     var catalogs = [
       { title: 'كتالوج شنايدر إلكتريك (Schneider)', desc: 'قواطع Acti9 / NSX وكونتاكتورات TeSys', url: 'https://se.com', color: '#10b981' },
@@ -208,22 +235,18 @@
     for (var c = 0; c < catalogs.length; c++) {
       (function(cat) {
         var card = document.createElement('div');
-        card.style.cssText = 'background:#1e293b;border:1px solid #334155;border-right:4px solid ' + cat.color + ';border-radius:10px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;';
-
+        card.style.cssText = 'background:#1e293b;border:1px solid #334155;border-right:4px solid ' + cat.color + ';border-radius:10px;padding:12px;';
         var h = document.createElement('div');
         h.textContent = cat.title;
         h.style.cssText = 'font-weight:bold;color:#fff;font-size:14px;margin-bottom:5px;';
-
         var d = document.createElement('div');
         d.textContent = cat.desc;
         d.style.cssText = 'font-size:12px;color:#94a3b8;margin-bottom:10px;';
-
         var link = document.createElement('a');
         link.href = cat.url;
         link.target = '_blank';
-        link.textContent = '📥 فتح / تحميل الكتالوج';
+        link.textContent = '📥 فتح الكتالوج الرسمي';
         link.style.cssText = 'display:block;text-align:center;background:#0284c7;color:#fff;text-decoration:none;padding:8px;border-radius:8px;font-size:13px;font-weight:bold;';
-
         card.appendChild(h);
         card.appendChild(d);
         card.appendChild(link);
@@ -233,7 +256,6 @@
 
     catBox.appendChild(closeCat);
     catBox.appendChild(catTitle);
-    catBox.appendChild(catDesc);
     catBox.appendChild(catGrid);
     catModal.appendChild(catBox);
     document.body.appendChild(catModal);
@@ -243,7 +265,7 @@
     var rawHp = document.getElementById('pb-hp').value.trim();
     var out = document.getElementById('pb-out');
     if (!rawHp || parseFloat(rawHp) <= 0) {
-      out.innerHTML = '<div style="text-align:center;color:#fbbf24;padding:15px;font-size:14px;">⚠️ من فضلك اكتب قدرة المحرك بالحصان أولاً (مثال: 5 أو 15 أو 30) ثم اضغط حساب.</div>';
+      out.innerHTML = '<div style="text-align:center;color:#fbbf24;padding:15px;">⚠️ من فضلك اكتب قدرة المحرك بالحصان أولاً ثم اضغط حساب.</div>';
       return;
     }
 
@@ -266,14 +288,9 @@
     var boxDim = starter === 'dol'
       ? (hp <= 7.5 ? '40 × 30 × 20 سم' : '50 × 40 × 20 سم')
       : (hp <= 25 ? '60 × 40 × 25 سم' : hp <= 60 ? '80 × 60 × 25 سم' : '100 × 80 × 30 سم');
-    var boxOrigin = hp <= 25 ? 'صناعة مصرية (صاج مجلفن مدهون الكتروستاتيك)' : 'صناعة تركية / مستورد (صاج معالج 2 مم)';
+    var boxOrigin = hp <= 25 ? 'صناعة مصرية' : 'صناعة تركية / مستورد';
 
     out.innerHTML = '';
-
-    var summary = document.createElement('div');
-    summary.style.cssText = 'background:#1e293b;padding:12px;border-radius:10px;border-right:4px solid #fbbf24;margin-bottom:15px;font-size:13px;line-height:1.7;';
-    summary.textContent = '📋 مقايسة لوحة (' + hp + ' حصان - ' + (starter === 'dol' ? 'بدء مباشر DOL' : 'ستار دلتا') + ') | التيار المقنن: ~' + amp + ' أمبير';
-    out.appendChild(summary);
 
     for (var i = 0; i < brandsInfo.length; i++) {
       var b = brandsInfo[i];
@@ -285,32 +302,28 @@
       var pTimer = Math.round(14 * b.mult);
       var pOverload = Math.round((11 + hp * 1.1) * b.mult);
       var pBox = hp <= 7.5 ? 25 : hp <= 25 ? 45 : hp <= 60 ? 85 : 140;
-      var pLamps = 6;
-      var pPush = 8;
 
       var bom = [
         { name: 'لوحة صاج فارغة مقاس ' + boxDim, origin: boxOrigin, qty: '1 لوحة', price: pBox },
-        { name: 'قاطع رئيسي 3 فاز ' + breakerAmp + ' أمبير', origin: b.name + ' — ' + b.origin, qty: '1 قطعة', price: pBreaker }
+        { name: 'قاطع رئيسي 3 فاز ' + breakerAmp + ' أمبير', origin: b.name + ' (' + b.origin + ')', qty: '1 قطعة', price: pBreaker }
       ];
 
       if (starter === 'dol') {
-        bom.push({ name: 'كونتاكتور رئيسي ' + contactorAmp + ' أمبير كويل 220V', origin: b.name + ' — ' + b.origin, qty: '1 قطعة', price: pCont });
+        bom.push({ name: 'كونتاكتور رئيسي ' + contactorAmp + ' أمبير كويل 220V', origin: b.name + ' (' + b.origin + ')', qty: '1 قطعة', price: pCont });
       } else {
-        bom.push({ name: 'كونتاكتور رئيسي + دلتا ' + contactorAmp + ' أمبير كويل 220V', origin: b.name + ' — ' + b.origin, qty: '2 قطعة', price: pCont * 2 });
-        bom.push({ name: 'كونتاكتور ستار ' + starAmp + ' أمبير كويل 220V', origin: b.name + ' — ' + b.origin, qty: '1 قطعة', price: pStar });
-        bom.push({ name: 'تايمر ستار دلتا إلكتروني 220V', origin: b.name + ' — ' + b.origin, qty: '1 قطعة', price: pTimer });
+        bom.push({ name: 'كونتاكتور رئيسي + دلتا ' + contactorAmp + ' أمبير كويل 220V', origin: b.name + ' (' + b.origin + ')', qty: '2 قطعة', price: pCont * 2 });
+        bom.push({ name: 'كونتاكتور ستار ' + starAmp + ' أمبير كويل 220V', origin: b.name + ' (' + b.origin + ')', qty: '1 قطعة', price: pStar });
+        bom.push({ name: 'تايمر ستار دلتا إلكتروني 220V', origin: b.name + ' (' + b.origin + ')', qty: '1 قطعة', price: pTimer });
       }
 
-      bom.push({ name: 'أوفرلود حراري (' + Math.floor(amp * 0.8) + ' - ' + Math.ceil(amp * 1.2) + ') أمبير', origin: b.name + ' — ' + b.origin, qty: '1 قطعة', price: pOverload });
-      bom.push({ name: 'لمبات بيان إشارة (الألوان: أحمر + أصفر + أخضر)', origin: b.name + ' / مستورد درجة أولى', qty: '3 لمبات', price: pLamps });
-      bom.push({ name: 'مفاتيح بوش بوتن (تشغيل أخضر ON + إيقاف أحمر OFF)', origin: b.name + ' / مستورد درجة أولى', qty: '2 مفتاح', price: pPush });
-      bom.push({ name: 'كابل باور نحاس معتمد مقاس ' + cableSize, origin: 'السويدي للكابلات — صناعة مصرية', qty: powerMeters + ' متر', price: pPowerCable });
-      bom.push({ name: 'سلك كنترول مرن 1.5 مم (أحمر وأزرق)', origin: 'السويدي للكابلات — صناعة مصرية', qty: ctrlRolls, price: pCtrlWire });
+      bom.push({ name: 'أوفرلود حراري (' + Math.floor(amp * 0.8) + ' - ' + Math.ceil(amp * 1.2) + ') أمبير', origin: b.name + ' (' + b.origin + ')', qty: '1 قطعة', price: pOverload });
+      bom.push({ name: 'لمبات بيان إشارة (أحمر + أصفر + أخضر)', origin: b.name + ' / مستورد', qty: '3 لمبات', price: 6 });
+      bom.push({ name: 'مفاتيح بوش بوتن (تشغيل أخضر + إيقاف أحمر)', origin: b.name + ' / مستورد', qty: '2 مفتاح', price: 8 });
+      bom.push({ name: 'كابل باور نحاس معتمد مقاس ' + cableSize, origin: 'السويدي للكابلات (مصري)', qty: powerMeters + ' متر', price: pPowerCable });
+      bom.push({ name: 'سلك كنترول مرن 1.5 مم', origin: 'السويدي للكابلات (مصري)', qty: ctrlRolls, price: pCtrlWire });
 
       var totalPi = 0;
-      for (var x = 0; x < bom.length; x++) {
-        totalPi += bom[x].price;
-      }
+      for (var x = 0; x < bom.length; x++) totalPi += bom[x].price;
 
       var card = document.createElement('div');
       card.style.cssText = 'background:#111827;border:1px solid #334155;border-radius:12px;padding:15px;margin-bottom:18px;';
@@ -320,7 +333,7 @@
 
       var bTitle = document.createElement('div');
       bTitle.style.cssText = 'font-weight:bold;color:' + b.color + ';font-size:16px;';
-      bTitle.textContent = 'مكونات ماركة: ' + b.name + ' (' + b.origin + ')';
+      bTitle.textContent = 'مكونات ماركة: ' + b.name + ' — ' + b.origin;
 
       var bPrice = document.createElement('div');
       bPrice.style.cssText = 'color:#fbbf24;font-weight:bold;font-size:17px;';
@@ -338,7 +351,7 @@
 
       var thead = document.createElement('thead');
       var trH = document.createElement('tr');
-      var headers = ['م', 'القطعة والمواصفة', 'الصناعة / الماركة', 'الكمية / العدد', 'السعر (π)'];
+      var headers = ['م', 'القطعة والمواصفة', 'الصناعة / الماركة', 'الكمية', 'السعر (π)'];
       for (var h = 0; h < headers.length; h++) {
         var th = document.createElement('th');
         th.textContent = headers[h];
@@ -349,7 +362,7 @@
       tbl.appendChild(thead);
 
       var tbody = document.createElement('tbody');
-      var shareLines = ['⚡ مقايسة لوحة تحكم ' + hp + ' حصان (' + (starter === 'dol' ? 'بدء مباشر' : 'ستار دلتا') + ')', '🏷️ الماركة: ' + b.name + ' (' + b.origin + ')', '------------------------'];
+      var shareLines = ['⚡ مقايسة لوحة ' + hp + ' حصان (' + b.name + ')', '------------------------'];
 
       for (var r = 0; r < bom.length; r++) {
         var item = bom[r];
@@ -363,7 +376,7 @@
           tr.appendChild(td);
         }
         tbody.appendChild(tr);
-        shareLines.push((r + 1) + '. ' + item.name + ' | الصناعة: ' + item.origin + ' | الكمية: ' + item.qty + ' | السعر: ' + item.price + ' Pi');
+        shareLines.push((r + 1) + '. ' + item.name + ' | ' + item.origin + ' | ' + item.qty + ' | ' + item.price + ' Pi');
       }
 
       var trFoot = document.createElement('tr');
@@ -381,8 +394,7 @@
       card.appendChild(tableWrap);
 
       shareLines.push('------------------------');
-      shareLines.push('💰 الإجمالي النهائي: ' + totalPi + ' Pi');
-      shareLines.push('🏪 متجر Magid Shop');
+      shareLines.push('💰 الإجمالي: ' + totalPi + ' Pi — متجر Magid Shop');
       var shareText = shareLines.join('\n');
 
       var btnRow = document.createElement('div');
@@ -410,7 +422,7 @@
             navigator.share({ title: 'مقايسة لوحة ' + hp + ' حصان', text: textToShare }).catch(function() {});
           } else if (navigator.clipboard) {
             navigator.clipboard.writeText(textToShare);
-            alert('✅ تم نسخ المقايسة بالكامل للحافظة، يمكنك لصقها ومشاركتها في واتساب أو أي تطبيق!');
+            alert('✅ تم نسخ المقايسة بالكامل للحافظة، يمكنك لصقها ومشاركتها في واتساب!');
           } else {
             prompt('انسخ المقايسة للمشاركة:', textToShare);
           }
