@@ -175,7 +175,7 @@ function getDetailedEngineeringSpecs(titleText) {
     closeX.onclick = function(ev) {
       ev.preventDefault();
       ev.stopPropagation();
-      dsModal.style.display = 'none';
+     if (window.goCleanHome) window.goCleanHome(); else dsModal.style.display = 'none';
     };
 
     var contentDiv = document.createElement('div');
@@ -286,7 +286,53 @@ function getDetailedEngineeringSpecs(titleText) {
     marker.id = 'magid-tools-ready';
     marker.style.display = 'none';
     document.body.appendChild(marker);
+// دالة شاملة تغلق أي نافذة مفتوحة وتعيدك للواجهة الرئيسية فوراً
+    window.goCleanHome = function() {
+      var ids = ['exactDsModal', 'pbModal', 'catModal'];
+      for (var i = 0; i < ids.length; i++) {
+        var el = document.getElementById(ids[i]);
+        if (el) el.style.display = 'none';
+      }
+      var allModals = document.querySelectorAll('.modal, [id*="modal"], [class*="modal"]');
+      for (var m = 0; m < allModals.length; m++) {
+        if (allModals[m].style) allModals[m].style.display = 'none';
+      }
+      var inputs = document.querySelectorAll('input[type="text"], input[type="search"]');
+      for (var k = 0; k < inputs.length; k++) {
+        if (inputs[k].id !== 'pb-hp') inputs[k].value = '';
+      }
+      var dd = document.getElementById('magid-search-dd');
+      if (dd) dd.style.display = 'none';
+      setHomeView(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
 
+    // شريط علوي ثابت يظهر دائماً فوق كل النوافذ لسهولة الرجوع للرئيسية
+    if (!document.getElementById('top-fixed-home-bar')) {
+      var topBar = document.createElement('div');
+      topBar.id = 'top-fixed-home-bar';
+      topBar.dir = 'rtl';
+      topBar.style.cssText = 'position:sticky;top:0;left:0;right:0;background:#0b1120;border-bottom:2px solid #f59e0b;padding:8px 15px;display:flex;justify-content:space-between;align-items:center;z-index:100001;box-shadow:0 4px 12px rgba(0,0,0,0.6);';
+      
+      var homeFixedBtn = document.createElement('button');
+      homeFixedBtn.type = 'button';
+      homeFixedBtn.className = 'no-datasheet-trigger';
+      homeFixedBtn.textContent = '🏠 الصفحة الرئيسية';
+      homeFixedBtn.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;font-weight:800;border:none;border-radius:8px;padding:7px 16px;cursor:pointer;font-size:14px;';
+      homeFixedBtn.onclick = function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        window.goCleanHome();
+      };
+
+      var titleSpan = document.createElement('span');
+      titleSpan.textContent = '⚡ Magid Shop';
+      titleSpan.style.cssText = 'color:#fbbf24;font-weight:bold;font-size:15px;';
+
+      topBar.appendChild(titleSpan);
+      topBar.appendChild(homeFixedBtn);
+      document.body.insertBefore(topBar, document.body.firstChild);
+    }
     document.addEventListener('click', function(e) {
       var target = e.target;
       if (target && target.classList && target.classList.contains('no-datasheet-trigger')) return;
