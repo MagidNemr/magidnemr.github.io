@@ -287,26 +287,7 @@ function getDetailedEngineeringSpecs(titleText) {
     marker.style.display = 'none';
     document.body.appendChild(marker);
 // دالة شاملة تغلق أي نافذة مفتوحة وتعيدك للواجهة الرئيسية فوراً
-    window.goCleanHome = function() {
-      var ids = ['exactDsModal', 'pbModal', 'catModal'];
-      for (var i = 0; i < ids.length; i++) {
-        var el = document.getElementById(ids[i]);
-        if (el) el.style.display = 'none';
-      }
-      var allModals = document.querySelectorAll('.modal, [id*="modal"], [class*="modal"]');
-      for (var m = 0; m < allModals.length; m++) {
-        if (allModals[m].style) allModals[m].style.display = 'none';
-      }
-      var inputs = document.querySelectorAll('input[type="text"], input[type="search"]');
-      for (var k = 0; k < inputs.length; k++) {
-        if (inputs[k].id !== 'pb-hp') inputs[k].value = '';
-      }
-      var dd = document.getElementById('magid-search-dd');
-      if (dd) dd.style.display = 'none';
-      setHomeView(false);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
-
+   if (window.goCleanHome) window.goCleanHome(); else dsModal.style.display = 'none';
     // شريط علوي ثابت يظهر دائماً فوق كل النوافذ لسهولة الرجوع للرئيسية
     if (!document.getElementById('top-fixed-home-bar')) {
       var topBar = document.createElement('div');
