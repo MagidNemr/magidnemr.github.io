@@ -63,7 +63,7 @@
     hintBox.id = 'clean-search-hint';
     hintBox.dir = 'rtl';
     hintBox.style.cssText = 'max-width:650px;margin:25px auto;padding:25px;text-align:center;background:#0f172a;border:1px dashed #334155;border-radius:16px;color:#cbd5e1;';
-    hintBox.innerHTML = '<div style="font-size:36px;margin-bottom:10px;">🔍</div><h3 style="color:#fbbf24;margin-bottom:8px;">ابحث بالاسم أو الماركة</h3><p style="font-size:14px;color:#94a3b8;">اكتب في شريط البحث أعلاه  لعرض المنتجات والأسعار فوراً دون ازدحام.</p>';
+    hintBox.innerHTML = '<div style="font-size:36px;margin-bottom:10px;">🔍</div><h3 style="color:#fbbf24;margin-bottom:8px;">ابحث بالاسم أو الماركة</h3><p style="font-size:14px;color:#94a3b8;">اكتب في شريط البحث أعلاه لعرض المنتجات والأسعار فوراً.</p>';
 
     var firstGrid = document.querySelector('.product-grid, #productGrid, #grid');
     if (firstGrid && firstGrid.parentNode) {
