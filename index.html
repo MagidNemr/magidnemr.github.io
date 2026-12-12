@@ -76,6 +76,27 @@
   .nav-tab { background: none; border: none; color: #94a3b8; display: flex; flex-direction: column; align-items: center; font-size: 11.5px; cursor: pointer; padding: 6px 14px; border-radius: 12px; text-decoration: none; position: relative; }
   .nav-tab.active { background: #fbbf24; color: #000; font-weight: bold; }
   .cart-badge { position: absolute; top: 2px; left: 8px; background: #ef4444; color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 10px; }
+/* تنسيق متجاوب ومريح لشاشات الموبايل */
+@media (max-width: 768px) {
+  body { font-size: 16px; }
+  .navbar { padding: 12px 15px; flex-wrap: wrap; gap: 10px; }
+  .brand-box h1 { font-size: 20px; }
+  .hero { padding: 20px 15px; margin: 10px; }
+  .hero h2 { font-size: 22px; }
+  .hero p { font-size: 14px; }
+  .product-grid { 
+    grid-template-columns: repeat(2, 1fr) !important; 
+    gap: 12px !important; 
+    padding: 10px !important; 
+  }
+  .product-card { padding: 12px !important; }
+  .p-title { font-size: 15px !important; line-height: 1.4; }
+  .p-desc { font-size: 12px !important; }
+  .price { font-size: 17px !important; }
+  .card-foot button { padding: 8px 10px !important; font-size: 12px !important; }
+  .filter-btn { padding: 8px 14px !important; font-size: 13px !important; }
+  .bottom-nav button { font-size: 13px !important; padding: 10px 5px !important; }
+}
 </style>
 </head>
 <body>
@@ -227,14 +248,19 @@ function searchDB(q) {
 }
 // 1. دالة جلب الصورة الأصلية للموديل تلقائياً
 function getProductVisual(item) {
-  var modelCode = encodeURIComponent((item.b || '') + ' ' + (item.s || '') + ' ' + (item.t || '').split('(')[0]);
-  // استخدام محرك بحث الصور لجلب صورة المنتج الحقيقية بناءً على كود الموديل
-  var realImgUrl = "https://bing.net" + modelCode + "&w=250&h=250&c=7&rs=1&p=0";
+  var title = (item.t || '').toLowerCase();
+  var bg = '#1e293b';
+  var icon = '⚡';
+  if (title.includes('سلك') || title.includes('كابل')) { icon = '🔌'; bg = '#1e3a8a'; }
+  else if (title.includes('قاطع') || title.includes('كونتاكتور')) { icon = '🎛️'; bg = '#312e81'; }
+  else if (title.includes('محول') || title.includes('لوحة')) { icon = '🔋'; bg = '#064e3b'; }
+  else if (title.includes('شمسية') || title.includes('طاقة')) { icon = '☀️'; bg = '#78350f'; }
+  else if (title.includes('عداد') || title.includes('قياس')) { icon = '📟'; bg = '#4c1d95'; }
 
-  return `<div class="p-img-box" style="background:#ffffff; border-radius:8px; padding:6px; display:flex; justify-content:center; align-items:center; height:120px; overflow:hidden;">
-    <img src="${realImgUrl}" alt="${item.t}" loading="lazy" style="max-height:100%; max-width:100%; object-fit:contain;" 
-         onerror="this.onerror=null; this.src='https://bing.net';">
-  </div>`;
+  return '<div class="img-box" style="background: linear-gradient(135deg, ' + bg + ', #0f172a); border-radius:10px; height:110px; display:flex; flex-direction:column; align-items:center; justify-content:center; margin-bottom:10px; border:1px solid rgba(255,255,255,0.1);">' +
+    '<span style="font-size:38px; margin-bottom:5px;">' + icon + '</span>' +
+    '<span style="font-size:11px; color:#94a3b8; font-weight:bold;">' + (item.b || 'Magid Shop') + '</span>' +
+  '</div>';
 }
 
 // 2. دالة فتح المواصفات وتشغيل رابط الـ PDF بشكل مضمون
