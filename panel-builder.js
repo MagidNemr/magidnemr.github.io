@@ -63,7 +63,51 @@
       { brand: 'شينت (CHINT)', origin: 'صيني درجة أولى', model: 'CHINT-PRO-' + amp }
     ];
   }
+function getDetailedEngineeringSpecs(titleText) {
+    var t = (titleText || '').toLowerCase();
+    var ampMatch = t.match(/(\d+)\s*(أمبير|امبير|a\b)/);
+    var amp = ampMatch ? parseInt(ampMatch[1], 10) : 12;
 
+    if (t.indexOf('كونتاكتور') !== -1 || t.indexOf('contactor') !== -1) {
+      var ac1 = Math.round(amp * 2.1);
+      var kw400 = (amp * 0.45).toFixed(1);
+      var hp400 = Math.round((amp * 0.62) * 2) / 2;
+      var kw220 = (amp * 0.22).toFixed(1);
+      return '<div style="background:#0b1120;border:1px solid #10b981;border-radius:10px;padding:12px;margin-bottom:14px;">' +
+        '<div style="color:#10b981;font-weight:bold;font-size:14px;margin-bottom:8px;">📊 الجداول الهندسية المعتمدة (IEC 60947-4-1):</div>' +
+        '<table style="width:100%;border-collapse:collapse;font-size:13px;text-align:right;">' +
+        '<tr><td style="padding:6px;border:1px solid #1e293b;color:#94a3b8;">تيار أحمال المحركات (AC-3 @ 400V)</td><td style="padding:6px;border:1px solid #1e293b;color:#fbbf24;font-weight:bold;">' + amp + ' أمبير (A)</td></tr>' +
+        '<tr><td style="padding:6px;border:1px solid #1e293b;color:#94a3b8;">تيار أحمال الإنارة والسخانات (AC-1)</td><td style="padding:6px;border:1px solid #1e293b;color:#38bdf8;font-weight:bold;">' + ac1 + ' أمبير (A)</td></tr>' +
+        '<tr><td style="padding:6px;border:1px solid #1e293b;color:#94a3b8;">القدرة المقننة بالحصان (3 فاز 380V)</td><td style="padding:6px;border:1px solid #1e293b;color:#34d399;font-weight:bold;">' + hp400 + ' حصان (HP)</td></tr>' +
+        '<tr><td style="padding:6px;border:1px solid #1e293b;color:#94a3b8;">القدرة بالكيلووات (3 فاز 380V / 1 فاز 220V)</td><td style="padding:6px;border:1px solid #1e293b;color:#fff;font-weight:bold;">' + kw400 + ' kW (3Ph) / ' + kw220 + ' kW (1Ph)</td></tr>' +
+        '<tr><td style="padding:6px;border:1px solid #1e293b;color:#94a3b8;">جهد البوبينة ونقاط المساعدة</td><td style="padding:6px;border:1px solid #1e293b;color:#e2e8f0;">220V AC (50/60Hz) — نقاط مساعدة 1NO + 1NC</td></tr>' +
+        '<tr><td style="padding:6px;border:1px solid #1e293b;color:#94a3b8;">درجة الحماية والعمر الافتراضي</td><td style="padding:6px;border:1px solid #1e293b;color:#e2e8f0;">IP20 — 10 مليون حركة ميكانيكية</td></tr>' +
+        '</table></div>';
+    }
+
+    if (t.indexOf('قاطع') !== -1 || t.indexOf('mcb') !== -1 || t.indexOf('مفتاح') !== -1) {
+      var kwLoad = (amp * 0.52).toFixed(1);
+      var hpLoad = Math.round((amp * 0.7) * 2) / 2;
+      return '<div style="background:#0b1120;border:1px solid #38bdf8;border-radius:10px;padding:12px;margin-bottom:14px;">' +
+        '<div style="color:#38bdf8;font-weight:bold;font-size:14px;margin-bottom:8px;">📊 المواصفات الفنية للقاطع (IEC 60898 / 60947-2):</div>' +
+        '<table style="width:100%;border-collapse:collapse;font-size:13px;text-align:right;">' +
+        '<tr><td style="padding:6px;border:1px solid #1e293b;color:#94a3b8;">التيار المقنن (In)</td><td style="padding:6px;border:1px solid #1e293b;color:#fbbf24;font-weight:bold;">' + amp + ' أمبير (A)</td></tr>' +
+        '<tr><td style="padding:6px;border:1px solid #1e293b;color:#94a3b8;">أقصى قدرة تحمل (كيلووات / حصان)</td><td style="padding:6px;border:1px solid #1e293b;color:#34d399;font-weight:bold;">' + kwLoad + ' kW (~' + hpLoad + ' HP)</td></tr>' +
+        '<tr><td style="padding:6px;border:1px solid #1e293b;color:#94a3b8;">منحنى الفصل (Tripping Curve)</td><td style="padding:6px;border:1px solid #1e293b;color:#fff;">Curve C (للإنارة والأحمال العامة والمحركات الصغيرة)</td></tr>' +
+        '<tr><td style="padding:6px;border:1px solid #1e293b;color:#94a3b8;">سعة القطع (Breaking Capacity Icu)</td><td style="padding:6px;border:1px solid #1e293b;color:#38bdf8;font-weight:bold;">6kA - 10kA (حماية ضد القصر والحمل الزائد)</td></tr>' +
+        '</table></div>';
+    }
+
+    var genKw = (amp * 0.5).toFixed(1);
+    var genHp = Math.round((amp * 0.65) * 2) / 2;
+    return '<div style="background:#0b1120;border:1px solid #f59e0b;border-radius:10px;padding:12px;margin-bottom:14px;">' +
+      '<div style="color:#fbbf24;font-weight:bold;font-size:14px;margin-bottom:8px;">📊 بيانات التشغيل والقدرة الفنية:</div>' +
+      '<table style="width:100%;border-collapse:collapse;font-size:13px;text-align:right;">' +
+      '<tr><td style="padding:6px;border:1px solid #1e293b;color:#94a3b8;">التيار الاسمي المقنن</td><td style="padding:6px;border:1px solid #1e293b;color:#fbbf24;font-weight:bold;">' + amp + ' أمبير (A)</td></tr>' +
+      '<tr><td style="padding:6px;border:1px solid #1e293b;color:#94a3b8;">القدرة المكافئة (كيلووات / حصان)</td><td style="padding:6px;border:1px solid #1e293b;color:#34d399;font-weight:bold;">' + genKw + ' kW / ' + genHp + ' HP</td></tr>' +
+      '<tr><td style="padding:6px;border:1px solid #1e293b;color:#94a3b8;">المواصفة القياسية</td><td style="padding:6px;border:1px solid #1e293b;color:#fff;">مطابق لمعايير الجودة الدولية IEC</td></tr>' +
+      '</table></div>';
+  }
   function setHomeView(showProducts) {
     var grids = document.querySelectorAll('.product-grid, #productGrid, #grid');
     var hint = document.getElementById('clean-search-hint');
@@ -137,6 +181,7 @@
       '<div style="display:inline-block;background:#1e293b;color:#38bdf8;padding:4px 10px;border-radius:6px;font-size:13px;font-weight:bold;margin-bottom:14px;">🔖 كود المتجر: ' + modelCode + '</div>' +
       '<div style="background:#111827;border:1px solid #334155;border-radius:10px;padding:12px;margin-bottom:14px;">' +
       '<div style="color:#fbbf24;font-weight:bold;font-size:14px;margin-bottom:6px;">⚙️ المواصفات الفنية القياسية:</div>' + specsHtml + '</div>' +
+     getDetailedEngineeringSpecs(prodTitle) +
       '<div style="background:#1e293b;border:1px solid #475569;border-radius:10px;padding:12px;margin-bottom:16px;">' +
       '<div style="color:#38bdf8;font-weight:bold;font-size:14px;margin-bottom:8px;">🌍 الماركات البديلة المطابقة لهذا الطراز ورقم الموديل:</div>' + altsHtml + '</div>' +
       '<div style="display:flex;flex-wrap:wrap;gap:10px;">' +
