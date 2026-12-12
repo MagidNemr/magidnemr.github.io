@@ -1,4 +1,21 @@
 (function() {
+  window.downloadDatasheetFile = function() {
+    var modal = document.getElementById('exactDsModal');
+    if (!modal) return;
+    var text = modal.innerText.replace('✕ إغلاق', '').replace('📥 تحميل ملف الكتالوج الفني للطراز', '').replace('🖨️ طباعة الورقة', '');
+    var htmlDoc = '<html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>كتالوج فني - Magid Shop</title>' +
+      '<style>body{font-family:Tahoma,Arial;padding:30px;line-height:1.8;background:#fff;color:#111;}' +
+      '.box{border:2px solid #059669;border-radius:12px;padding:20px;max-width:750px;margin:auto;}' +
+      'h2{color:#047857;border-bottom:2px solid #e5e7eb;padding-bottom:10px;}</style></head>' +
+      '<body><div class="box"><h2>متجر Magid Shop — ورقة المواصفات والكتالوج الفني</h2><pre style="white-space:pre-wrap;font-family:Tahoma,Arial;font-size:15px;">' + text + '</pre></div></body></html>';
+    var blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+    var link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'MagidShop-Datasheet.html';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
   var brandsInfo = [
     { id: 'schneider', name: 'شنايدر (Schneider)', origin: 'فرنسي / أوروبي', mult: 1.35, color: '#10b981' },
     { id: 'siemens', name: 'سيمنس (Siemens)', origin: 'ألماني', mult: 1.45, color: '#06b6d4' },
