@@ -1,4 +1,7 @@
 (function() {
+  var printStyle = document.createElement('style');
+  printStyle.innerHTML = '@media print { body * { visibility: hidden !important; } #exactDsModal, #exactDsModal * { visibility: visible !important; } #exactDsModal { position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; background: #fff !important; color: #000 !important; padding: 0 !important; } #exactDsModal div { background: #fff !important; color: #000 !important; border-color: #ccc !important; } .no-datasheet-trigger { display: none !important; } }';
+  document.head.appendChild(printStyle);
   window.downloadDatasheetFile = function() {
     var modal = document.getElementById('exactDsModal');
     if (!modal) return;
