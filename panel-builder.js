@@ -123,7 +123,7 @@
       '<div style="background:#1e293b;border:1px solid #475569;border-radius:10px;padding:12px;margin-bottom:16px;">' +
       '<div style="color:#38bdf8;font-weight:bold;font-size:14px;margin-bottom:8px;">🌍 الماركات البديلة المطابقة لهذا الطراز ورقم الموديل:</div>' + altsHtml + '</div>' +
       '<div style="display:flex;flex-wrap:wrap;gap:10px;">' +
-      '<a href="' + pdfSearchUrl + '" target="_blank" class="no-datasheet-trigger" style="flex:2 1 200px;text-align:center;background:linear-gradient(135deg,#10b981,#059669);color:#000;font-weight:800;text-decoration:none;padding:12px;border-radius:10px;font-size:14px;">📥 تحميل ملف PDF الأصلي لهذا الطراز</a>' +
+     '<button type="button" onclick="downloadDatasheetFile()" class="no-datasheet-trigger" style="flex:2 1 200px;text-align:center;background:linear-gradient(135deg,#10b981,#059669);color:#000;font-weight:800;border:none;padding:12px;border-radius:10px;font-size:14px;cursor:pointer;">📥 تحميل ملف الكتالوج الفني للطراز</button>' +
       '<button type="button" onclick="window.print()" class="no-datasheet-trigger" style="flex:1 1 120px;background:#6366f1;color:#fff;font-weight:bold;border:none;border-radius:10px;padding:12px;cursor:pointer;font-size:14px;">🖨️ طباعة الورقة</button>' +
       '</div>';
 
