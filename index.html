@@ -1,569 +1,424 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart Tech Aide | اللوحة الهندسية</title>
- <script src="https://sdk.minepi.com/pi-sdk.js"></script>
-<script>
-  Pi.init({ version: "2.0" });
-</script>
-    <style>
-        :root {
-            --dark-bg: #090d16;
-            --panel-bg: rgba(17, 24, 39, 0.95);
-            --neon-blue: #00d2ff;
-            --neon-green: #00f5d4;
-            --neon-purple: #9d4edd;
-            --text-main: #f3f4f6;
-            --text-muted: #9ca3af;
-        }
-        
-        body {
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            background: radial-gradient(circle at top, #111827 0%, var(--dark-bg) 80%);
-            color: var(--text-main);
-            margin: 0;
-            padding: 0;
-            min-height: 100vh;
-        }
-
-        header {
-            text-align: center;
-            padding: 30px 20px;
-            background: linear-gradient(to bottom, rgba(9, 13, 22, 0.9), transparent);
-            border-bottom: 1px solid rgba(0, 210, 255, 0.2);
-        }
-
-        header h1 {
-            margin: 0;
-            font-size: 26px;
-            font-weight: 800;
-            color: #00ffcc;
-            text-shadow: 0 0 15px rgba(0, 210, 255, 0.5);
-        }
-
-        header p {
-            margin: 8px 0 0;
-            font-size: 14px;
-            color: var(--neon-blue);
-            font-weight: 600;
-            letter-spacing: 0.5px;
-        }
-
-        .container {
-            max-width: 600px;
-            margin: 20px auto 40px;
-            padding: 0 15px;
-        }
-
-        .card {
-            background: var(--panel-bg);
-            border: 1px solid rgba(0, 210, 255, 0.15);
-            border-radius: 16px;
-            padding: 22px;
-            margin-bottom: 25px;
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
-            backdrop-filter: blur(10px);
-        }
-
-        .card h2 {
-            margin-top: 0;
-            font-size: 18px;
-            font-weight: 700;
-            color: #ffffff;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            padding-bottom: 10px;
-        }
-
-        .form-group { margin-bottom: 18px; }
-        
-        label {
-            display: block;
-            margin-bottom: 6px;
-            font-weight: 600;
-            font-size: 14px;
-            color: var(--text-muted);
-        }
-
-        input, select {
-            width: 100%;
-            padding: 12px;
-            background: rgba(9, 13, 22, 0.8);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: 8px;
-            box-sizing: border-box;
-            font-size: 16px;
-            color: #ffffff;
-        }
-
-        button {
-            background: linear-gradient(135deg, #6200ee, #7209b7);
-            color: white;
-            border: none;
-            padding: 14px 20px;
-            font-size: 16px;
-            border-radius: 8px;
-            cursor: pointer;
-            width: 100%;
-            font-weight: bold;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(157, 78, 221, 0.3);
-        }
-
-        button:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 6px 20px rgba(157, 78, 221, 0.5);
-        }
-
-        .result-box {
-            background: rgba(0, 210, 255, 0.05);
-            border: 1px solid rgba(0, 210, 255, 0.2);
-            border-right: 5px solid var(--neon-blue);
-            padding: 15px;
-            border-radius: 15px;
-            margin-top: 15px;
-            display: none;
-        }
-
-        .result-box p { margin: 6px 0; font-size: 15px; }
-
-        .value-highlight {
-            font-family: monospace;
-            font-weight: bold;
-            color: var(--neon-green);
-            font-size: 18px;
-            text-shadow: 0 0 5px rgba(0, 245, 212, 0.5);
-        }
-
-        .book-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: rgba(255,255,255,0.02);
-            border: 1px solid rgba(255,255,255,0.05);
-            padding: 12px;
-            border-radius: 8px;
-            margin-bottom: 12px;
-        }
-        .book-info { font-size: 14px; font-weight: 600; }
-        .book-info span { display: block; font-size: 12px; color: var(--text-muted); }
-        
-        .download-btn {
-            background: linear-gradient(135deg, #005f73, #0a9396);
-            padding: 8px 14px;
-            font-size: 13px;
-            border-radius: 6px;
-            width: auto;
-            text-decoration: none;
-            color:#ffffff;
-            font-weight: bold;
-            cursor: pointer;
-            border: none;
-        }
-
-        .nav-links {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            margin-top: 20px;
-        }
-        .nav-links a {
-            text-align: center;
-            background: rgba(0, 210, 255, 0.08);
-            border: 1px solid rgba(0, 210, 255, 0.2);
-            color: var(--neon-blue);
-            padding: 12px;
-            border-radius: 8px;
-            font-weight: bold;
-            text-decoration: none;
-            transition: all 0.3s;
-        }
-        .nav-links a:hover {
-            background: rgba(0, 210, 255, 0.15);
-            box-shadow: 0 0 10px rgba(0, 210, 255, 0.2);
-        }
-        .footer { text-align: center; padding: 25px; font-size: 12px; color: var(--text-muted); }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magid Shop | الموسوعة الهندسية للمعدات الكهربائية</title>
+<script src="https://minepi.com"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #070910; color: #f8fafc; line-height: 1.6; padding-bottom: 80px; }
+  .top-bar { background: #0d111d; padding: 14px 20px; border-bottom: 1px solid #1e2538; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; }
+  .brand-box { display: flex; align-items: center; gap: 10px; }
+  .brand-icon { background: #fbbf24; color: #000; width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; }
+  .brand-box h1 { font-size: 19px; color: #fbbf24; }
+  .brand-box span { font-size: 11px; color: #94a3b8; display: block; }
+  .btn-auth { background: linear-gradient(135deg, #f59e0b, #b45309); color: #000; border: none; padding: 8px 14px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+ .top-actions { display: flex; gap: 8px; align-items: center; }
+  .btn-back-app { background: #1e293b; color: #fff; border: 1px solid #475569; padding: 8px 13px; border-radius: 8px; font-weight: bold; font-size: 12.5px; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; transition: 0.2s; }
+  .btn-back-app:hover { background: #334155; border-color: #fbbf24; }
+  .hero { max-width: 1200px; margin: 18px auto; padding: 0 15px; }
+  .hero-card { background: linear-gradient(135deg, #241042 0%, #120b24 100%); border: 1px solid #3b1d6e; border-radius: 18px; padding: 24px 20px; }
+  .hero-card h2 { font-size: 24px; color: #fff; margin: 6px 0 10px; }
+  .hero-card p { color: #cbd5e1; font-size: 13.5px; margin-bottom: 15px; }
+  .stats-pill { display: inline-block; background: rgba(251, 191, 36, 0.15); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.4); padding: 6px 14px; border-radius: 10px; font-size: 12.5px; font-weight: bold; }
+  .controls { max-width: 1200px; margin: 15px auto; padding: 0 15px; }
+  .search-wrapper { max-width: 780px; margin: 0 auto 16px; display: flex; gap: 8px; position: relative; }
+  .search-wrapper input { flex-grow: 1; padding: 12px 16px; border: 1px solid #28324a; border-radius: 12px; background: #111625; color: #fff; outline: none; font-size: 14.5px; }
+  .btn-search { background: #7e22ce; color: white; border: none; padding: 0 22px; border-radius: 12px; cursor: pointer; font-weight: bold; }
+  .search-dropdown { position: absolute; top: 106%; right: 0; left: 0; background: #111625; border-radius: 12px; z-index: 9999; display: none; max-height: 350px; overflow-y: auto; border: 1px solid #7e22ce; }
+  .dropdown-header { padding: 10px 15px; background: #1e1b4b; color: #fbbf24; font-size: 12.5px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+  .dropdown-item { padding: 10px 15px; border-bottom: 1px solid #1e2538; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  .dropdown-item:hover { background: #1f1438; }
+  .filter-label { font-size: 13px; color: #fbbf24; margin: 14px 0 8px; font-weight: bold; }
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-start; margin-bottom: 10px; }
+  .filter-btn { background: #161e31; color: #e2e8f0; border: 1px solid #2d3a54; padding: 8px 15px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 600; transition: 0.2s; }
+  .filter-btn:hover { border-color: #fbbf24; background: #1e293b; }
+  .filter-btn.active { background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; font-weight: bold; border-color: #fbbf24; }
+  .brand-btn { background: #1a1333; color: #e9d5ff; border: 1px solid #581c87; padding: 8px 16px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: bold; transition: 0.2s; }
+  .brand-btn:hover { border-color: #a855f7; background: #261a4a; }
+  .brand-btn.active { background: linear-gradient(135deg, #9333ea, #6b21a8); color: #fff; border-color: #c084fc; }
+  .container { max-width: 1200px; margin: 15px auto 30px; padding: 0 15px; }
+  .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 16px; }
+  .product-card { background: #111625; border-radius: 16px; padding: 16px; border: 1px solid #1e2538; display: flex; flex-direction: column; justify-content: space-between; }
+ .p-img-box { width: 100%; height: 150px; background: #0b0f19; border: 1px solid #1e293b; border-radius: 12px; margin-bottom: 12px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .p-img-box img { width: 100%; height: 100%; object-fit: cover; transition: 0.3s; }
+  .product-card:hover .p-img-box img { transform: scale(1.06); }
+  .p-model-tag { position: absolute; bottom: 8px; left: 8px; background: rgba(7, 9, 16, 0.85); color: #fbbf24; font-size: 11px; padding: 3px 8px; border-radius: 6px; font-family: monospace; border: 1px solid rgba(251, 191, 36, 0.4); }
+  .p-img-box img { width: 100%; height: 100%; object-fit: cover; transition: 0.3s; }
+  .product-card:hover .p-img-box img { transform: scale(1.06); }
+  .p-model-tag { position: absolute; bottom: 8px; left: 8px; background: rgba(7, 9, 16, 0.85); color: #fbbf24; font-size: 11px; padding: 3px 8px; border-radius: 6px; font-family: monospace; border: 1px solid rgba(251, 191, 36, 0.4); }
+  .p-img-box img { width: 100%; height: 100%; object-fit: contain; padding: 6px; }
+  .p-model-tag { position: absolute; bottom: 5px; left: 6px; background: rgba(0,0,0,0.75); color: #fbbf24; font-size: 10px; padding: 2px 7px; border-radius: 5px; font-family: monospace; border: 1px solid rgba(251,191,36,0.3); }
+  .badge { padding: 3px 9px; border-radius: 8px; font-weight: bold; background: rgba(126, 34, 206, 0.25); color: #d8b4fe; font-size: 11px; }
+  .p-title { font-size: 15.5px; font-weight: bold; color: #fff; margin: 8px 0 6px; }
+  .p-desc { font-size: 12px; color: #94a3b8; margin-bottom: 12px; }
+  .specs { background: #090c15; padding: 8px 10px; border-radius: 10px; margin-bottom: 12px; font-size: 11.5px; }
+  .spec-row { display: flex; justify-content: space-between; padding: 3px 0; }
+  .spec-v { color: #fbbf24; font-weight: bold; }
+  .card-foot { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid #1e2538; }
+  .price { font-size: 18px; font-weight: bold; color: #fbbf24; }
+  .btn-buy { background: linear-gradient(135deg, #7e22ce, #581c87); color: #fff; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+ .btn-specs { background: #1e293b; color: #38bdf8; border: 1px solid #38bdf8; padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: bold; }
+  .btn-specs:hover { background: #38bdf8; color: #000; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 99999; display: none; align-items: center; justify-content: center; padding: 15px; }
+  .modal-card { background: #111625; border: 1px solid #fbbf24; border-radius: 18px; max-width: 550px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 22px; position: relative; }
+  .modal-close { position: absolute; top: 15px; left: 15px; background: #ef4444; color: #fff; border: none; width: 32px; height: 32px; border-radius: 50%; font-weight: bold; cursor: pointer; font-size: 16px; }
+  .modal-img { width: 100%; height: 210px; background: #fff; border-radius: 12px; object-fit: contain; padding: 10px; margin: 12px 0; }
+  .wiring-box { background: #090c15; border-right: 4px solid #22c55e; padding: 12px; border-radius: 8px; margin: 12px 0; font-size: 13px; color: #e2e8f0; white-space: pre-line; }
+  .specs-box { background: #090c15; border-right: 4px solid #fbbf24; padding: 12px; border-radius: 8px; margin: 12px 0; font-size: 13px; color: #cbd5e1; }
+  .btn-cart { background: #1e293b; color: #fff; border: 1px solid #334155; padding: 8px 10px; border-radius: 8px; cursor: pointer; margin-left: 5px; }
+  .view-section { display: none; }
+  .view-section.active { display: block; }
+  .cart-box { background: #111625; border: 1px solid #1e2538; border-radius: 16px; padding: 20px; max-width: 700px; margin: 20px auto; }
+  .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #1e2538; }
+  .bottom-nav { position: fixed; bottom: 0; right: 0; left: 0; background: #0d111d; border-top: 1px solid #1e2538; display: flex; justify-content: space-around; padding: 8px 0; z-index: 2000; }
+  .nav-tab { background: none; border: none; color: #94a3b8; display: flex; flex-direction: column; align-items: center; font-size: 11.5px; cursor: pointer; padding: 6px 14px; border-radius: 12px; text-decoration: none; position: relative; }
+  .nav-tab.active { background: #fbbf24; color: #000; font-weight: bold; }
+  .cart-badge { position: absolute; top: 2px; left: 8px; background: #ef4444; color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 10px; }
+</style>
 </head>
 <body>
-
-<header>
-    <h2>⚡ SMART TECH AIDE ⚡</h2>
-    <p>« المنصة البرمجية المعتمدة لهندسة القوى والتحكم الآلي »</p>
-</header>
-<!-- ضع الزر هنا كالتالي -->
-<div style="text-align: center; margin: 20px 0;">
-    <button onclick="authWithPi()" style="background-color: #622d86; color: white; padding: 12px 24px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">
-        تسجيل الدخول باستخدام Pi
-    </button>
+ <div class="top-bar">
+  <div class="brand-box">
+    <div class="brand-icon">⚡</div>
+    <div><h1>Magid Shop</h1><span>الكهرباء • الطاقة • الضغط العالي</span></div>
+  </div>
+  <div class="top-actions">
+    <a href="index.html" class="btn-back-app">⬅ العودة للتطبيق</a>
+    <button id="auth-btn" class="btn-auth" onclick="loginWithPi()">دخول محفظة Pi</button>
+  </div>
 </div>
-<div class="container">
 
-    <div class="card">
-        <h2><span style="color: #00ffcc;">🏭 حاسبة أحمال المحركات ولوحات الباور3 فاز</span></h2>
-                <div class="form-group">
-            <label for="indPower">قدرة المحرك الميكانيكية بالموقع:</label>
-            <input type="number" id="indPower" placeholder="أدخل القيمة الرقمية...">
-        </div>
-        <div class="form-group">
-            <label for="indUnit">وحدة القدرة:</label>
-            <select id="indUnit">
-                <option value="hp">حصان (HP)</option>
-                <option value="kw">كيلوواط (kW)</option>
-                            </select>
-        </div>
-        <button onclick="calculateIndustrial()">
-               <span style="font-weight: bold;"> تحليل المكونات الصناعية العمومية </span>
-                   <span style="color: #00ffcc;">➔</span>
-            
-            
-       <div id="indResult" class="result-box">
-            <p><strong>تيار الحمل الكامل (FLA):</strong> <span id="indCurrentRes" class="value-highlight">0</span> أمبير</p>
-            <p><strong>قاطع اللوحة الرئيسي (MCCB):</strong> <span id="indBreakerRes" class="value-highlight">0</span> أمبير</p>
-            <p><strong>سعة الكونتاكتور المناسب:</strong> <span id="indContactorRes" class="value-highlight">0</span> أمبير</p>
-            <p><strong>مدى ضبط الأوفرلود الحركي:</strong> <span id="indOverloadRes" class="value-highlight">0</span> أمبير</p>
-            <p><strong>مقطع كابل النحاس بالدكت:</strong> <span id="indCableRes" class="value-highlight">0</span> مم²</p>
-        </div>
+<div id="view-shop" class="view-section active">
+  <div class="hero">
+    <div class="hero-card">
+      <span style="color:#fbbf24; font-size:12px; font-weight:bold;">متجرك الهندسي الموثوق</span>
+      <h2>معدّات كهرباء وطاقة بجودة احترافية</h2>
+      <p>كابلات، قواطع، محوّلات، ومعدّات ضغط عالٍ وأوتوميشن — تصفّح واطلب بسهولة، والأسعار بعملة Pi.</p>
+      <div id="total-badge" class="stats-pill">جاري تحميل الموسوعة...</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="search-wrapper">
+      <input type="text" id="search-input" placeholder="ابحث عن: كونتاكتور، كابل، محرك، لوحة، محول..." oninput="openDropdown()" onfocus="openDropdown()">
+      <button class="btn-search" onclick="runSearch()">بحث</button>
+      <div id="search-dropdown" class="search-dropdown"></div>
     </div>
 
-     
-        
-   <div class="card">
-   <div class="form-group">
-         <!-- زر فتح المكتبة الفنية الشاملة المستقلة -->
-<div class="form-group" style="margin-bottom: 15px;">
-    <a href="search-library.html" style="display: flex; align-items: center; justify-content: space-between;background: linear-gradient(135deg, #005f73, #0a9396);color: white; text-decoration: none; padding: 15px; margin: 10px; border-radius: 12px; text-decoration: none; font-size: 15px; border: 1px solid #00ffcc;">
-        <span style="font-weight: bold;">📚 المكتبة الرقمية الشاملة </span>
-        <span style="color: #00ffcc;">➔</span>
-    </a>
+    <div class="filter-label">📂 تصفية حسب نوع المعدات:</div>
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterCat('all', this)">الكل</button>
+      <button class="filter-btn" onclick="filterCat('power', this)">الباور والكونتاكتورات</button>
+      <button class="filter-btn" onclick="filterCat('cables', this)">الكابلات والأسلاك</button>
+      <button class="filter-btn" onclick="filterCat('transformers', this)">المحولات والجهد المتوسط</button>
+      <button class="filter-btn" onclick="filterCat('auto', this)">الأوتوميشن و PLC</button>
+      <button class="filter-btn" onclick="filterCat('motors', this)">المحركات والمضخات</button>
+      <button class="filter-btn" onclick="filterCat('solar', this)">الطاقة الشمسية</button>
+      <button class="filter-btn" onclick="filterCat('panels', this)">اللوحات والتأريض والإنارة</button>
+      <button class="filter-btn" onclick="filterCat('home', this)">القواطع والمنازل</button>
+      <button class="filter-btn" onclick="filterCat('tools', this)">أجهزة القياس والعدد</button>
+    </div>
+
+    <div class="filter-label">🏷️ تصفية حسب الماركة التجارية (اضغط لعرض كل منتجات الماركة):</div>
+    <div class="filter-bar">
+      <button class="brand-btn active" onclick="filterBrand('all', this)">جميع الماركات</button>
+      <button class="brand-btn" onclick="filterBrand('schneider', this)">⚡ شنايدر Schneider</button>
+      <button class="brand-btn" onclick="filterBrand('siemens', this)">⚙️ سيمنس Siemens</button>
+      <button class="brand-btn" onclick="filterBrand('abb', this)">🔌 إيه بي بي ABB</button>
+      <button class="brand-btn" onclick="filterBrand('elsewedy', this)">🇪🇬 السويدي Elsewedy</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div style="margin-bottom:14px; display:flex; justify-content:space-between;">
+      <h3>المنتجات المتاحة</h3><span id="count-lbl" style="color:#fbbf24; font-size:13px;">عرض الكل</span>
+    </div>
+    <div id="grid" class="products-grid"></div>
+  </div>
 </div>
-   <a href="medicine.html" class="btn-card" style="display: flex; align-items: center; justify-content: space-between;background: linear-gradient(135deg, #005f73, #0a9396);color: white; text-decoration: none; padding: 15px; margin: 10px; border-radius: 12px; text-decoration: none; font-size: 15px; border: 1px solid #00ffcc;">
-       <span>💊 مستشار الأدوية وبدائلها الذكي</span>             
-              <span style="color: #00ffcc;">➔</span>
-      
-            <a href="ai.html" style=" display: flex; align-items: center; justify-content: space-between;background: linear-gradient(135deg, #005f73, #0a9396);color: white; text-decoration: none; padding: 15px; margin: 10px; border-radius: 12px; text-decoration: none; font-size: 15px; border: 1px solid #00ffcc;">
-    <span>⚡ المستشار الكهربائي الذكي </span>
-                <span style="color: #00ffcc;">➔</span>
-         </a> 
-            <!-- الزر الجديد: مستشار السيارات والمرور -->                
- <a href="cars.html" style=" display: flex; align-items: center; justify-content: space-between;background: linear-gradient(135deg, #005f73, #0a9396);color: white; text-decoration: none; padding: 15px; margin: 10px; border-radius: 12px; text-decoration: none; font-size: 15px; border: 1px solid #00ffcc;">
-    <span> 🚗 مستشار وموسوعة السيارات الشامل </span>
-                <span style="color: #00ffcc;">➔</span>
-         </a>  
-        <!-- زر مدونة النمر الفيروزي المميز -->
-                        <a href="https://magid-nemr.blogspot.com/"style="display: flex; align-items: center; justify-content: space-between;background: linear-gradient(135deg, #005f73, #0a9396);color: white; text-decoration: none; padding: 15px; margin: 10px; border-radius: 12px; text-decoration: none; font-size: 15px; border: 1px solid #00ffcc;">
-            <span>🌐 مدونة النمر للمعلوميات</span>
-            <span style="color: #00ffcc;">➔</span>
 
-           <!-- زر حاسبة أقطار المواسير -->
-        <a href="conduit.html" style="display: flex; align-items: center; justify-content: space-between;background: linear-gradient(135deg, #005f73, #0a9396);color: white; text-decoration: none; padding: 15px; margin: 10px; border-radius: 12px; text-decoration: none; font-size: 15px; border: 1px solid #00ffcc;">
-            <span>📐 حاسبة أقطار مواسير التمديد </span>
-            <span style="color: #00ffcc;">➔</span>
-        </a>
+<div id="view-cart" class="view-section">
+  <div class="container"><div class="cart-box">
+    <h3 style="color:#fbbf24; margin-bottom:15px;">🛒 سلة المشتريات</h3>
+    <div id="cart-list"><p style="color:#94a3b8;">السلة فارغة حالياً.</p></div>
+    <div id="cart-foot" style="display:none; margin-top:15px; border-top:1px solid #28324a; padding-top:15px;">
+      <div style="display:flex; justify-content:space-between; font-size:18px; font-weight:bold; color:#fbbf24; margin-bottom:15px;">
+        <span>الإجمالي:</span><span id="cart-total">0 π</span>
+      </div>
+      <button class="btn-buy" style="width:100%; padding:12px;" onclick="payCart()">إتمام الدفع بعملة Pi ⚡</button>
+    </div>
+  </div></div>
+</div>
 
-        <!-- زر حاسبة مكثفات معامل القدرة -->
-        <a href="factor.html" style="display: flex; align-items: center; justify-content: space-between;background: linear-gradient(135deg, #005f73, #0a9396);color: white; text-decoration: none; padding: 15px; margin: 10px; border-radius: 12px; text-decoration: none; font-size: 15px; border: 1px solid #00ffcc;">
-            <span>⚡ حاسبة مكثفات معامل القدرة </span>
-            <span style="color: #00ffcc;">➔</span>
-        </a>
+<div id="view-orders" class="view-section">
+  <div class="container"><div class="cart-box">
+    <h3 style="color:#fbbf24; margin-bottom:15px;">📋 سجل طلباتي</h3>
+    <div id="orders-list"><p style="color:#94a3b8;">لا توجد طلبات مسجلة بعد.</p></div>
+  </div></div>
+</div>
 
-        <!-- زر حاسبة أحمال المنازل -->
-        <a href="home.html" style="display: flex; align-items: center; justify-content: space-between;background: linear-gradient(135deg, #005f73, #0a9396);color: white; text-decoration: none; padding: 15px; margin: 10px; border-radius: 12px; text-decoration: none; font-size: 15px; border: 1px solid #00ffcc;">
-            <span>🏠 حاسبة أحمال وتمديدات المنازل </span>
-            <span style="color: #00ffcc;">➔</span>
-        </a>
-    </div></div>
+<div class="bottom-nav">
+  <a href="index.html" class="nav-tab"><span>🏠</span><span>الرئيسية</span></a>
+  <button class="nav-tab active" onclick="switchTab('shop', this)"><span>⊞</span><span>التسوّق</span></button>
+  <button class="nav-tab" onclick="switchTab('cart', this)"><span>🛒</span><span>السلة</span><span id="cart-badge" class="cart-badge">0</span></button>
+  <button class="nav-tab" onclick="switchTab('orders', this)"><span>🧾</span><span>طلباتي</span></button>
+</div>
+ <div id="specs-modal" class="modal-overlay" onclick="if(event.target===this) closeSpecs()">
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeSpecs()">✕</button>
+    <span id="m-brand" class="badge"></span>
+    <h3 id="m-title" style="color:#fff; margin-top:8px; font-size:18px;"></h3>
+    <div style="color:#fbbf24; font-family:monospace; font-size:13px; margin-top:4px;">كود الطراز: <span id="m-sku"></span></div>
+    <img id="m-img" class="modal-img" src="" alt="صورة المنتج">
+    <h4 style="color:#fbbf24; font-size:14px;">📋 المواصفات الفنية والكتالوج:</h4>
+    <div id="m-specs" class="specs-box"></div>
+    <h4 style="color:#4ade80; font-size:14px;">🔌 طريقة التوصيل والتركيب (Wiring):</h4>
+    <div id="m-wiring" class="wiring-box"></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px; padding-top:12px; border-top:1px solid #1e2538;">
+      <span id="m-price" style="font-size:22px; font-weight:bold; color:#fbbf24;"></span>
+      <button id="m-buy-btn" class="btn-buy" style="padding:10px 22px; font-size:14px;">شراء الآن بعملة Pi ⚡</button>
+    </div>
+  </div>
+</div>
+<script>window.storeDatabase = window.storeDatabase || [];</script>
+<script src="db-power.js?v=6"></script>
+<script src="db-cables.js?v=6"></script>
+<script src="db-transformers-mv.js?v=6"></script>
+<script src="db-auto.js?v=6"></script>
+<script src="db-motors-pumps.js?v=6"></script>
+<script src="db-solar.js?v=6"></script>
+<script src="db-panels-lighting.js?v=6"></script>
+<script src="db-home-tools.js?v=6"></script>
+ <script src="db-wiring-accessories.js?v=6"></script>
+ <script src="db-smart-home.js?v=6"></script>
+ <script src="db-generators-ups.js?v=7"></script>
+ <script src="db-global-brands.js?v=8"></script>
+ <script src="db-essential-missing.js?v=9"></script>
+ <script src="db-catalog-pro.js?v=10"></script>
+ <script src="db-full-catalogs.js?v=11"></script>
+<script src="pi-payments.js?v=6"></script>
 
-<div class="footer">
-    <p>جميع الحقوق محفوظة © المهندس المطور ماجد نمر 2026</p>
+<script>
+var db = window.storeDatabase || [];
+var cart = [], orders = [];
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+}
+ function filterBrand(brandName, btn) {
+  document.querySelectorAll('.brand-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('search-dropdown').style.display = 'none';
+  if (brandName === 'all') {
+    render(db);
+  } else {
+    render(db.filter(x => x.brand === brandName || (x.b && x.b.toLowerCase().includes(brandName))));
+  }
+}
+
+function searchDB(q) {
+  return db.filter(x => (x.t && x.t.toLowerCase().includes(q)) || (x.s && x.s.toLowerCase().includes(q)) || (x.b && x.b.toLowerCase().includes(q)));
+}
+// 1. دالة جلب الصورة الأصلية للموديل تلقائياً
+function getProductVisual(item) {
+  var modelCode = encodeURIComponent((item.b || '') + ' ' + (item.s || '') + ' ' + (item.t || '').split('(')[0]);
+  // استخدام محرك بحث الصور لجلب صورة المنتج الحقيقية بناءً على كود الموديل
+  var realImgUrl = "https://bing.net" + modelCode + "&w=250&h=250&c=7&rs=1&p=0";
+
+  return `<div class="p-img-box" style="background:#ffffff; border-radius:8px; padding:6px; display:flex; justify-content:center; align-items:center; height:120px; overflow:hidden;">
+    <img src="${realImgUrl}" alt="${item.t}" loading="lazy" style="max-height:100%; max-width:100%; object-fit:contain;" 
+         onerror="this.onerror=null; this.src='https://bing.net';">
+  </div>`;
+}
+
+// 2. دالة فتح المواصفات وتشغيل رابط الـ PDF بشكل مضمون
+function openProductSpecs(sku) {
+  var x = db.find(item => item.s === sku);
+  if (!x) return;
+
+  document.getElementById('modalTitle').innerText = x.t || "منتج كهربائي";
+  document.getElementById('modalBrand').innerText = "الماركة: " + (x.b || "عام") + " | الكود: " + x.s;
+  
+  var details = `
+    <p><strong>الوصف الفني:</strong> ${x.d || '-'}</p>
+    <p><strong>المواصفة 1 (${x.k1 || 'القدرة'}):</strong> ${x.v1 || '-'}</p>
+    <p><strong>المواصفة 2 (${x.k2 || 'الجهد'}):</strong> ${x.v2 || '-'}</p>
+    <p><strong>التصنيف:</strong> ${x.c || '-'}</p>
+  `;
+  document.getElementById('modalSpecsContent').innerHTML = details;
+  
+  // تجهيز رابط بحث مباشر عن ملفات PDF الرسمية للموديل
+  var pdfQuery = encodeURIComponent((x.b || "") + " " + (x.s || "") + " " + (x.t || "") + " datasheet filetype:pdf");
+  var finalPdfUrl = (x.cat && x.cat.startsWith("http")) ? x.cat : ("https://google.com" + pdfQuery);
+
+  const catBtn = document.getElementById('modalCatalogLink');
+  catBtn.href = finalPdfUrl;
+  catBtn.onclick = function(e) {
+    e.preventDefault();
+    window.open(finalPdfUrl, '_blank', 'noopener,noreferrer');
+  };
+  catBtn.style.display = "block";
+  document.getElementById('specsModal').style.display = 'flex';
+}
+function render(list) {
+  var grid = document.getElementById('grid');
+  document.getElementById('count-lbl').innerText = list.length + ' منتج';
+  grid.innerHTML = list.length ? list.map(x => `
+    <div class="product-card">
+      <div>
+       <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span class="badge">${x.b||''}</span><span style="color:#64748b; font-size:11px;">${x.s||''}</span></div>
+        ${getProductVisual(x)}
+        <div class="p-title">${x.t}</div><div class="p-desc">${x.d}</div> 
+      </div>
+      <div>
+        <div class="specs">
+          <div class="spec-row"><span>${x.k1||''}</span><span class="spec-v">${x.v1||''}</span></div>
+          <div class="spec-row"><span>${x.k2||''}</span><span class="spec-v">${x.v2||''}</span></div>
+        </div>
+        <div class="card-foot">
+          <span class="price">${x.p} π</span>
+         <div style="display:flex; gap:6px; align-items:center;"><button onclick="openProductSpecs('${x.s}')" style="background:#3b82f6; color:#fff; border:none; padding:6px 10px; border-radius:6px; cursor:pointer; font-size:12px;">📋 مواصفات</button><button class="btn-cart" onclick="addCart('${x.s}')">🛒 أضف</button></div>
+        </div>
+      </div>
+    </div>`).join('') : '<p style="text-align:center; grid-column:1/-1; color:#94a3b8; padding:30px;">لا توجد نتائج مطابقة.</p>';
+}
+
+function openDropdown() {
+  var q = document.getElementById('search-input').value.trim().toLowerCase();
+  var dd = document.getElementById('search-dropdown');
+  var m = q ? searchDB(q) : db.slice(0, 20);
+  if (!m.length) { dd.innerHTML = '<div class="dropdown-header">لا توجد نتائج</div>'; dd.style.display = 'block'; return; }
+  dd.innerHTML = `<div class="dropdown-header"><span>النتائج (${m.length}):</span><button onclick="runSearch()" style="background:#7e22ce; color:#fff; border:none; padding:3px 8px; border-radius:5px; cursor:pointer;">عرض الكل</button></div>` +
+    m.map(x => `<div class="dropdown-item" onclick="pickItem('${x.s}')"><div><strong style="color:#fff; font-size:13px; display:block;">${x.t}</strong><span style="color:#94a3b8; font-size:11px;">${x.b} | ${x.s}</span></div><span style="color:#fbbf24; font-weight:bold;">${x.p} π</span></div>`).join('');
+  dd.style.display = 'block';
+}
+
+function runSearch() {
+  var q = document.getElementById('search-input').value.trim().toLowerCase();
+  document.getElementById('search-dropdown').style.display = 'none';
+  render(q ? searchDB(q) : db);
+}
+
+function pickItem(sku) {
+  var item = db.find(x => x.s === sku);
+  if (item) { document.getElementById('search-input').value = item.t; document.getElementById('search-dropdown').style.display = 'none'; render([item]); }
+}
+
+function filterCat(cat, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('search-dropdown').style.display = 'none';
+  render(cat === 'all' ? db : db.filter(x => x.c === cat));
+}
+
+function addCart(sku) {
+  var item = db.find(x => x.s === sku);
+  if (item) { cart.push(item); drawCart(); }
+}
+
+function drawCart() {
+  document.getElementById('cart-badge').innerText = cart.length;
+  var cl = document.getElementById('cart-list'), cf = document.getElementById('cart-foot');
+  if (!cart.length) { cl.innerHTML = '<p style="color:#94a3b8;">السلة فارغة حالياً.</p>'; cf.style.display = 'none'; return; }
+  var tot = cart.reduce((s, x) => s + Number(x.p), 0);
+  cl.innerHTML = cart.map((x, i) => `<div class="cart-item"><div><strong style="color:#fff;">${x.t}</strong><br><small style="color:#fbbf24;">${x.p} π</small></div><button onclick="cart.splice(${i},1);drawCart();" style="background:#7f1d1d; color:#fff; border:none; padding:4px 8px; border-radius:5px; cursor:pointer;">حذف</button></div>`).join('');
+  document.getElementById('cart-total').innerText = tot + ' π';
+  cf.style.display = 'block';
+}
+
+function payCart() {
+  var tot = cart.reduce((s, x) => s + Number(x.p), 0);
+  buy('طلب مجمع (' + cart.length + ' منتجات)', tot, 'CART-' + Date.now());
+}
+
+function loginWithPi() {
+  if (typeof authenticateUser === 'function') authenticateUser();
+  else if (window.Pi) { Pi.init({ version: "2.0" }); Pi.authenticate(['payments'], ()=>{}).then(a => document.getElementById('auth-btn').innerText = 'مرحباً: ' + a.user.username).catch(()=>alert('افتح المتجر من Pi Browser')); }
+}
+
+function buy(title, amount, sku) {
+  orders.push({ title: title, amount: amount, time: new Date().toLocaleTimeString('ar-EG') });
+  document.getElementById('orders-list').innerHTML = orders.map(o => `<div class="cart-item"><div><strong style="color:#fff;">${o.title}</strong><br><small style="color:#94a3b8;">${o.time}</small></div><span style="color:#fbbf24; font-weight:bold;">${o.amount} π</span></div>`).join('');
+  if (typeof createPiPayment === 'function') createPiPayment(amount, title, sku);
+  else if (typeof buyProduct === 'function') buyProduct(title, amount, sku);
+  else if (window.Pi) { Pi.init({ version: "2.0" }); Pi.createPayment({ amount: amount, memo: 'شراء ' + title, metadata: { sku: sku } }, { onReadyForServerApproval: ()=>{}, onReadyForServerCompletion: ()=>alert('تم الدفع!'), onCancel: ()=>{}, onError: ()=>alert('افتح المتجر من Pi Browser') }); }
+}
+
+document.addEventListener('click', e => { if (!e.target.closest('.search-wrapper')) document.getElementById('search-dropdown').style.display = 'none'; });
+document.getElementById('total-badge').innerText = 'متاح ' + db.length + ' معدة ومقاس';
+render(db);
+</script>
+ <!-- نافذة عرض المواصفات والكتالوج -->
+<div id="specsModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:9999; justify-content:center; align-items:center; direction:rtl;">
+  <div style="background:#1e222d; color:#fff; width:90%; max-width:500px; border-radius:12px; padding:20px; border:1px solid #f59e0b; position:relative;">
+    <button onclick="closeSpecs()" style="position:absolute; top:15px; left:15px; background:#ef4444; color:#fff; border:none; border-radius:6px; padding:5px 10px; cursor:pointer;">إغلاق ✖</button>
+    <h3 id="modalTitle" style="color:#f59e0b; margin-top:0;">اسم المنتج</h3>
+    <p id="modalBrand" style="color:#9ca3af; font-size:14px;">الماركة: -</p>
+    <div id="modalSpecsContent" style="background:#131722; padding:15px; border-radius:8px; margin:15px 0; line-height:1.8; font-size:14px;">
+      <!-- ستظهر المواصفات هنا تلقائياً -->
+    </div>
+    <a id="modalCatalogLink" href="#" target="_blank" style="display:block; text-align:center; background:#10b981; color:#fff; padding:10px; border-radius:8px; text-decoration:none; font-weight:bold;">📄 فتح / تحميل الكتالوج الفني (PDF)</a>
+  </div>
 </div>
 
 <script>
-    function calculateIndustrial() {
-      var power = parseFloat(document.getElementById('indPower').value);
-      var unit = document.getElementById('indUnit').value;
-      if (isNaN(power) || power <= 0) {
-        alert("يرجى إدخال قيمة صحيحة");
-        return;
-      }
-      var kw = unit === 'hp' ? power * 0.746 : power;
-      var fli = kw / (1.732 * 0.38 * 0.84 * 0.85);
-      var breaker = Math.ceil(fli * 1.6);
-      var contactor = Math.ceil(fli * 1.25);
-      var olMin = (fli * 0.9).toFixed(1);
-      var olMax = (fli * 1.15).toFixed(1);
-      var cable = (fli / 2.8).toFixed(1);
-      if (cable < 2.5) cable = 2.5;
+function openProductSpecs(sku) {
+  var x = db.find(item => item.s === sku);
+  if (!x) return;
 
-      document.getElementById('indCurrentRes').innerText = fli.toFixed(1) + " A";
-      document.getElementById('indBreakerRes').innerText = breaker + " A";
-      document.getElementById('indContactorRes').innerText = contactor + " A";
-      document.getElementById('indOverloadRes').innerText = olMin + " - " + olMax + " A";
-      document.getElementById('indCableRes').innerText = cable + " mm²";
-      document.getElementById('indResult').style.display = "block";
-    }
+  document.getElementById('modalTitle').innerText = x.t || "منتج كهربائي";
+  document.getElementById('modalBrand').innerText = "الماركة: " + (x.b || "غير محدد") + " | الكود: " + x.s;
+  
+  var details = `
+    <p><strong>الوصف:</strong> ${x.d || '-'}</p>
+    <p><strong>المواصفة 1 (${x.k1 || 'عام'}):</strong> ${x.v1 || '-'}</p>
+    <p><strong>المواصفة 2 (${x.k2 || 'إضافي'}):</strong> ${x.v2 || '-'}</p>
+    <p><strong>التصنيف:</strong> ${x.c || '-'}</p>
+  `;
+  document.getElementById('modalSpecsContent').innerHTML = details;
+  
+ function openProductSpecs(sku) {
+  var x = db.find(item => item.s === sku);
+  if (!x) return;
 
-    function searchInNimerBlog() {
-      var query = document.getElementById('bookSearchInput').value.trim();
-      if (query) {
-        var blogUrl = "https://blogspot.com";
-        window.open(blogUrl + "/search?q=" + encodeURIComponent(query), '_blank');
-      } else {
-        alert("الرجاء كتابة اسم الكتاب أولاً يا هندسة");
-      }
-    }
+  document.getElementById('modalTitle').innerText = x.t || "منتج كهربائي";
+  document.getElementById('modalBrand').innerText = "الماركة: " + (x.b || "عام") + " | الكود: " + x.s;
+  
+  var details = `
+    <p><strong>الوصف:</strong> ${x.d || '-'}</p>
+    <p><strong>المواصفة 1 (${x.k1 || 'القدرة'}):</strong> ${x.v1 || '-'}</p>
+    <p><strong>المواصفة 2 (${x.k2 || 'الجهد'}):</strong> ${x.v2 || '-'}</p>
+    <p><strong>القسم:</strong> ${x.c || '-'}</p>
+  `;
+  document.getElementById('modalSpecsContent').innerHTML = details;
+  
+  var brandName = (x.b || "").toLowerCase();
+  var searchUrl = "https://google.com" + encodeURIComponent((x.b || "") + " " + x.t + " " + x.s + " datasheet filetype:pdf");
 
-    function showBookAlert(bookName) {
-      alert("جاري تجهيز رابط التحميل المباشر لـ (" + bookName + ") يرجى المحاولة لاحقاً");
-    }
+  if (x.cat && x.cat !== "#") {
+    searchUrl = x.cat;
+  } else if (brandName.indexOf('schneider') !== -1 || brandName.indexOf('شنايدر') !== -1) {
+    searchUrl = "https://se.com" + encodeURIComponent(x.s || x.t) + "/";
+  } else if (brandName.indexOf('abb') !== -1 || brandName.indexOf('اي بي بي') !== -1) {
+    searchUrl = "https://abb.com" + encodeURIComponent(x.s || x.t);
+  } else if (brandName.indexOf('siemens') !== -1 || brandName.indexOf('سيمنز') !== -1) {
+    searchUrl = "https://siemens.com" + encodeURIComponent(x.s || x.t);
+  } else if (brandName.indexOf('elsewedy') !== -1 || brandName.indexOf('السويدي') !== -1) {
+    searchUrl = "https://elsewedyelectric.com" + encodeURIComponent(x.t);
+  }
 
-    function onIncompletePaymentFound(payment) {
-      console.log("تم العثور على معاملة دفع غير مكتملة:", payment);
-    }
-
-   // إنشاء وتنسيق بطاقة الترحيب الفخمة تلقائياً
-    function showVIPWelcome(username) {
-      // إزالة أي إشعار سابق إن وجد
-      const oldToast = document.getElementById('vip-pi-toast');
-      if (oldToast) oldToast.remove();
-
-      const toast = document.createElement('div');
-      toast.id = 'vip-pi-toast';
-      toast.innerHTML = `
-        <div style="display: flex; align-items: center; gap: 12px;">
-          <div style="background: linear-gradient(135deg, #ffd700, #ff8c00); color: #090d16; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);">
-            ⚡
-          </div>
-          <div style="text-align: right;">
-            <div style="color: #ffd700; font-size: 13px; font-weight: bold; letter-spacing: 0.5px;">تم التوثيق بنجاح عبر شبكة Pi</div>
-            <div style="color: #ffffff; font-size: 16px; font-weight: bold; margin-top: 2px;">أهلاً بك يا هندسة <span style="color: #00f5d4;">@${username}</span></div>
-          </div>
-        </div>
-      `;
-
-      Object.assign(toast.style, {
-        position: 'fixed',
-        top: '-100px',
-        left: '50%',
-        transform: 'translateX(-50%)',
-        background: 'rgba(17, 24, 39, 0.96)',
-        backdropFilter: 'blur(10px)',
-        border: '1.5px solid #ffd700',
-        borderRadius: '16px',
-        padding: '14px 22px',
-        boxShadow: '0 10px 30px rgba(0, 0, 0, 0.8), 0 0 20px rgba(255, 215, 0, 0.25)',
-        zIndex: '9999',
-        transition: 'top 0.6s cubic-bezier(0.22, 1, 0.36, 1)',
-        minWidth: '290px',
-        maxWidth: '90%'
-      });
-
-      document.body.appendChild(toast);
-
-      // حركة نزول ناعمة من الأعلى
-      setTimeout(() => {
-        toast.style.top = '20px';
-      }, 50);
-
-      // اختفاء تلقائي بعد 5 ثوانٍ
-      setTimeout(() => {
-        toast.style.top = '-120px';
-        setTimeout(() => toast.remove(), 600);
-      }, 5000);
-    }
-
-    async function authWithPi() {
-      try {
-        const scopes = ['username', 'payments'];
-        const auth = await Pi.authenticate(scopes, onIncompletePaymentFound);
-        const username = auth.user.username;
-
-        // عرض رسالة الترحيب الفخمة
-        showVIPWelcome(username);
-
-        // تحديث شكل الزر في الصفحة ليصبح شارة ترحيب دائمة
-        const loginBtn = document.querySelector('button[onclick="authWithPi()"]');
-        if (loginBtn) {
-          loginBtn.innerHTML = `✅ متصل بحساب: <span style="color: #ffd700; margin-right: 5px;">@${username}</span>`;
-          loginBtn.style.background = 'linear-gradient(135deg, #064e3b, #047857)';
-          loginBtn.style.border = '1px solid #00f5d4';
-          loginBtn.style.boxShadow = '0 0 15px rgba(0, 245, 212, 0.3)';
-        }
-      } catch (error) {
-        alert("تعذر إتمام تسجيل الدخول: " + (error.message || error));
-      }
-    }
-// رابط الدعوة المباشر الخاص بك لتحميل تطبيق Pi Network
-    const MY_PI_INVITE_LINK = "https://minepi.com";
-
-    function copyReferralLink() {
-      if (navigator.clipboard) {
-       navigator.clipboard.writeText("MagidNemr123456789").then(function() {
-          showVIPWelcome("تم نسخ كود الدعوة: MagidNemr123456789");
-        }).catch(function() {
-          alert("رابط الدعوة الخاص بك هو:\n" + MY_PI_INVITE_LINK);
-        });
-      } else {
-        alert("رابط الدعوة الخاص بك هو:\n" + MY_PI_INVITE_LINK);
-      }
-    }
-
-    // 1. إضافة بطاقة رابط الدعوة وزر الدفع تحت زر الدخول مباشرة
-    window.addEventListener('DOMContentLoaded', function() {
-      const loginBtn = document.querySelector('button[onclick="authWithPi()"]');
-      if (loginBtn && !document.getElementById('pi-invite-box')) {
-        const inviteContainer = document.createElement('div');
-        inviteContainer.id = 'pi-invite-box';
-        inviteContainer.style.textAlign = 'center';
-        inviteContainer.style.marginTop = '14px';
-
-      inviteContainer.innerHTML =
-          '<div style="background: rgba(17, 24, 39, 0.95); border: 1px solid #00f5d4; border-radius: 14px; padding: 14px; max-width: 340px; margin: 0 auto 12px auto; box-shadow: 0 4px 15px rgba(0, 245, 212, 0.15);">' +
-            '<div style="color: #e5e7eb; font-size: 13px; font-weight: bold; margin-bottom: 8px;">ليس لديك حساب في شبكة Pi بعد؟</div>' +
-            '<a href="' + MY_PI_INVITE_LINK + '" target="_blank" style="display: block; background: linear-gradient(135deg, rgba(255, 215, 0, 0.15), rgba(255, 140, 0, 0.15)); border: 1.5px solid #ffd700; color: #ffd700; padding: 11px 14px; border-radius: 10px; font-size: 13.5px; font-weight: bold; text-decoration: none; margin-bottom: 10px; box-shadow: 0 0 15px rgba(255, 215, 0, 0.2);">' +
-              '📲 لتحميل تطبيق Pi Network اضغط هنا' +
-            '</a>' +
-            '<div style="color: #9ca3af; font-size: 12px; margin-bottom: 6px;"><strong style="color: #00f5d4; letter-spacing: 0.5px;"></strong></div>' +
-            '<button type="button" onclick="copyReferralLink()" style="background: linear-gradient(135deg, #00f5d4, #00bbf9); color: #090d16; border: none; padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: bold; cursor: pointer; width: 100%; margin: 0; box-shadow: 0 2px 10px rgba(0, 245, 212, 0.3);">' +
-              'نسخ كود الدعوة 📋' +
-            '</button>' +
-          '</div>' +
-          '<button type="button" id="pi-pay-btn" onclick="payWithPi(1, \'فتح الاستخدام غير المحدود - Smart Tech Aide\')" style="background: linear-gradient(135deg, #ffd700 0%, #ff8c00 100%); color: #090d16; padding: 13px 24px; border: none; border-radius: 12px; font-size: 15px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 20px rgba(255, 215, 0, 0.35); width: 100%; max-width: 340px; margin: 0 auto; display: block;">' +
-            '⚡ الدفع بعملة Pi للاستخدام الكامل (1 Pi)' +
-          '</button>' +
-          '<div style="margin-top: 14px; background: rgba(17, 24, 39, 0.95); border: 1.5px solid #ffd700; border-radius: 14px; padding: 14px; max-width: 340px; margin-left: auto; margin-right: auto; box-shadow: 0 4px 20px rgba(255, 215, 0, 0.2);">' +
-            '<div style="color: #ffd700; font-size: 13px; font-weight: bold; margin-bottom: 6px;">⚡ وجهتك الأولى للأدوات الكهربائية والمستلزمات الصناعية ⚡</div>' +
-            '<a href="shop.html" target="_blank" style="display: block; background: linear-gradient(135deg, #6b21a8, #9333ea); color: #ffffff; border: 1px solid #ffd700; padding: 12px 20px; border-radius: 10px; font-size: 15px; font-weight: bold; text-decoration: none; box-shadow: 0 4px 15px rgba(147, 51, 234, 0.4);">' +
-              '🛒 متجر Magid Shop' +
-            '</a>' +
-          '</div>';
-          loginBtn.parentNode.insertBefore(inviteContainer, loginBtn.nextSibling);
-      }
-
-     const allInteractiveItems = document.querySelectorAll('a, button');
-  allInteractiveItems.forEach(function(item, index) {
-    const itemIdAttr = item.id || '';
-    const itemOnClick = item.getAttribute('onclick') || '';
-    const itemHref = item.getAttribute('href') || '';
-    const itemText = item.innerText || '';
-
-    // استثناء الأزرار العلوية (تسجيل الدخول، المتجر، تحميل التطبيق، والدفع) لكي لا تُقفل أبداً
-    if (
-      itemIdAttr === 'pi-pay-btn' ||
-      itemOnClick.includes('authWithPi') ||
-      itemOnClick.includes('copyReferral') ||
-      itemOnClick.includes('payWithPi') ||
-      itemOnClick.includes('pro-upgrade-modal') ||
-      itemHref.includes('minepi.com') ||
-      itemHref.includes('magidshop') ||
-      itemText.includes('تسجيل الدخول') ||
-      itemText.includes('المتجر') ||
-      itemText.includes('تحميل') ||
-      itemText.includes('Magid Shop')
-    ) {
-      return; // تجاهل هذه الأزرار واتركها مجانية دائماً
-    }
-
-        const storageKey = 'smart_tech_usage_item_' + index;
-
-        if (item.tagName === 'BUTTON' && itemOnClick) {
-          item.removeAttribute('onclick');
-          item.addEventListener('click', function(e) {
-            const isPro = localStorage.getItem('smart_tech_pro_unlocked') === 'true';
-            const used = parseInt(localStorage.getItem(storageKey) || '0');
-            if (!isPro && used >= 1) {
-              e.preventDefault();
-              e.stopPropagation();
-              showUpgradeModal();
-              return;
-            }
-            localStorage.setItem(storageKey, '1');
-            new Function(itemOnClick)();
-          });
-        } else {
-          item.addEventListener('click', function(e) {
-            const isPro = localStorage.getItem('smart_tech_pro_unlocked') === 'true';
-            if (isPro) return;
-
-            const used = parseInt(localStorage.getItem(storageKey) || '0');
-            if (used >= 1) {
-              e.preventDefault();
-              e.stopPropagation();
-              showUpgradeModal();
-            } else {
-              localStorage.setItem(storageKey, '1');
-            }
-          });
-        }
-      });
-    });
-
-    // 3. نافذة طلب الدفع الفخمة عند انتهاء التجربة المجانية
-    function showUpgradeModal() {
-      const oldModal = document.getElementById('pro-upgrade-modal');
-      if (oldModal) oldModal.remove();
-
-      const modal = document.createElement('div');
-      modal.id = 'pro-upgrade-modal';
-      modal.innerHTML =
-        '<div style="background: rgba(17, 24, 39, 0.98); border: 2px solid #ffd700; border-radius: 20px; padding: 28px 22px; max-width: 340px; width: 90%; text-align: center; box-shadow: 0 0 35px rgba(255, 215, 0, 0.3);">' +
-          '<div style="font-size: 42px; margin-bottom: 10px;">👑</div>' +
-          '<h3 style="color: #ffd700; margin: 0 0 10px 0; font-size: 20px;">انتهت التجربة المجانية!</h3>' +
-          '<p style="color: #e5e7eb; font-size: 14px; line-height: 1.6; margin-bottom: 20px;">' +
-            'لقد استخدمت فرصتك المجانية لتجربة هذه الأداة. ادفع <strong>1 Pi</strong> الآن لفتح جميع الحاسبات والمستشارين الذكيين بلا حدود مدى الحياة!' +
-          '</p>' +
-          '<button type="button" onclick="document.getElementById(\'pro-upgrade-modal\').remove(); payWithPi(1, \'فتح الاستخدام غير المحدود - Smart Tech Aide\');" style="background: linear-gradient(135deg, #ffd700, #ff8c00); color: #090d16; border: none; padding: 14px 20px; border-radius: 12px; font-weight: bold; font-size: 15px; width: 100%; cursor: pointer; margin-bottom: 10px;">' +
-            '⚡ ادفع 1 Pi وافتح الكل الآن' +
-          '</button>' +
-          '<button type="button" onclick="document.getElementById(\'pro-upgrade-modal\').remove();" style="background: transparent; color: #9ca3af; border: 1px solid #374151; padding: 10px; border-radius: 10px; font-size: 13px; width: 100%; cursor: pointer;">' +
-            'إغلاق' +
-          '</button>' +
-        '</div>';
-
-      Object.assign(modal.style, {
-        position: 'fixed', top: '0', left: '0', width: '100%', height: '100%',
-        background: 'rgba(0, 0, 0, 0.85)', backdropFilter: 'blur(6px)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: '10000'
-      });
-      document.body.appendChild(modal);
-    } 
-
-    // 5. دالة الدفع بعملة Pi
-    async function payWithPi(amount, memo) {
-      try {
-        const scopes = ['username', 'payments'];
-        await Pi.authenticate(scopes, onIncompletePaymentFound);
-
-        Pi.createPayment({
-          amount: amount,
-          memo: memo,
-          metadata: { app: "SmartTechAide", plan: "Pro" }
-        }, {
-          onReadyForServerApproval: function(paymentId) {
-            console.log("جاهز لموافقة الخادم:", paymentId);
-          },
-          onReadyForServerCompletion: function(paymentId, txid) {
-            localStorage.setItem('smart_tech_pro_unlocked', 'true');
-            showVIPWelcome("تم التفعيل الملكي! جميع الأدوات مفتوحة الآن");
-            const payBtn = document.getElementById('pi-pay-btn');
-            if (payBtn) {
-              payBtn.innerHTML = "👑 النسخة الاحترافية مفعلة بالكامل ✅";
-              payBtn.style.background = "linear-gradient(135deg, #064e3b, #047857)";
-              payBtn.style.color = "#ffffff";
-            }
-          },
-          onCancel: function(paymentId) {
-            console.log("تم إلغاء الدفع:", paymentId);
-          },
-          onError: function(error, payment) {
-            alert("حدث خطأ أثناء الدفع: " + (error.message || error));
-          }
-        });
-      } catch (error) {
-        alert("يرجى فتح التطبيق داخل متصفح Pi Browser لإتمام عملية الدفع.");
-      }
-    }
+  const catBtn = document.getElementById('modalCatalogLink');
+  catBtn.href = searchUrl;
+  catBtn.setAttribute("target", "_blank");
+  catBtn.style.display = "block";
+  document.getElementById('specsModal').style.display = 'flex';
+}
 </script>
 </body>
 </html>
