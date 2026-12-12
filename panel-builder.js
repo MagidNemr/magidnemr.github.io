@@ -54,7 +54,7 @@
     pbModal.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:99999;overflow-y:auto;padding:15px;';
 
     var pbBox = document.createElement('div');
-    pbBox.style.cssText = 'background:#0f172a;border:2px solid #f59e0b;border-radius:16px;max-width:850px;margin:15px auto;padding:20px;color:#f8fafc;position:relative;';
+    pbBox.style.cssText = 'background:#0f172a;border:2px solid #f59e0b;border-radius:16px;max-width:900px;margin:15px auto;padding:20px;color:#f8fafc;position:relative;';
 
     var closeBtn = document.createElement('button');
     closeBtn.textContent = '✕ إغلاق';
@@ -62,7 +62,7 @@
     closeBtn.onclick = function() { pbModal.style.display = 'none'; };
 
     var title = document.createElement('h2');
-    title.textContent = '⚡ المساعد الهندسي لتجميع اللوحات';
+    title.textContent = '⚡ نظام تسعير وتجميع اللوحات الهندسي';
     title.style.cssText = 'color:#fbbf24;margin-bottom:8px;font-size:20px;';
 
     var controls = document.createElement('div');
@@ -103,7 +103,7 @@
     controls.appendChild(brandSel);
 
     var calcBtn = document.createElement('button');
-    calcBtn.textContent = '🔍 احسب مكونات اللوحة بالكامل';
+    calcBtn.textContent = '🔍 احسب المقايسة التفصيلية بالأسعار';
     calcBtn.style.cssText = 'width:100%;padding:13px;background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer;';
     calcBtn.onclick = function() { window.calcPanel(); };
 
@@ -181,63 +181,141 @@
     var contactorAmp = starter === 'dol' ? (amp <= 9 ? 9 : amp <= 12 ? 12 : amp <= 18 ? 18 : amp <= 25 ? 25 : amp <= 32 ? 32 : amp <= 40 ? 40 : 65) : Math.ceil(amp * 0.65);
     var starAmp = Math.ceil(amp * 0.4);
     var cable = amp <= 15 ? '4 مم²' : amp <= 25 ? '6 مم²' : amp <= 36 ? '10 مم²' : amp <= 50 ? '16 مم²' : amp <= 70 ? '25 مم²' : amp <= 95 ? '35 مم²' : '50 مم²';
-    var boxSize = starter === 'dol'
-      ? (hp <= 7.5 ? '40 × 30 × 20 سم (صاج مجلفن 1.5 مم)' : '50 × 40 × 20 سم (صاج مجلفن 1.5 مم)')
-      : (hp <= 25 ? '60 × 40 × 25 سم (صاج مدهون الكتروستاتيك)' : hp <= 60 ? '80 × 60 × 25 سم (صاج 2 مم)' : '100 × 80 × 30 سم (دولاب أرضي)');
 
-    var basePi = Math.round(hp * 12);
+    var boxDim = starter === 'dol'
+      ? (hp <= 7.5 ? '40 × 30 × 20 سم' : '50 × 40 × 20 سم')
+      : (hp <= 25 ? '60 × 40 × 25 سم' : hp <= 60 ? '80 × 60 × 25 سم' : '100 × 80 × 30 سم');
+    var boxOrigin = hp <= 25 ? 'صناعة مصرية (صاج مجلفن مدهون الكتروستاتيك)' : 'صناعة تركية / مستورد (صاج معالج 2 مم)';
+
     var out = document.getElementById('pb-out');
     out.innerHTML = '';
 
     var summary = document.createElement('div');
     summary.style.cssText = 'background:#1e293b;padding:12px;border-radius:10px;border-right:4px solid #fbbf24;margin-bottom:15px;font-size:13px;line-height:1.7;';
-    summary.textContent = '📋 ملخص اللوحة (' + hp + ' حصان - ' + (starter === 'dol' ? 'بدء مباشر DOL' : 'ستار دلتا') + '): التيار ~' + amp + ' أمبير | مقاس الصاج: ' + boxSize + ' | كابل السويدي: ' + cable;
+    summary.textContent = '📋 مقايسة لوحة (' + hp + ' حصان - ' + (starter === 'dol' ? 'بدء مباشر DOL' : 'ستار دلتا') + ') | التيار المقنن: ~' + amp + ' أمبير';
     out.appendChild(summary);
 
     for (var i = 0; i < brandsInfo.length; i++) {
       var b = brandsInfo[i];
       if (selectedBrand !== 'all' && b.id !== selectedBrand) continue;
-      var total = Math.round(basePi * b.mult);
+
+      var pBreaker = Math.round((15 + hp * 2) * b.mult);
+      var pCont = Math.round((12 + hp * 1.8) * b.mult);
+      var pStar = Math.round((10 + hp * 1.2) * b.mult);
+      var pTimer = Math.round(14 * b.mult);
+      var pOverload = Math.round((11 + hp * 1.1) * b.mult);
+      var pBox = hp <= 7.5 ? 25 : hp <= 25 ? 45 : hp <= 60 ? 85 : 140;
+      var pCable = Math.round(12 + hp * 1.5);
+      var pLamps = 6;
+      var pPush = 8;
+      var pCtrl = 10;
+
+      var bom = [
+        { name: 'لوحة صاج فارغة مقاس ' + boxDim, origin: boxOrigin, qty: 1, price: pBox },
+        { name: 'قاطع رئيسي 3 فاز ' + breakerAmp + ' أمبير', origin: b.name + ' — ' + b.origin, qty: 1, price: pBreaker }
+      ];
+
+      if (starter === 'dol') {
+        bom.push({ name: 'كونتاكتور رئيسي ' + contactorAmp + ' أمبير كويل 220V', origin: b.name + ' — ' + b.origin, qty: 1, price: pCont });
+      } else {
+        bom.push({ name: 'كونتاكتور رئيسي + دلتا ' + contactorAmp + ' أمبير كويل 220V', origin: b.name + ' — ' + b.origin, qty: 2, price: pCont * 2 });
+        bom.push({ name: 'كونتاكتور ستار ' + starAmp + ' أمبير كويل 220V', origin: b.name + ' — ' + b.origin, qty: 1, price: pStar });
+        bom.push({ name: 'تايمر ستار دلتا إلكتروني 220V', origin: b.name + ' — ' + b.origin, qty: 1, price: pTimer });
+      }
+
+      bom.push({ name: 'أوفرلود حراري (' + Math.floor(amp * 0.8) + ' - ' + Math.ceil(amp * 1.2) + ') أمبير', origin: b.name + ' — ' + b.origin, qty: 1, price: pOverload });
+      bom.push({ name: 'لمبات بيان إشارة (الألوان: أحمر + أصفر + أخضر)', origin: b.name + ' / مستورد درجة أولى', qty: 3, price: pLamps });
+      bom.push({ name: 'مفاتيح بوش بوتن (تشغيل أخضر ON + إيقاف أحمر OFF)', origin: b.name + ' / مستورد درجة أولى', qty: 2, price: pPush });
+      bom.push({ name: 'كابل باور نحاس مقاس ' + cable, origin: 'السويدي للكابلات — صناعة مصرية', qty: 1, price: pCable });
+      bom.push({ name: 'سلك كنترول 1.5 مم + روزتات تجميع + فيوز حماية', origin: 'السويدي + إكسسوارات أوروبي/صيني', qty: 1, price: pCtrl });
+
+      var totalPi = 0;
+      var totalQty = 0;
+      for (var x = 0; x < bom.length; x++) {
+        totalPi += bom[x].price;
+        totalQty += bom[x].qty;
+      }
 
       var card = document.createElement('div');
-      card.style.cssText = 'background:#111827;border:1px solid #334155;border-radius:12px;padding:14px;margin-bottom:14px;';
+      card.style.cssText = 'background:#111827;border:1px solid #334155;border-radius:12px;padding:15px;margin-bottom:18px;';
 
       var head = document.createElement('div');
       head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;border-bottom:1px solid #1f2937;padding-bottom:8px;';
 
       var bTitle = document.createElement('div');
-      bTitle.style.cssText = 'font-weight:bold;color:' + b.color + ';font-size:15px;';
-      bTitle.textContent = b.name + ' — الصناعة: ' + b.origin;
+      bTitle.style.cssText = 'font-weight:bold;color:' + b.color + ';font-size:16px;';
+      bTitle.textContent = 'مكونات ماركة: ' + b.name + ' (' + b.origin + ')';
 
       var bPrice = document.createElement('div');
-      bPrice.style.cssText = 'color:#fbbf24;font-weight:bold;font-size:16px;';
-      bPrice.textContent = 'الإجمالي: ' + total + ' π';
+      bPrice.style.cssText = 'color:#fbbf24;font-weight:bold;font-size:17px;';
+      bPrice.textContent = 'الإجمالي: ' + totalPi + ' π';
 
       head.appendChild(bTitle);
       head.appendChild(bPrice);
       card.appendChild(head);
 
-      var items = [
-        '• قاطع رئيسي 3 فاز: ' + breakerAmp + ' أمبير (' + b.name + ')',
-        starter === 'dol'
-          ? '• كونتاكتور رئيسي: ' + contactorAmp + ' أمبير كويل 220V (' + b.name + ')'
-          : '• 2 كونتاكتور (رئيسي + دلتا): ' + contactorAmp + ' أمبير + كونتاكتور ستار ' + starAmp + ' أمبير + تايمر ستار دلتا (' + b.name + ')',
-        '• أوفرلود حراري: مدى ضبط (' + Math.floor(amp * 0.8) + ' - ' + Math.ceil(amp * 1.2) + ') أمبير (' + b.name + ')',
-        '• كابلات باور وكنترول: باور ' + cable + ' + سلك كنترول 1.5 مم (السويدي - مصري)',
-        '• لوحة الصاج والإكسسوارات: ' + boxSize + ' + لمبات بيان وبوش بوتن'
-      ];
+      var tableWrap = document.createElement('div');
+      tableWrap.style.overflowX = 'auto';
 
-      for (var m = 0; m < items.length; m++) {
-        var row = document.createElement('div');
-        row.style.cssText = 'font-size:13px;color:#cbd5e1;padding:4px 0;';
-        row.textContent = items[m];
-        card.appendChild(row);
+      var tbl = document.createElement('table');
+      tbl.style.cssText = 'width:100%;border-collapse:collapse;font-size:13px;margin-bottom:12px;';
+
+      var thead = document.createElement('thead');
+      var trH = document.createElement('tr');
+      var headers = ['م', 'القطعة والمواصفة', 'الصناعة / الماركة', 'العدد', 'السعر (π)'];
+      for (var h = 0; h < headers.length; h++) {
+        var th = document.createElement('th');
+        th.textContent = headers[h];
+        th.style.cssText = 'background:#1e293b;color:#fbbf24;border:1px solid #334155;padding:8px;text-align:right;';
+        trH.appendChild(th);
+      }
+      thead.appendChild(trH);
+      tbl.appendChild(thead);
+
+      var tbody = document.createElement('tbody');
+      var shareLines = ['⚡ مقايسة لوحة تحكم ' + hp + ' حصان (' + (starter === 'dol' ? 'بدء مباشر' : 'ستار دلتا') + ')', '🏷️ الماركة: ' + b.name + ' (' + b.origin + ')', '------------------------'];
+
+      for (var r = 0; r < bom.length; r++) {
+        var item = bom[r];
+        var tr = document.createElement('tr');
+        var cells = [r + 1, item.name, item.origin, item.qty, item.price + ' π'];
+        for (var cIdx = 0; cIdx < cells.length; cIdx++) {
+          var td = document.createElement('td');
+          td.textContent = cells[cIdx];
+          td.style.cssText = 'border:1px solid #334155;padding:8px;color:#e2e8f0;';
+          if (cIdx === 4) td.style.color = '#34d399';
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+        shareLines.push((r + 1) + '. ' + item.name + ' | الصناعة: ' + item.origin + ' | العدد: ' + item.qty + ' | السعر: ' + item.price + ' Pi');
       }
 
-      (function(brandName, finalPrice) {
+      var trFoot = document.createElement('tr');
+      trFoot.style.background = '#1e293b';
+      var footCells = ['-', 'الإجمالي الكلي لمكونات اللوحة', '-', totalQty + ' قطعة', totalPi + ' π'];
+      for (var f = 0; f < footCells.length; f++) {
+        var tdF = document.createElement('td');
+        tdF.textContent = footCells[f];
+        tdF.style.cssText = 'border:1px solid #334155;padding:9px;font-weight:bold;color:#fbbf24;';
+        trFoot.appendChild(tdF);
+      }
+      tbody.appendChild(trFoot);
+      tbl.appendChild(tbody);
+      tableWrap.appendChild(tbl);
+      card.appendChild(tableWrap);
+
+      shareLines.push('------------------------');
+      shareLines.push('📦 إجمالي عدد القطع: ' + totalQty + ' قطعة');
+      shareLines.push('💰 الإجمالي النهائي: ' + totalPi + ' Pi');
+      shareLines.push('🏪 متجر Magid Shop');
+      var shareText = shareLines.join('\n');
+
+      var btnRow = document.createElement('div');
+      btnRow.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;';
+      (function(brandName, finalPrice, textToShare, cardElement) {
         var addBtn = document.createElement('button');
-        addBtn.textContent = '🛒 أضف اللوحة كاملة للسلة (' + finalPrice + ' π)';
-        addBtn.style.cssText = 'margin-top:10px;width:100%;padding:10px;background:#10b981;color:#000;font-weight:bold;border:none;border-radius:8px;cursor:pointer;';
+        addBtn.textContent = '🛒 أضف للسلة (' + finalPrice + ' π)';
+        addBtn.style.cssText = 'flex:2 1 160px;padding:10px;background:#10b981;color:#000;font-weight:bold;border:none;border-radius:8px;cursor:pointer;';
         addBtn.onclick = function() {
           if (typeof cart !== 'undefined' && typeof drawcart === 'function') {
             cart.push({ s: 'PNL-' + Date.now(), t: 'لوحة تحكم ' + hp + ' حصان - ' + brandName, p: finalPrice, b: 'تجميع لوحات' });
@@ -247,9 +325,42 @@
             alert('✅ تم تجهيز اللوحة: ' + hp + ' حصان (' + brandName + ') بسعر ' + finalPrice + ' Pi');
           }
         };
-        card.appendChild(addBtn);
-      })(b.name, total);
 
+        var shareBtn = document.createElement('button');
+        shareBtn.textContent = '📤 مشاركة';
+        shareBtn.style.cssText = 'flex:1 1 100px;padding:10px;background:#0284c7;color:#fff;font-weight:bold;border:none;border-radius:8px;cursor:pointer;';
+        shareBtn.onclick = function() {
+          if (navigator.share) {
+            navigator.share({ title: 'مقايسة لوحة ' + hp + ' حصان', text: textToShare }).catch(function() {});
+          } else if (navigator.clipboard) {
+            navigator.clipboard.writeText(textToShare);
+            alert('✅ تم نسخ المقايسة بالكامل للحافظة، يمكنك لصقها ومشاركتها في واتساب أو أي تطبيق!');
+          } else {
+            prompt('انسخ المقايسة للمشاركة:', textToShare);
+          }
+        };
+
+        var printBtn = document.createElement('button');
+        printBtn.textContent = '🖨️ طباعة';
+        printBtn.style.cssText = 'flex:1 1 100px;padding:10px;background:#6366f1;color:#fff;font-weight:bold;border:none;border-radius:8px;cursor:pointer;';
+        printBtn.onclick = function() {
+          var w = window.open('', '_blank');
+          if (w) {
+            w.document.write('<html dir="rtl"><head><title>مقايسة لوحة ' + hp + ' حصان</title><style>body{font-family:Tahoma,Arial;padding:20px;color:#000;}table{width:100%;border-collapse:collapse;margin-top:15px;}th,td{border:1px solid #333;padding:8px;text-align:right;}th{background:#f1f5f9;}button{display:none;}</style></head><body><h2>متجر Magid Shop — مقايسة لوحة تحكم</h2>' + cardElement.innerHTML + '</body></html>');
+            w.document.close();
+            w.focus();
+            w.print();
+          } else {
+            window.print();
+          }
+        };
+
+        btnRow.appendChild(addBtn);
+        btnRow.appendChild(shareBtn);
+        btnRow.appendChild(printBtn);
+      })(b.name, totalPi, shareText, card);
+
+      card.appendChild(btnRow);
       out.appendChild(card);
     }
   };
