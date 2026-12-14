@@ -1,24 +1,28 @@
 (function() {
-  var printStyle = document.createElement('style');
-  printStyle.innerHTML = '@media print { body * { visibility: hidden !important; } #exactDsModal, #exactDsModal * { visibility: visible !important; } #exactDsModal { position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; background: #fff !important; color: #000 !important; padding: 0 !important; } #exactDsModal div { background: #fff !important; color: #000 !important; border-color: #ccc !important; } .no-datasheet-trigger { display: none !important; } }';
-  document.head.appendChild(printStyle);
-  window.downloadDatasheetFile = function() {
-    var modal = document.getElementById('exactDsModal');
-    if (!modal) return;
-    var text = modal.innerText.replace('✕ إغلاق', '').replace('📥 تحميل ملف الكتالوج الفني للطراز', '').replace('🖨️ طباعة الورقة', '');
-    var htmlDoc = '<html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>كتالوج فني - Magid Shop</title>' +
-      '<style>body{font-family:Tahoma,Arial;padding:30px;line-height:1.8;background:#fff;color:#111;}' +
-      '.box{border:2px solid #059669;border-radius:12px;padding:20px;max-width:750px;margin:auto;}' +
-      'h2{color:#047857;border-bottom:2px solid #e5e7eb;padding-bottom:10px;}</style></head>' +
-      '<body><div class="box"><h2>متجر Magid Shop — ورقة المواصفات والكتالوج الفني</h2><pre style="white-space:pre-wrap;font-family:Tahoma,Arial;font-size:15px;">' + text + '</pre></div></body></html>';
-    var blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
-    var link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = 'MagidShop-Datasheet.html';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+  var currentLang = 'ar';
+  var dict = {
+    ar: {
+      home: '🏠 الصفحة الرئيسية',
+      back: '⬅️ رجوع',
+      panelBtn: '⚡ تجميع لوحات',
+      catBtn: '📚 الكتالوجات',
+      piSignIn: '👤 دخول بمعرف Pi',
+      searchHintTitle: 'ابحث عن أي معدة أو اختر قسماً',
+      searchHintSub: 'اكتب اسم المعدة (مثل: كونتاكتور، قاطع، كابل) لتظهر لك قائمة منسدلة بكل الموديلات والأسعار.',
+      close: '✕ إغلاق'
+    },
+    en: {
+      home: '🏠 Home',
+      back: '⬅️ Back',
+      panelBtn: '⚡ Panel Builder',
+      catBtn: '📚 Catalogs',
+      piSignIn: '👤 Sign in with Pi',
+      searchHintTitle: 'Search for any equipment or select a category',
+      searchHintSub: 'Type equipment name (e.g. Contactor, Breaker, Cable) to see all models and prices.',
+      close: '✕ Close'
+    }
   };
+
   var brandsInfo = [
     { id: 'schneider', name: 'شنايدر (Schneider)', origin: 'فرنسي / أوروبي', mult: 1.35, color: '#10b981' },
     { id: 'siemens', name: 'سيمنس (Siemens)', origin: 'ألماني', mult: 1.45, color: '#06b6d4' },
@@ -27,10 +31,86 @@
     { id: 'chint', name: 'شينت (CHINT)', origin: 'صيني (درجة أولى)', mult: 0.75, color: '#f59e0b' }
   ];
 
+  var printStyle = document.createElement('style');
+  printStyle.innerHTML = '@media print { body * { visibility: hidden !important; } #exactDsModal, #exactDsModal * { visibility: visible !important; } #exactDsModal { position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; background: #fff !important; color: #000 !important; padding: 0 !important; } #exactDsModal div { background: #fff !important; color: #000 !important; border-color: #ccc !important; } .no-datasheet-trigger { display: none !important; } }';
+  document.head.appendChild(printStyle);
+
+  window.switchStoreLang = function(lang) {
+    currentLang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    var t = dict[lang];
+    var elHome = document.getElementById('nav-btn-home');
+    var elBack = document.getElementById('nav-btn-back');
+    var elPanel = document.getElementById('flt-btn-panel');
+    var elCat = document.getElementById('flt-btn-cat');
+    var elHintH = document.getElementById('hint-title');
+    var elHintP = document.getElementById('hint-sub');
+    if (elHome) elHome.textContent = t.home;
+    if (elBack) elBack.textContent = t.back;
+    if (elPanel) elPanel.textContent = t.panelBtn;
+    if (elCat) elCat.textContent = t.catBtn;
+    if (elHintH) elHintH.textContent = t.searchHintTitle;
+    if (elHintP) elHintP.textContent = t.searchHintSub;
+
+    var allBtns = document.querySelectorAll('button, a');
+    for (var i = 0; i < allBtns.length; i++) {
+      var txt = (allBtns[i].textContent || '').trim();
+      if (txt.indexOf('محفظة') !== -1 || txt.indexOf('Sign in with Pi') !== -1 || txt.indexOf('معرف Pi') !== -1) {
+        allBtns[i].textContent = t.piSignIn;
+      }
+    }
+  };
+
+  window.goStepBack = function() {
+    var ds = document.getElementById('exactDsModal');
+    if (ds && ds.style.display === 'block') { ds.style.display = 'none'; return; }
+    var pb = document.getElementById('pbModal');
+    if (pb && pb.style.display === 'block') { pb.style.display = 'none'; return; }
+    var cat = document.getElementById('catModal');
+    if (cat && cat.style.display === 'block') { cat.style.display = 'none'; return; }
+    var oldModals = document.querySelectorAll('.modal, [id*="modal"], [class*="modal"]');
+    var closedAny = false;
+    for (var m = 0; m < oldModals.length; m++) {
+      if (oldModals[m].offsetParent !== null) {
+        oldModals[m].style.display = 'none';
+        closedAny = true;
+      }
+    }
+    if (!closedAny) window.goCleanHome();
+  };
+
+  window.goCleanHome = function() {
+    var ids = ['exactDsModal', 'pbModal', 'catModal'];
+    for (var i = 0; i < ids.length; i++) {
+      var el = document.getElementById(ids[i]);
+      if (el) el.style.display = 'none';
+    }
+    var allModals = document.querySelectorAll('.modal, [id*="modal"], [class*="modal"]');
+    for (var m = 0; m < allModals.length; m++) {
+      if (allModals[m].style) allModals[m].style.display = 'none';
+    }
+    var inputs = document.querySelectorAll('input[type="text"], input[type="search"]');
+    for (var k = 0; k < inputs.length; k++) {
+      if (inputs[k].id !== 'pb-hp') inputs[k].value = '';
+    }
+    var dd = document.getElementById('magid-search-dd');
+    if (dd) dd.style.display = 'none';
+    setHomeView(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  function setHomeView(showProducts) {
+    var grids = document.querySelectorAll('.product-grid, #productGrid, #grid');
+    var hint = document.getElementById('clean-search-hint');
+    for (var i = 0; i < grids.length; i++) {
+      grids[i].style.display = showProducts ? 'grid' : 'none';
+    }
+    if (hint) hint.style.display = showProducts ? 'none' : 'block';
+  }
+
   function getEquivalentModels(titleText) {
     var t = (titleText || '').toLowerCase();
     var ampMatch = t.match(/(\d+)\s*(أمبير|امبير|a\b)/);
-    var amp = ampMatch ? ampMatch[1] : '09';
+    var amp = ampMatch ? ampMatch[1] : '12';
     var padAmp = amp.length === 1 ? '0' + amp : amp;
 
     if (t.indexOf('كونتاكتور') !== -1 || t.indexOf('contactor') !== -1) {
@@ -47,16 +127,7 @@
         { brand: 'شنايدر (Schneider)', origin: 'فرنسي / أوروبي', model: 'Acti9 iC60N - ' + amp + 'A' },
         { brand: 'سيمنس (Siemens)', origin: 'ألماني', model: 'SENTRON 5SL6 - ' + amp + 'A' },
         { brand: 'إيه بي بي (ABB)', origin: 'سويسري / أوروبي', model: 'S203-C' + amp },
-        { brand: 'لوفاتو (Lovato)', origin: 'إيطالي', model: 'P1MB 3PC' + amp },
         { brand: 'شينت (CHINT)', origin: 'صيني درجة أولى', model: 'NB1-63 3P C' + amp }
-      ];
-    }
-    if (t.indexOf('أوفرلود') !== -1 || t.indexOf('overload') !== -1) {
-      return [
-        { brand: 'شنايدر (Schneider)', origin: 'فرنسي / أوروبي', model: 'LRD' + padAmp },
-        { brand: 'سيمنس (Siemens)', origin: 'ألماني', model: '3RU21-' + amp + 'A' },
-        { brand: 'إيه بي بي (ABB)', origin: 'سويسري / أوروبي', model: 'TF42-' + amp },
-        { brand: 'شينت (CHINT)', origin: 'صيني درجة أولى', model: 'NR2-25-' + amp }
       ];
     }
     return [
@@ -66,7 +137,8 @@
       { brand: 'شينت (CHINT)', origin: 'صيني درجة أولى', model: 'CHINT-PRO-' + amp }
     ];
   }
-function getDetailedEngineeringSpecs(titleText) {
+
+  function getDetailedEngineeringSpecs(titleText) {
     var t = (titleText || '').toLowerCase();
     var ampMatch = t.match(/(\d+)\s*(أمبير|امبير|a\b)/);
     var amp = ampMatch ? parseInt(ampMatch[1], 10) : 12;
@@ -82,25 +154,9 @@ function getDetailedEngineeringSpecs(titleText) {
         '<tr><td style="padding:6px;border:1px solid #1e293b;color:#94a3b8;">تيار أحمال المحركات (AC-3 @ 400V)</td><td style="padding:6px;border:1px solid #1e293b;color:#fbbf24;font-weight:bold;">' + amp + ' أمبير (A)</td></tr>' +
         '<tr><td style="padding:6px;border:1px solid #1e293b;color:#94a3b8;">تيار أحمال الإنارة والسخانات (AC-1)</td><td style="padding:6px;border:1px solid #1e293b;color:#38bdf8;font-weight:bold;">' + ac1 + ' أمبير (A)</td></tr>' +
         '<tr><td style="padding:6px;border:1px solid #1e293b;color:#94a3b8;">القدرة المقننة بالحصان (3 فاز 380V)</td><td style="padding:6px;border:1px solid #1e293b;color:#34d399;font-weight:bold;">' + hp400 + ' حصان (HP)</td></tr>' +
-        '<tr><td style="padding:6px;border:1px solid #1e293b;color:#94a3b8;">القدرة بالكيلووات (3 فاز 380V / 1 فاز 220V)</td><td style="padding:6px;border:1px solid #1e293b;color:#fff;font-weight:bold;">' + kw400 + ' kW (3Ph) / ' + kw220 + ' kW (1Ph)</td></tr>' +
-        '<tr><td style="padding:6px;border:1px solid #1e293b;color:#94a3b8;">جهد البوبينة ونقاط المساعدة</td><td style="padding:6px;border:1px solid #1e293b;color:#e2e8f0;">220V AC (50/60Hz) — نقاط مساعدة 1NO + 1NC</td></tr>' +
-        '<tr><td style="padding:6px;border:1px solid #1e293b;color:#94a3b8;">درجة الحماية والعمر الافتراضي</td><td style="padding:6px;border:1px solid #1e293b;color:#e2e8f0;">IP20 — 10 مليون حركة ميكانيكية</td></tr>' +
+        '<tr><td style="padding:6px;border:1px solid #1e293b;color:#94a3b8;">القدرة بالكيلووات (3 فاز / 1 فاز)</td><td style="padding:6px;border:1px solid #1e293b;color:#fff;font-weight:bold;">' + kw400 + ' kW (3Ph) / ' + kw220 + ' kW (1Ph)</td></tr>' +
         '</table></div>';
     }
-
-    if (t.indexOf('قاطع') !== -1 || t.indexOf('mcb') !== -1 || t.indexOf('مفتاح') !== -1) {
-      var kwLoad = (amp * 0.52).toFixed(1);
-      var hpLoad = Math.round((amp * 0.7) * 2) / 2;
-      return '<div style="background:#0b1120;border:1px solid #38bdf8;border-radius:10px;padding:12px;margin-bottom:14px;">' +
-        '<div style="color:#38bdf8;font-weight:bold;font-size:14px;margin-bottom:8px;">📊 المواصفات الفنية للقاطع (IEC 60898 / 60947-2):</div>' +
-        '<table style="width:100%;border-collapse:collapse;font-size:13px;text-align:right;">' +
-        '<tr><td style="padding:6px;border:1px solid #1e293b;color:#94a3b8;">التيار المقنن (In)</td><td style="padding:6px;border:1px solid #1e293b;color:#fbbf24;font-weight:bold;">' + amp + ' أمبير (A)</td></tr>' +
-        '<tr><td style="padding:6px;border:1px solid #1e293b;color:#94a3b8;">أقصى قدرة تحمل (كيلووات / حصان)</td><td style="padding:6px;border:1px solid #1e293b;color:#34d399;font-weight:bold;">' + kwLoad + ' kW (~' + hpLoad + ' HP)</td></tr>' +
-        '<tr><td style="padding:6px;border:1px solid #1e293b;color:#94a3b8;">منحنى الفصل (Tripping Curve)</td><td style="padding:6px;border:1px solid #1e293b;color:#fff;">Curve C (للإنارة والأحمال العامة والمحركات الصغيرة)</td></tr>' +
-        '<tr><td style="padding:6px;border:1px solid #1e293b;color:#94a3b8;">سعة القطع (Breaking Capacity Icu)</td><td style="padding:6px;border:1px solid #1e293b;color:#38bdf8;font-weight:bold;">6kA - 10kA (حماية ضد القصر والحمل الزائد)</td></tr>' +
-        '</table></div>';
-    }
-
     var genKw = (amp * 0.5).toFixed(1);
     var genHp = Math.round((amp * 0.65) * 2) / 2;
     return '<div style="background:#0b1120;border:1px solid #f59e0b;border-radius:10px;padding:12px;margin-bottom:14px;">' +
@@ -108,17 +164,24 @@ function getDetailedEngineeringSpecs(titleText) {
       '<table style="width:100%;border-collapse:collapse;font-size:13px;text-align:right;">' +
       '<tr><td style="padding:6px;border:1px solid #1e293b;color:#94a3b8;">التيار الاسمي المقنن</td><td style="padding:6px;border:1px solid #1e293b;color:#fbbf24;font-weight:bold;">' + amp + ' أمبير (A)</td></tr>' +
       '<tr><td style="padding:6px;border:1px solid #1e293b;color:#94a3b8;">القدرة المكافئة (كيلووات / حصان)</td><td style="padding:6px;border:1px solid #1e293b;color:#34d399;font-weight:bold;">' + genKw + ' kW / ' + genHp + ' HP</td></tr>' +
-      '<tr><td style="padding:6px;border:1px solid #1e293b;color:#94a3b8;">المواصفة القياسية</td><td style="padding:6px;border:1px solid #1e293b;color:#fff;">مطابق لمعايير الجودة الدولية IEC</td></tr>' +
       '</table></div>';
   }
-  function setHomeView(showProducts) {
-    var grids = document.querySelectorAll('.product-grid, #productGrid, #grid');
-    var hint = document.getElementById('clean-search-hint');
-    for (var i = 0; i < grids.length; i++) {
-      grids[i].style.display = showProducts ? 'grid' : 'none';
-    }
-    if (hint) hint.style.display = showProducts ? 'none' : 'block';
-  }
+
+  window.downloadDatasheetFile = function() {
+    var modal = document.getElementById('exactDsModal');
+    if (!modal) return;
+    var text = modal.innerText.replace('✕ إغلاق', '').replace('📥 تحميل ملف الكتالوج الفني للطراز', '').replace('🖨️ طباعة الورقة', '');
+    var htmlDoc = '<html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>كتالوج فني - Magid Shop</title>' +
+      '<style>body{font-family:Tahoma,Arial;padding:30px;line-height:1.8;background:#fff;color:#111;}.box{border:2px solid #059669;border-radius:12px;padding:20px;max-width:750px;margin:auto;}</style></head>' +
+      '<body><div class="box"><h2>متجر Magid Shop — ورقة المواصفات والكتالوج الفني</h2><pre style="white-space:pre-wrap;font-family:Tahoma,Arial;font-size:15px;">' + text + '</pre></div></body></html>';
+    var blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+    var link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'MagidShop-Datasheet.html';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
   function openExactDatasheet(container) {
     if (!container) return;
@@ -127,28 +190,13 @@ function getDetailedEngineeringSpecs(titleText) {
     var rawText = container.innerText || '';
     var lines = rawText.split('\n').map(function(l) { return l.trim(); }).filter(function(l) { return l.length > 0; });
 
-    var modelCode = 'STD-' + prodTitle.replace(/\D/g, '') || 'PRO-2026';
-    for (var i = 0; i < lines.length; i++) {
-      if (lines[i].indexOf('كود:') !== -1) {
-        modelCode = lines[i].replace('كود:', '').trim();
-        break;
-      }
-    }
-
     var dsModal = document.getElementById('exactDsModal');
     if (!dsModal) {
       dsModal = document.createElement('div');
       dsModal.id = 'exactDsModal';
       dsModal.dir = 'rtl';
-      dsModal.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,0,0,0.95);z-index:100000;overflow-y:auto;padding:15px;';
+      dsModal.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,0,0,0.95);z-index:100000;overflow-y:auto;padding:65px 15px 20px 15px;';
       document.body.appendChild(dsModal);
-    }
-
-    var specsHtml = '';
-    for (var s = 0; s < lines.length; s++) {
-      var ln = lines[s];
-      if (ln === prodTitle || ln.indexOf('إغلاق') !== -1 || ln.indexOf('تحميل الكتالوج') !== -1 || ln.indexOf('الماركات المتوفرة') !== -1) continue;
-      specsHtml += '<div style="padding:5px 0;border-bottom:1px solid #1e293b;font-size:13px;color:#e2e8f0;">• ' + ln + '</div>';
     }
 
     var alts = getEquivalentModels(prodTitle);
@@ -160,41 +208,17 @@ function getDetailedEngineeringSpecs(titleText) {
       '</div>';
     }
 
-    var searchQuery = encodeURIComponent(prodTitle + ' ' + alts[0].model + ' datasheet pdf');
-    var pdfSearchUrl = 'https://google.com' + searchQuery;
-
-    dsModal.innerHTML = '';
-    var box = document.createElement('div');
-    box.style.cssText = 'background:#0f172a;border:2px solid #10b981;border-radius:16px;max-width:720px;margin:20px auto;padding:22px;color:#f8fafc;position:relative;';
-
-    var closeX = document.createElement('button');
-    closeX.type = 'button';
-    closeX.className = 'no-datasheet-trigger';
-    closeX.textContent = '✕ إغلاق';
-    closeX.style.cssText = 'position:absolute;top:15px;left:15px;background:#ef4444;color:#fff;border:none;border-radius:8px;padding:7px 14px;cursor:pointer;font-weight:bold;z-index:10;';
-    closeX.onclick = function(ev) {
-      ev.preventDefault();
-      ev.stopPropagation();
-     if (window.goCleanHome) window.goCleanHome(); else dsModal.style.display = 'none';
-    };
-
-    var contentDiv = document.createElement('div');
-    contentDiv.innerHTML = '<div style="color:#10b981;font-size:12px;font-weight:bold;margin-bottom:4px;">📄 الكتالوج الفني المعتمد للطراز (Datasheet)</div>' +
-      '<h2 style="color:#fbbf24;font-size:19px;margin:0 0 6px 0;padding-left:70px;">' + prodTitle + '</h2>' +
-      '<div style="display:inline-block;background:#1e293b;color:#38bdf8;padding:4px 10px;border-radius:6px;font-size:13px;font-weight:bold;margin-bottom:14px;">🔖 كود المتجر: ' + modelCode + '</div>' +
-      '<div style="background:#111827;border:1px solid #334155;border-radius:10px;padding:12px;margin-bottom:14px;">' +
-      '<div style="color:#fbbf24;font-weight:bold;font-size:14px;margin-bottom:6px;">⚙️ المواصفات الفنية القياسية:</div>' + specsHtml + '</div>' +
-     getDetailedEngineeringSpecs(prodTitle) +
+    dsModal.innerHTML = '<div style="background:#0f172a;border:2px solid #10b981;border-radius:16px;max-width:720px;margin:0 auto;padding:22px;color:#f8fafc;position:relative;">' +
+      '<button type="button" onclick="window.goStepBack()" class="no-datasheet-trigger" style="position:absolute;top:15px;left:15px;background:#ef4444;color:#fff;border:none;border-radius:8px;padding:7px 14px;cursor:pointer;font-weight:bold;">✕ إغلاق</button>' +
+      '<h2 style="color:#fbbf24;font-size:19px;margin:0 0 12px 0;padding-left:70px;">' + prodTitle + '</h2>' +
+      getDetailedEngineeringSpecs(prodTitle) +
       '<div style="background:#1e293b;border:1px solid #475569;border-radius:10px;padding:12px;margin-bottom:16px;">' +
-      '<div style="color:#38bdf8;font-weight:bold;font-size:14px;margin-bottom:8px;">🌍 الماركات البديلة المطابقة لهذا الطراز ورقم الموديل:</div>' + altsHtml + '</div>' +
+      '<div style="color:#38bdf8;font-weight:bold;font-size:14px;margin-bottom:8px;">🌍 الماركات البديلة المطابقة لهذا الطراز:</div>' + altsHtml + '</div>' +
       '<div style="display:flex;flex-wrap:wrap;gap:10px;">' +
-     '<button type="button" onclick="downloadDatasheetFile()" class="no-datasheet-trigger" style="flex:2 1 200px;text-align:center;background:linear-gradient(135deg,#10b981,#059669);color:#000;font-weight:800;border:none;padding:12px;border-radius:10px;font-size:14px;cursor:pointer;">📥 تحميل ملف الكتالوج الفني للطراز</button>' +
+      '<button type="button" onclick="downloadDatasheetFile()" class="no-datasheet-trigger" style="flex:2 1 200px;background:linear-gradient(135deg,#10b981,#059669);color:#000;font-weight:800;border:none;padding:12px;border-radius:10px;font-size:14px;cursor:pointer;">📥 تحميل ملف الكتالوج الفني للطراز</button>' +
       '<button type="button" onclick="window.print()" class="no-datasheet-trigger" style="flex:1 1 120px;background:#6366f1;color:#fff;font-weight:bold;border:none;border-radius:10px;padding:12px;cursor:pointer;font-size:14px;">🖨️ طباعة الورقة</button>' +
-      '</div>';
+      '</div></div>';
 
-    box.appendChild(closeX);
-    box.appendChild(contentDiv);
-    dsModal.appendChild(box);
     dsModal.style.display = 'block';
   }
   function buildSearchDropdown(searchInput) {
@@ -205,7 +229,7 @@ function getDetailedEngineeringSpecs(titleText) {
     var dd = document.createElement('div');
     dd.id = 'magid-search-dd';
     dd.dir = 'rtl';
-    dd.style.cssText = 'display:none;position:absolute;top:100%;left:0;right:0;background:#0f172a;border:2px solid #f59e0b;border-radius:12px;max-height:320px;overflow-y:auto;z-index:99998;box-shadow:0 10px 25px rgba(0,0,0,0.8);margin-top:4px;';
+    dd.style.cssText = 'display:none;position:absolute;top:100%;left:0;right:0;background:#0f172a;border:2px solid #f59e0b;border-radius:12px;max-height:320px;overflow-y:auto;z-index:199999;box-shadow:0 10px 25px rgba(0,0,0,0.8);margin-top:4px;';
     if (parent) parent.appendChild(dd);
 
     function updateDropdown() {
@@ -247,7 +271,7 @@ function getDetailedEngineeringSpecs(titleText) {
           mainT.textContent = item.title;
           mainT.style.cssText = 'color:#fff;font-weight:bold;font-size:13px;';
           var subT = document.createElement('div');
-          subT.textContent = 'الطرازات: ' + alts[0].model + ' | ' + alts[1].model + ' | ' + alts[4].model;
+          subT.textContent = alts[0].model + ' | ' + alts[1].model + ' | ' + alts[alts.length - 1].model;
           subT.style.cssText = 'color:#38bdf8;font-size:11px;margin-top:2px;';
           left.appendChild(mainT);
           left.appendChild(subT);
@@ -281,92 +305,124 @@ function getDetailedEngineeringSpecs(titleText) {
   }
 
   function startTools() {
-    if (document.getElementById('magid-tools-ready')) return;
-    var marker = document.createElement('div');
-    marker.id = 'magid-tools-ready';
-    marker.style.display = 'none';
-    document.body.appendChild(marker);
-// دالة شاملة تغلق أي نافذة مفتوحة وتعيدك للواجهة الرئيسية فوراً
-   if (window.goCleanHome) window.goCleanHome(); else dsModal.style.display = 'none';
-    // شريط علوي ثابت يظهر دائماً فوق كل النوافذ لسهولة الرجوع للرئيسية
-    if (!document.getElementById('top-fixed-home-bar')) {
-      var topBar = document.createElement('div');
-      topBar.id = 'top-fixed-home-bar';
-      topBar.dir = 'rtl';
-      topBar.style.cssText = 'position:sticky;top:0;left:0;right:0;background:#0b1120;border-bottom:2px solid #f59e0b;padding:8px 15px;display:flex;justify-content:space-between;align-items:center;z-index:100001;box-shadow:0 4px 12px rgba(0,0,0,0.6);';
-      
-      var homeFixedBtn = document.createElement('button');
-      homeFixedBtn.type = 'button';
-      homeFixedBtn.className = 'no-datasheet-trigger';
-      homeFixedBtn.textContent = '🏠 الصفحة الرئيسية';
-      homeFixedBtn.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;font-weight:800;border:none;border-radius:8px;padding:7px 16px;cursor:pointer;font-size:14px;';
-      homeFixedBtn.onclick = function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        window.goCleanHome();
-      };
+    if (document.getElementById('magid-nav-bar')) return;
 
-      var titleSpan = document.createElement('span');
-      titleSpan.textContent = '⚡ Magid Shop';
-      titleSpan.style.cssText = 'color:#fbbf24;font-weight:bold;font-size:15px;';
-
-      topBar.appendChild(titleSpan);
-      topBar.appendChild(homeFixedBtn);
-      document.body.insertBefore(topBar, document.body.firstChild);
+    // 1. تنظيف الشريط القديم وإزالة زر العودة للتطبيق وتعديل زر دخول Pi
+    var allLinks = document.querySelectorAll('a, button');
+    for (var i = 0; i < allLinks.length; i++) {
+      var txt = (allLinks[i].textContent || '').trim();
+      if (txt.indexOf('العودة للتطبيق') !== -1) {
+        allLinks[i].style.display = 'none';
+      }
+      if (txt.indexOf('دخول محفظة') !== -1) {
+        allLinks[i].textContent = dict[currentLang].piSignIn;
+      }
     }
+
+    // 2. شريط تنقل علوي ثابت في كل الصفحات (رئيسية + رجوع + عربي/English)
+    var nav = document.createElement('div');
+    nav.id = 'magid-nav-bar';
+    nav.dir = 'rtl';
+    nav.style.cssText = 'position:sticky;top:0;left:0;right:0;background:#0b1120;border-bottom:2px solid #f59e0b;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;z-index:200001;box-shadow:0 4px 12px rgba(0,0,0,0.8);';
+
+    var rightGroup = document.createElement('div');
+    rightGroup.style.cssText = 'display:flex;gap:6px;align-items:center;';
+
+    var homeBtn = document.createElement('button');
+    homeBtn.id = 'nav-btn-home';
+    homeBtn.type = 'button';
+    homeBtn.className = 'no-datasheet-trigger';
+    homeBtn.textContent = dict.ar.home;
+    homeBtn.style.cssText = 'background:#1e293b;color:#fbbf24;border:1px solid #fbbf24;border-radius:8px;padding:6px 12px;font-weight:bold;cursor:pointer;font-size:13px;';
+    homeBtn.onclick = function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      window.goCleanHome();
+    };
+
+    var backBtn = document.createElement('button');
+    backBtn.id = 'nav-btn-back';
+    backBtn.type = 'button';
+    backBtn.className = 'no-datasheet-trigger';
+    backBtn.textContent = dict.ar.back;
+    backBtn.style.cssText = 'background:#334155;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-weight:bold;cursor:pointer;font-size:13px;';
+    backBtn.onclick = function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      window.goStepBack();
+    };
+
+    rightGroup.appendChild(homeBtn);
+    rightGroup.appendChild(backBtn);
+
+    var langGroup = document.createElement('div');
+    langGroup.style.cssText = 'display:flex;gap:5px;align-items:center;';
+
+    var arBtn = document.createElement('button');
+    arBtn.type = 'button';
+    arBtn.className = 'no-datasheet-trigger';
+    arBtn.textContent = 'عربي';
+    arBtn.style.cssText = 'background:#10b981;color:#000;border:none;border-radius:6px;padding:5px 10px;font-weight:800;cursor:pointer;font-size:12px;';
+    arBtn.onclick = function() {
+      window.switchStoreLang('ar');
+      arBtn.style.background = '#10b981'; arBtn.style.color = '#000';
+      enBtn.style.background = '#1e293b'; enBtn.style.color = '#fff';
+    };
+
+    var enBtn = document.createElement('button');
+    enBtn.type = 'button';
+    enBtn.className = 'no-datasheet-trigger';
+    enBtn.textContent = 'English';
+    enBtn.style.cssText = 'background:#1e293b;color:#fff;border:1px solid #475569;border-radius:6px;padding:5px 10px;font-weight:bold;cursor:pointer;font-size:12px;';
+    enBtn.onclick = function() {
+      window.switchStoreLang('en');
+      enBtn.style.background = '#10b981'; enBtn.style.color = '#000';
+      arBtn.style.background = '#1e293b'; arBtn.style.color = '#fff';
+    };
+
+    langGroup.appendChild(arBtn);
+    langGroup.appendChild(enBtn);
+    nav.appendChild(rightGroup);
+    nav.appendChild(langGroup);
+    document.body.insertBefore(nav, document.body.firstChild);
+
+    // 3. اعتراض زر تحميل الكتالوج الفني فقط
     document.addEventListener('click', function(e) {
       var target = e.target;
-      if (target && target.classList && target.classList.contains('no-datasheet-trigger')) return;
-      while (target && target !== document.body) {
-        if (target.id === 'exactDsModal' || target.id === 'pbModal' || target.id === 'catModal') return;
-        var txt = (target.textContent || '').trim();
-        if (txt.indexOf('تحميل الكتالوج') !== -1 || txt.indexOf('الكتالوج الفني') !== -1) {
-          e.preventDefault();
-          e.stopPropagation();
-          var box = target.closest('.modal-content, .modal-box, [class*="modal"], div');
-          openExactDatasheet(box);
-          return;
-        }
-        target = target.parentNode;
+      if (!target || (target.tagName !== 'BUTTON' && target.tagName !== 'A')) return;
+      if (target.classList.contains('no-datasheet-trigger')) return;
+      if (target.closest('#exactDsModal, #pbModal, #catModal, #magid-nav-bar')) return;
+      var txt = (target.textContent || '').trim();
+      if (txt.indexOf('تحميل الكتالوج') !== -1) {
+        e.preventDefault();
+        e.stopPropagation();
+        var box = target.closest('.modal-content, .modal-box, [class*="modal"], div');
+        openExactDatasheet(box);
       }
     }, true);
 
+    // 4. إضافة أزرار تجميع اللوحات والكتالوجات في شريط الأقسام
     var firstFilter = document.querySelector('.filter-btn');
     var filterBar = firstFilter ? firstFilter.parentNode : null;
     if (filterBar) {
-      var homeBtn = document.createElement('button');
-      homeBtn.type = 'button';
-      homeBtn.className = 'filter-btn';
-      homeBtn.textContent = '🏠 الرئيسية';
-      homeBtn.style.cssText = 'background:#1e293b;color:#fbbf24;border:1px solid #fbbf24;font-weight:bold;cursor:pointer;';
-      homeBtn.onclick = function(e) {
-        e.preventDefault();
-        var inputs = document.querySelectorAll('input[type="text"], input[type="search"]');
-        for (var i = 0; i < inputs.length; i++) {
-          if (inputs[i].id !== 'pb-hp') inputs[i].value = '';
-        }
-        var dd = document.getElementById('magid-search-dd');
-        if (dd) dd.style.display = 'none';
-        setHomeView(false);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      };
-
       var panelBtn = document.createElement('button');
+      panelBtn.id = 'flt-btn-panel';
       panelBtn.type = 'button';
-      panelBtn.className = 'filter-btn';
-      panelBtn.textContent = '⚡ تجميع لوحات';
+      panelBtn.className = 'filter-btn no-datasheet-trigger';
+      panelBtn.textContent = dict.ar.panelBtn;
       panelBtn.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;border:none;font-weight:800;cursor:pointer;';
       panelBtn.onclick = function(e) {
         e.preventDefault();
         document.getElementById('pb-hp').value = '';
-        document.getElementById('pb-out').innerHTML = '<div style="text-align:center;color:#94a3b8;padding:20px;">اكتب القدرة بالحصان في الخانة أعلاه ثم اضغط على زر حساب المقايسة</div>';
+        document.getElementById('pb-out').innerHTML = '<div style="text-align:center;color:#94a3b8;padding:20px;">اكتب القدرة بالحصان أعلاه ثم اضغط حساب المقايسة</div>';
         document.getElementById('pbModal').style.display = 'block';
       };
 
       var catBtn = document.createElement('button');
+      catBtn.id = 'flt-btn-cat';
       catBtn.type = 'button';
-      catBtn.className = 'filter-btn';
-      catBtn.textContent = '📚 الكتالوجات';
+      catBtn.className = 'filter-btn no-datasheet-trigger';
+      catBtn.textContent = dict.ar.catBtn;
       catBtn.style.cssText = 'background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;border:none;font-weight:800;cursor:pointer;';
       catBtn.onclick = function(e) {
         e.preventDefault();
@@ -375,15 +431,14 @@ function getDetailedEngineeringSpecs(titleText) {
 
       filterBar.insertBefore(catBtn, filterBar.firstChild);
       filterBar.insertBefore(panelBtn, filterBar.firstChild);
-      filterBar.insertBefore(homeBtn, filterBar.firstChild);
     }
 
+    // 5. إخفاء زحمة المنتجات في الواجهة الرئيسية وبناء قائمة البحث
     var hintBox = document.createElement('div');
     hintBox.id = 'clean-search-hint';
     hintBox.dir = 'rtl';
     hintBox.style.cssText = 'max-width:650px;margin:20px auto;padding:22px;text-align:center;background:#0f172a;border:1px dashed #334155;border-radius:16px;color:#cbd5e1;';
-    hintBox.innerHTML = '<div style="font-size:32px;margin-bottom:8px;">🔍</div><h3 style="color:#fbbf24;margin-bottom:6px;font-size:17px;">ابحث عن أي معدة أو اختر قسماً</h3><p style="font-size:13px;color:#94a3b8;">اكتب اسم المعدة في البحث (مثل: كونتاكتور، قاطع، كابل) لتظهر لك قائمة منسدلة بالأمبير والطراز والماركة.</p>';
-
+    hintBox.innerHTML = '<div style="font-size:32px;margin-bottom:8px;">🔍</div><h3 id="hint-title" style="color:#fbbf24;margin-bottom:6px;font-size:17px;">' + dict.ar.searchHintTitle + '</h3><p id="hint-sub" style="font-size:13px;color:#94a3b8;">' + dict.ar.searchHintSub + '</p>';
     var firstGrid = document.querySelector('.product-grid, #productGrid, #grid');
     if (firstGrid && firstGrid.parentNode) {
       firstGrid.parentNode.insertBefore(hintBox, firstGrid);
@@ -392,15 +447,12 @@ function getDetailedEngineeringSpecs(titleText) {
 
     var searchInputs = document.querySelectorAll('input[type="text"], input[type="search"]');
     for (var s = 0; s < searchInputs.length; s++) {
-      if (searchInputs[s].id !== 'pb-hp') {
-        buildSearchDropdown(searchInputs[s]);
-      }
+      if (searchInputs[s].id !== 'pb-hp') buildSearchDropdown(searchInputs[s]);
     }
 
     var allFilters = document.querySelectorAll('.filter-btn');
     for (var f = 0; f < allFilters.length; f++) {
-      var bTxt = allFilters[f].textContent;
-      if (bTxt.indexOf('الرئيسية') === -1 && bTxt.indexOf('تجميع') === -1 && bTxt.indexOf('الكتالوجات') === -1) {
+      if (!allFilters[f].classList.contains('no-datasheet-trigger')) {
         allFilters[f].addEventListener('click', function() { setHomeView(true); });
       }
     }
@@ -408,30 +460,28 @@ function getDetailedEngineeringSpecs(titleText) {
     setInterval(function() {
       var inputs = document.querySelectorAll('input[type="text"], input[type="search"]');
       for (var i = 0; i < inputs.length; i++) {
-        if (inputs[i].id !== 'pb-hp' && inputs[i].value.trim().length > 0) {
-          setHomeView(true);
-        }
+        if (inputs[i].id !== 'pb-hp' && inputs[i].value.trim().length > 0) setHomeView(true);
       }
-
       var allElems = document.querySelectorAll('div, p, span');
       for (var j = 0; j < allElems.length; j++) {
         var el = allElems[j];
         if (el.children.length === 0 && el.textContent.indexOf('ماركة: مواصفات قياسية') !== -1) {
-          el.innerHTML = el.innerHTML.replace('ماركة: مواصفات قياسية', 'الماركات المتوفرة: <span style="color:#fbbf24;font-weight:bold;">شنايدر (فرنسي) • سيمنس (ألماني) • ABB (سويسري) • شينت (صيني درجة أولى)</span>');
+          el.textContent = el.textContent.replace('ماركة: مواصفات قياسية', 'الماركات المتوفرة: شنايدر (فرنسي) • سيمنس (ألماني) • ABB (سويسري) • شينت (صيني درجة أولى)');
         }
       }
-    }, 500);
+    }, 600);
 
     var pbModal = document.createElement('div');
     pbModal.id = 'pbModal';
     pbModal.dir = 'rtl';
-    pbModal.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:99999;overflow-y:auto;padding:15px;';
+    pbModal.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:99999;overflow-y:auto;padding:65px 15px 20px 15px;';
 
     var pbBox = document.createElement('div');
-    pbBox.style.cssText = 'background:#0f172a;border:2px solid #f59e0b;border-radius:16px;max-width:900px;margin:15px auto;padding:20px;color:#f8fafc;position:relative;';
+    pbBox.style.cssText = 'background:#0f172a;border:2px solid #f59e0b;border-radius:16px;max-width:900px;margin:0 auto;padding:20px;color:#f8fafc;position:relative;';
 
     var closeBtn = document.createElement('button');
     closeBtn.type = 'button';
+    closeBtn.className = 'no-datasheet-trigger';
     closeBtn.textContent = '✕ إغلاق';
     closeBtn.style.cssText = 'position:absolute;top:15px;left:15px;background:#ef4444;color:#fff;border:none;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:bold;';
     closeBtn.onclick = function() { pbModal.style.display = 'none'; };
@@ -480,6 +530,7 @@ function getDetailedEngineeringSpecs(titleText) {
 
     var calcBtn = document.createElement('button');
     calcBtn.type = 'button';
+    calcBtn.className = 'no-datasheet-trigger';
     calcBtn.textContent = '🔍 احسب المقايسة التفصيلية بالأسعار';
     calcBtn.style.cssText = 'width:100%;padding:13px;background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer;';
     calcBtn.onclick = function() { window.calcPanel(); };
@@ -499,23 +550,24 @@ function getDetailedEngineeringSpecs(titleText) {
     var catModal = document.createElement('div');
     catModal.id = 'catModal';
     catModal.dir = 'rtl';
-    catModal.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:99999;overflow-y:auto;padding:15px;';
+    catModal.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:99999;overflow-y:auto;padding:65px 15px 20px 15px;';
 
     var catBox = document.createElement('div');
-    catBox.style.cssText = 'background:#0f172a;border:2px solid #0284c7;border-radius:16px;max-width:750px;margin:20px auto;padding:20px;color:#f8fafc;position:relative;';
+    catBox.style.cssText = 'background:#0f172a;border:2px solid #0284c7;border-radius:16px;max-width:750px;margin:0 auto;padding:20px;color:#f8fafc;position:relative;';
 
     var closeCat = document.createElement('button');
     closeCat.type = 'button';
+    closeCat.className = 'no-datasheet-trigger';
     closeCat.textContent = '✕ إغلاق';
     closeCat.style.cssText = 'position:absolute;top:15px;left:15px;background:#ef4444;color:#fff;border:none;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:bold;';
     closeCat.onclick = function() { catModal.style.display = 'none'; };
 
     var catTitle = document.createElement('h2');
-    catTitle.textContent = '📚 مكتبة الكتالوجات الفنية المعتمدة (PDF)';
-    catTitle.style.cssText = 'color:#38bdf8;margin-bottom:8px;font-size:20px;';
+    catTitle.textContent = '📚 مكتبة الكتالوجات الفنية المعتمدة';
+    catTitle.style.cssText = 'color:#38bdf8;margin-bottom:12px;font-size:20px;';
 
     var catGrid = document.createElement('div');
-    catGrid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:15px;';
+    catGrid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;';
 
     var catalogs = [
       { title: 'كتالوج شنايدر إلكتريك (Schneider)', desc: 'قواطع Acti9 / NSX وكونتاكتورات TeSys', url: 'https://se.com', color: '#10b981' },
@@ -523,7 +575,9 @@ function getDetailedEngineeringSpecs(titleText) {
       { title: 'كتالوج إيه بي بي (ABB)', desc: 'لوحات التوزيع والقواطع الآلية S200 / Tmax', url: 'https://abb.com', color: '#ef4444' },
       { title: 'كتالوج لوفاتو (Lovato Electric)', desc: 'ريليهات الحماية، التايمرات، وأجهزة القياس', url: 'https://lovatoelectric.com', color: '#3b82f6' },
       { title: 'كتالوج شينت (CHINT)', desc: 'مكونات التحكم الآلي والقواطع الصينية المعتمدة', url: 'https://chintglobal.com', color: '#f59e0b' },
-      { title: 'كتالوج السويدي للكابلات (Elsewedy)', desc: 'جداول المقاطع والأمبير للكابلات النحاس والألومنيوم', url: 'https://elsewedyelectric.com', color: '#a855f7' }
+      { title: 'كتالوج السويدي للكابلات (Elsewedy)', desc: 'جداول المقاطع والأمبير للكابلات النحاس والألومنيوم', url: 'https://elsewedyelectric.com', color: '#a855f7' },
+      { title: 'كتالوج إنفرا (Infra Electric)', desc: 'مكونات التحكم والقواطع الكهربائية — صناعة إيطالية', url: 'https://google.com', color: '#14b8a6' },
+      { title: 'كتالوج سيليت (Selet Sensor)', desc: 'الحساسات الصناعية والإنكودر وأجهزة القياس — صناعة إيطالية', url: 'https://selet.it', color: '#f43f5e' }
     ];
 
     for (var c = 0; c < catalogs.length; c++) {
@@ -539,6 +593,7 @@ function getDetailedEngineeringSpecs(titleText) {
         var link = document.createElement('a');
         link.href = cat.url;
         link.target = '_blank';
+        link.className = 'no-datasheet-trigger';
         link.textContent = '📥 فتح الكتالوج الرسمي';
         link.style.cssText = 'display:block;text-align:center;background:#0284c7;color:#fff;text-decoration:none;padding:8px;border-radius:8px;font-size:13px;font-weight:bold;';
         card.appendChild(h);
@@ -559,7 +614,7 @@ function getDetailedEngineeringSpecs(titleText) {
     var rawHp = document.getElementById('pb-hp').value.trim();
     var out = document.getElementById('pb-out');
     if (!rawHp || parseFloat(rawHp) <= 0) {
-      out.innerHTML = '<div style="text-align:center;color:#fbbf24;padding:15px;">⚠️ من فضلك اكتب قدرة المحرك بالحصان أولاً ثم اضغط حساب.</div>';
+      out.textContent = '⚠️ من فضلك اكتب قدرة المحرك بالحصان أولاً ثم اضغط حساب.';
       return;
     }
 
@@ -697,6 +752,7 @@ function getDetailedEngineeringSpecs(titleText) {
       (function(brandName, finalPrice, textToShare, cardElement) {
         var addBtn = document.createElement('button');
         addBtn.type = 'button';
+        addBtn.className = 'no-datasheet-trigger';
         addBtn.textContent = '🛒 أضف للسلة (' + finalPrice + ' π)';
         addBtn.style.cssText = 'flex:2 1 160px;padding:10px;background:#10b981;color:#000;font-weight:bold;border:none;border-radius:8px;cursor:pointer;';
         addBtn.onclick = function() {
@@ -711,6 +767,7 @@ function getDetailedEngineeringSpecs(titleText) {
 
         var shareBtn = document.createElement('button');
         shareBtn.type = 'button';
+        shareBtn.className = 'no-datasheet-trigger';
         shareBtn.textContent = '📤 مشاركة';
         shareBtn.style.cssText = 'flex:1 1 100px;padding:10px;background:#0284c7;color:#fff;font-weight:bold;border:none;border-radius:8px;cursor:pointer;';
         shareBtn.onclick = function() {
@@ -726,6 +783,7 @@ function getDetailedEngineeringSpecs(titleText) {
 
         var printBtn = document.createElement('button');
         printBtn.type = 'button';
+        printBtn.className = 'no-datasheet-trigger';
         printBtn.textContent = '🖨️ طباعة';
         printBtn.style.cssText = 'flex:1 1 100px;padding:10px;background:#6366f1;color:#fff;font-weight:bold;border:none;border-radius:8px;cursor:pointer;';
         printBtn.onclick = function() {
