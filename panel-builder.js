@@ -2,10 +2,11 @@
   var lang = 'ar';
   var dict = [
     ['متجرك الهندسي الموثوق', 'Your Trusted Engineering Store'],
+    ['معدّات كهرباء وطاقة بجودة احترافية', 'Professional Electrical & Power Equipment'],
     ['معدات كهرباء وطاقة بجودة احترافية', 'Professional Electrical & Power Equipment'],
-    ['كابلات، ومعدات ضغط عالي وأوتوميشن — تصفح واطلب بسهولة، والأسعار بعملة', 'Cables, High Voltage & Automation Equipment — Browse & order easily, priced in'],
+    ['كابلات، قواطع، محولات، ومعدات ضغط عالي وأوتوميشن — تصفح واطلب بسهولة، والأسعار بعملة', 'Cables, Breakers, Transformers, HV & Automation — Browse & order easily, priced in'],
     ['تصفح واطلب بسهولة، والأسعار بعملة', 'Browse & order easily, priced in'],
-    ['كابلات، ومعدات ضغط عالي وأوتوميشن', 'Cables, High Voltage & Automation Equipment'],
+    ['كابلات، قواطع، محولات، ومعدات ضغط عالي وأوتوميشن', 'Cables, Breakers, Transformers, High Voltage & Automation'],
     ['متاح 410 معدة ومقاس', '410 Equipment & Sizes Available'],
     ['تصفية حسب نوع المعدات:', 'Filter by Equipment Type:'],
     ['تصفية حسب الماركة التجارية (اضغط لعرض كل منتجات الماركة)', 'Filter by Brand (Click to view all brand products)'],
@@ -15,16 +16,14 @@
     ['اللوحات والتأريض والـ', 'Panels, Earthing &'],
     ['أجهزة القياس والعدد', 'Measuring & Tools'],
     ['القواطع والمنازل', 'Breakers & Homes'],
+    ['الكابلات والأسلاك', 'Cables & Wires'],
     ['جميع الماركات', 'All Brands'],
-    ['كابلات وأسلاك', 'Cables & Wires'],
-    ['قواطع وحماية', 'Breakers & Protection'],
-    ['طاقة شمسية', 'Solar Energy'],
-    ['محركات وطلمبات', 'Motors & Pumps'],
-    ['منزل ذكي', 'Smart Home'],
-    ['أوتوميشن وتحكم', 'Automation & Control'],
+    ['مواصفات قياسية', 'Standard Specs'],
     ['أضف للسلة', 'Add to Cart'],
     ['المواصفات', 'Specs'],
     ['كونتاكتور', 'Contactor'],
+    ['صناعي', 'Industrial'],
+    ['قدرة', 'Rating'],
     ['قاطع', 'Breaker'],
     ['كابل', 'Cable'],
     ['محول', 'Transformer'],
@@ -46,15 +45,16 @@
     ['الكل', 'All']
   ];
 
-  var luxStyle = document.createElement('style');
-  luxStyle.innerHTML = '#mg-top-bar { position: sticky; top: 0; left: 0; right: 0; z-index: 999999; background: linear-gradient(135deg, #090d16 0%, #162032 100%); border-bottom: 2px solid #f59e0b; padding: 10px 18px; display: flex; justify-content: space-between; align-items: center; direction: rtl; box-shadow: 0 6px 24px rgba(0,0,0,0.75); backdrop-filter: blur(10px); } ' +
-    '.mg-lux-btn { border-radius: 10px; padding: 8px 16px; font-weight: 800; font-size: 13px; cursor: pointer; transition: all 0.25s ease; display: inline-flex; align-items: center; gap: 6px; letter-spacing: 0.3px; } ' +
-    '.mg-lux-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35); } ' +
-    '.mg-btn-gold { background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%); color: #000; border: none; } ' +
-    '.mg-btn-glass { background: rgba(30, 41, 59, 0.85); color: #f8fafc; border: 1px solid #475569; } ' +
-    '.mg-lang-active { background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important; color: #000 !important; border: none !important; box-shadow: 0 0 12px rgba(16, 185, 129, 0.45); } ' +
-    '.mg-lang-inactive { background: rgba(15, 23, 42, 0.9) !important; color: #cbd5e1 !important; border: 1px solid #334155 !important; }';
-  document.head.appendChild(luxStyle);
+  var luxCss = document.createElement('style');
+  luxCss.innerHTML = '#mg-top-bar { position: sticky; top: 0; left: 0; right: 0; z-index: 999999; background: rgba(11, 15, 25, 0.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid rgba(245, 158, 11, 0.45); padding: 10px 18px; display: flex; justify-content: space-between; align-items: center; direction: rtl; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.65); } ' +
+    '.mg-pill { border-radius: 50px; padding: 8px 18px; font-weight: 700; font-size: 13px; cursor: pointer; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); display: inline-flex; align-items: center; gap: 6px; letter-spacing: 0.4px; } ' +
+    '.mg-pill:hover { transform: translateY(-2px); } ' +
+    '.mg-gold-lux { background: linear-gradient(135deg, #fde047 0%, #f59e0b 50%, #d97706 100%); color: #090d16; border: none; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.35); } ' +
+    '.mg-glass-lux { background: rgba(255, 255, 255, 0.06); color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.15); } ' +
+    '.mg-glass-lux:hover { background: rgba(255, 255, 255, 0.12); border-color: #fbbf24; } ' +
+    '.mg-lang-on { background: linear-gradient(135deg, #34d399 0%, #10b981 100%) !important; color: #064e3b !important; border: none !important; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4) !important; } ' +
+    '.mg-lang-off { background: rgba(255, 255, 255, 0.05) !important; color: #94a3b8 !important; border: 1px solid rgba(255, 255, 255, 0.12) !important; }';
+  document.head.appendChild(luxCss);
 
   window.setLang = function(newLang) {
     lang = newLang;
@@ -65,11 +65,11 @@
     var btnAr = document.getElementById('mg-lang-ar');
     var btnEn = document.getElementById('mg-lang-en');
     if (lang === 'ar') {
-      btnAr.className = 'mg-lux-btn mg-lang-active';
-      btnEn.className = 'mg-lux-btn mg-lang-inactive';
+      btnAr.className = 'mg-pill mg-lang-on';
+      btnEn.className = 'mg-pill mg-lang-off';
     } else {
-      btnEn.className = 'mg-lux-btn mg-lang-active';
-      btnAr.className = 'mg-lux-btn mg-lang-inactive';
+      btnEn.className = 'mg-pill mg-lang-on';
+      btnAr.className = 'mg-pill mg-lang-off';
     }
 
     var inp = document.querySelector('input[type="text"], input[type="search"]');
@@ -107,15 +107,19 @@
     bar.id = 'mg-top-bar';
 
     bar.innerHTML = '<div style="display:flex;gap:10px;align-items:center;">' +
-      '<button type="button" id="mg-home" class="mg-lux-btn mg-btn-gold" onclick="window.scrollTo({top:0,behavior:\'smooth\'})">🏠 الرئيسية</button>' +
-      '<button type="button" id="mg-back" class="mg-lux-btn mg-btn-glass" onclick="window.history.back()">⬅️ رجوع</button>' +
+      '<button type="button" id="mg-home" class="mg-pill mg-gold-lux" onclick="window.scrollTo({top:0,behavior:\'smooth\'})">🏠 الرئيسية</button>' +
+      '<button type="button" id="mg-back" class="mg-pill mg-glass-lux" onclick="window.history.back()">⬅️ رجوع</button>' +
       '</div>' +
       '<div style="display:flex;gap:8px;align-items:center;">' +
-      '<button type="button" id="mg-lang-ar" class="mg-lux-btn mg-lang-active" onclick="window.setLang(\'ar\')">عربي</button>' +
-      '<button type="button" id="mg-lang-en" class="mg-lux-btn mg-lang-inactive" onclick="window.setLang(\'en\')">English</button>' +
+      '<button type="button" id="mg-lang-ar" class="mg-pill mg-lang-on" onclick="window.setLang(\'ar\')">عربي</button>' +
+      '<button type="button" id="mg-lang-en" class="mg-pill mg-lang-off" onclick="window.setLang(\'en\')">English</button>' +
       '</div>';
 
     document.body.insertBefore(bar, document.body.firstChild);
+
+    // إخفاء زحمة المنتجات في الواجهة الرئيسية مؤقتاً لتبقى نظيفة
+    var grid = document.querySelector('.product-grid, #productGrid, #grid');
+    if (grid) grid.style.display = 'none';
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buildTopBar);
