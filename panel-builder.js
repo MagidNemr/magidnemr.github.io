@@ -3,33 +3,74 @@
   var dict = [
     ['متجرك الهندسي الموثوق', 'Your Trusted Engineering Store'],
     ['معدات كهرباء وطاقة بجودة احترافية', 'Professional Electrical & Power Equipment'],
+    ['كابلات، ومعدات ضغط عالي وأوتوميشن — تصفح واطلب بسهولة، والأسعار بعملة', 'Cables, High Voltage & Automation Equipment — Browse & order easily, priced in'],
     ['تصفح واطلب بسهولة، والأسعار بعملة', 'Browse & order easily, priced in'],
+    ['كابلات، ومعدات ضغط عالي وأوتوميشن', 'Cables, High Voltage & Automation Equipment'],
     ['متاح 410 معدة ومقاس', '410 Equipment & Sizes Available'],
     ['تصفية حسب نوع المعدات:', 'Filter by Equipment Type:'],
     ['تصفية حسب الماركة التجارية (اضغط لعرض كل منتجات الماركة)', 'Filter by Brand (Click to view all brand products)'],
     ['المنتجات المتاحة', 'Available Products'],
+    ['الكهرباء • الطاقة • الضغط العالي', 'Electricity • Power • High Voltage'],
     ['الباور والـ', 'Power &'],
     ['اللوحات والتأريض والـ', 'Panels, Earthing &'],
     ['أجهزة القياس والعدد', 'Measuring & Tools'],
     ['القواطع والمنازل', 'Breakers & Homes'],
     ['جميع الماركات', 'All Brands'],
+    ['كابلات وأسلاك', 'Cables & Wires'],
+    ['قواطع وحماية', 'Breakers & Protection'],
+    ['طاقة شمسية', 'Solar Energy'],
+    ['محركات وطلمبات', 'Motors & Pumps'],
+    ['منزل ذكي', 'Smart Home'],
+    ['أوتوميشن وتحكم', 'Automation & Control'],
+    ['أضف للسلة', 'Add to Cart'],
+    ['المواصفات', 'Specs'],
+    ['كونتاكتور', 'Contactor'],
+    ['قاطع', 'Breaker'],
+    ['كابل', 'Cable'],
+    ['محول', 'Transformer'],
+    ['محرك', 'Motor'],
+    ['لوحة', 'Panel'],
+    ['إنارة', 'Lighting'],
+    ['أمبير', 'Amp'],
+    ['حصان', 'HP'],
+    ['فاز', 'Phase'],
     ['شنايدر', 'Schneider'],
     ['سيمنس', 'Siemens'],
     ['السويدي', 'Elsewedy'],
     ['لوفاتو', 'Lovato'],
     ['شينت', 'CHINT'],
-    ['الكهرباء • الطاقة • الضغط العالي', 'Electricity • Power • High Voltage'],
     ['الرئيسية', 'Home'],
     ['السلة', 'Cart'],
     ['الطلبات', 'Orders'],
-    ['المساعد', 'Assistant']
+    ['المساعد', 'Assistant'],
+    ['الكل', 'All']
   ];
+
+  var luxStyle = document.createElement('style');
+  luxStyle.innerHTML = '#mg-top-bar { position: sticky; top: 0; left: 0; right: 0; z-index: 999999; background: linear-gradient(135deg, #090d16 0%, #162032 100%); border-bottom: 2px solid #f59e0b; padding: 10px 18px; display: flex; justify-content: space-between; align-items: center; direction: rtl; box-shadow: 0 6px 24px rgba(0,0,0,0.75); backdrop-filter: blur(10px); } ' +
+    '.mg-lux-btn { border-radius: 10px; padding: 8px 16px; font-weight: 800; font-size: 13px; cursor: pointer; transition: all 0.25s ease; display: inline-flex; align-items: center; gap: 6px; letter-spacing: 0.3px; } ' +
+    '.mg-lux-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35); } ' +
+    '.mg-btn-gold { background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%); color: #000; border: none; } ' +
+    '.mg-btn-glass { background: rgba(30, 41, 59, 0.85); color: #f8fafc; border: 1px solid #475569; } ' +
+    '.mg-lang-active { background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important; color: #000 !important; border: none !important; box-shadow: 0 0 12px rgba(16, 185, 129, 0.45); } ' +
+    '.mg-lang-inactive { background: rgba(15, 23, 42, 0.9) !important; color: #cbd5e1 !important; border: 1px solid #334155 !important; }';
+  document.head.appendChild(luxStyle);
 
   window.setLang = function(newLang) {
     lang = newLang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
     document.getElementById('mg-home').textContent = lang === 'ar' ? '🏠 الرئيسية' : '🏠 Home';
     document.getElementById('mg-back').textContent = lang === 'ar' ? '⬅️ رجوع' : '⬅️ Back';
+
+    var btnAr = document.getElementById('mg-lang-ar');
+    var btnEn = document.getElementById('mg-lang-en');
+    if (lang === 'ar') {
+      btnAr.className = 'mg-lux-btn mg-lang-active';
+      btnEn.className = 'mg-lux-btn mg-lang-inactive';
+    } else {
+      btnEn.className = 'mg-lux-btn mg-lang-active';
+      btnAr.className = 'mg-lux-btn mg-lang-inactive';
+    }
 
     var inp = document.querySelector('input[type="text"], input[type="search"]');
     if (inp) inp.placeholder = lang === 'ar' ? 'ابحث عن كونتاكتور، قاطع، كابل...' : 'Search contactor, breaker, cable...';
@@ -64,15 +105,14 @@
 
     var bar = document.createElement('div');
     bar.id = 'mg-top-bar';
-    bar.style.cssText = 'position:sticky;top:0;left:0;right:0;z-index:999999;background:#0f172a;border-bottom:2px solid #f59e0b;padding:10px 15px;display:flex;justify-content:space-between;align-items:center;direction:rtl;box-sizing:border-box;';
 
-    bar.innerHTML = '<div style="display:flex;gap:8px;">' +
-      '<button type="button" id="mg-home" onclick="window.scrollTo({top:0,behavior:\'smooth\'})" style="background:#f59e0b;color:#000;border:none;border-radius:8px;padding:7px 14px;font-weight:bold;cursor:pointer;font-size:13px;">🏠 الرئيسية</button>' +
-      '<button type="button" id="mg-back" onclick="window.history.back()" style="background:#334155;color:#fff;border:none;border-radius:8px;padding:7px 14px;font-weight:bold;cursor:pointer;font-size:13px;">⬅️ رجوع</button>' +
+    bar.innerHTML = '<div style="display:flex;gap:10px;align-items:center;">' +
+      '<button type="button" id="mg-home" class="mg-lux-btn mg-btn-gold" onclick="window.scrollTo({top:0,behavior:\'smooth\'})">🏠 الرئيسية</button>' +
+      '<button type="button" id="mg-back" class="mg-lux-btn mg-btn-glass" onclick="window.history.back()">⬅️ رجوع</button>' +
       '</div>' +
-      '<div style="display:flex;gap:6px;">' +
-      '<button type="button" onclick="window.setLang(\'ar\')" style="background:#10b981;color:#000;border:none;border-radius:6px;padding:6px 12px;font-weight:bold;cursor:pointer;font-size:12px;">عربي</button>' +
-      '<button type="button" onclick="window.setLang(\'en\')" style="background:#1e293b;color:#fff;border:1px solid #475569;border-radius:6px;padding:6px 12px;font-weight:bold;cursor:pointer;font-size:12px;">English</button>' +
+      '<div style="display:flex;gap:8px;align-items:center;">' +
+      '<button type="button" id="mg-lang-ar" class="mg-lux-btn mg-lang-active" onclick="window.setLang(\'ar\')">عربي</button>' +
+      '<button type="button" id="mg-lang-en" class="mg-lux-btn mg-lang-inactive" onclick="window.setLang(\'en\')">English</button>' +
       '</div>';
 
     document.body.insertBefore(bar, document.body.firstChild);
