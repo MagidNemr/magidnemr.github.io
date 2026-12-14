@@ -35,6 +35,31 @@
   printStyle.innerHTML = '@media print { body * { visibility: hidden !important; } #exactDsModal, #exactDsModal * { visibility: visible !important; } #exactDsModal { position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; background: #fff !important; color: #000 !important; padding: 0 !important; } #exactDsModal div { background: #fff !important; color: #000 !important; border-color: #ccc !important; } .no-datasheet-trigger { display: none !important; } }';
   document.head.appendChild(printStyle);
 
+  var fullTranslateMap = [
+    ['معدات كهرباء وطاقة بجودة احترافية', 'Professional Electrical & Power Equipment'],
+    ['تصفح 418 معدة وبضائع', 'Browse 418 Equipment & Goods'],
+    ['تصفية حسب نوع المعدات', 'Filter by Equipment Type'],
+    ['تصفية حسب الماركة العالمية المعتمدة', 'Filter by Certified Global Brand'],
+    ['الكتالوجات المتاحة', 'Available Catalogs'],
+    ['الكل', 'All'],
+    ['كابلات وأسلاك', 'Cables & Wires'],
+    ['قواطع وحماية', 'Breakers & Protection'],
+    ['كونتاكتورات', 'Contactors'],
+    ['محولات', 'Transformers'],
+    ['لوحات توزيع', 'Distribution Panels'],
+    ['طاقة شمسية', 'Solar Energy'],
+    ['محركات وطلمبات', 'Motors & Pumps'],
+    ['منزل ذكي', 'Smart Home'],
+    ['أوتوميشن وتحكم', 'Automation & Control'],
+    ['مولدات', 'Generators'],
+    ['إنارة', 'Lighting'],
+    ['أضف للسلة', 'Add to Cart'],
+    ['المواصفات', 'Specifications'],
+    ['السلة', 'Cart'],
+    ['الطلبات', 'Orders'],
+    ['المساعد', 'Assistant']
+  ];
+
   window.switchStoreLang = function(lang) {
     currentLang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
@@ -52,11 +77,31 @@
     if (elHintH) elHintH.textContent = t.searchHintTitle;
     if (elHintP) elHintP.textContent = t.searchHintSub;
 
-    var allBtns = document.querySelectorAll('button, a');
-    for (var i = 0; i < allBtns.length; i++) {
-      var txt = (allBtns[i].textContent || '').trim();
+    var searchInp = document.querySelector('input[type="text"], input[type="search"]');
+    if (searchInp && searchInp.id !== 'pb-hp') {
+      searchInp.placeholder = lang === 'ar' ? 'ابحث عن كونتاكتور، قاطع، كابل...' : 'Search contactor, breaker, cable...';
+    }
+
+    var nodes = document.querySelectorAll('h1, h2, h3, h4, p, span, button, a, label');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.children.length > 0) continue;
+      var txt = (el.textContent || '').trim();
+      if (!txt) continue;
+
       if (txt.indexOf('محفظة') !== -1 || txt.indexOf('Sign in with Pi') !== -1 || txt.indexOf('معرف Pi') !== -1) {
-        allBtns[i].textContent = t.piSignIn;
+        el.textContent = t.piSignIn;
+        continue;
+      }
+
+      for (var m = 0; m < fullTranslateMap.length; m++) {
+        var arStr = fullTranslateMap[m][0];
+        var enStr = fullTranslateMap[m][1];
+        if (lang === 'en' && txt.indexOf(arStr) !== -1) {
+          el.textContent = txt.replace(arStr, enStr);
+        } else if (lang === 'ar' && txt.indexOf(enStr) !== -1) {
+          el.textContent = txt.replace(enStr, arStr);
+        }
       }
     }
   };
@@ -71,8 +116,10 @@
     var oldModals = document.querySelectorAll('.modal, [id*="modal"], [class*="modal"]');
     var closedAny = false;
     for (var m = 0; m < oldModals.length; m++) {
-      if (oldModals[m].offsetParent !== null) {
+      if (oldModals[m].id === 'magid-nav-bar') continue;
+      if (oldModals[m].style.display === 'block' || oldModals[m].classList.contains('active') || oldModals[m].classList.contains('open')) {
         oldModals[m].style.display = 'none';
+        oldModals[m].classList.remove('active', 'open', 'show');
         closedAny = true;
       }
     }
@@ -85,13 +132,18 @@
       var el = document.getElementById(ids[i]);
       if (el) el.style.display = 'none';
     }
-    var allModals = document.querySelectorAll('.modal, [id*="modal"], [class*="modal"]');
-    for (var m = 0; m < allModals.length; m++) {
-      if (allModals[m].style) allModals[m].style.display = 'none';
+    var oldModals = document.querySelectorAll('.modal, [id*="modal"], [class*="modal"]');
+    for (var m = 0; m < oldModals.length; m++) {
+      if (oldModals[m].id === 'magid-nav-bar') continue;
+      oldModals[m].style.display = 'none';
+      oldModals[m].classList.remove('active', 'open', 'show');
     }
     var inputs = document.querySelectorAll('input[type="text"], input[type="search"]');
     for (var k = 0; k < inputs.length; k++) {
-      if (inputs[k].id !== 'pb-hp') inputs[k].value = '';
+      if (inputs[k].id !== 'pb-hp') {
+        inputs[k].value = '';
+        inputs[k].blur();
+      }
     }
     var dd = document.getElementById('magid-search-dd');
     if (dd) dd.style.display = 'none';
@@ -576,7 +628,7 @@
       { title: 'كتالوج لوفاتو (Lovato Electric)', desc: 'ريليهات الحماية، التايمرات، وأجهزة القياس', url: 'https://lovatoelectric.com', color: '#3b82f6' },
       { title: 'كتالوج شينت (CHINT)', desc: 'مكونات التحكم الآلي والقواطع الصينية المعتمدة', url: 'https://chintglobal.com', color: '#f59e0b' },
       { title: 'كتالوج السويدي للكابلات (Elsewedy)', desc: 'جداول المقاطع والأمبير للكابلات النحاس والألومنيوم', url: 'https://elsewedyelectric.com', color: '#a855f7' },
-      { title: 'كتالوج إنفرا (Infra Electric)', desc: 'مكونات التحكم والقواطع الكهربائية — صناعة إيطالية', url: 'https://google.com', color: '#14b8a6' },
+      { title: 'كتالوج إنفرا (Infra Electric)', desc: 'مكونات التحكم والقواطع الكهربائية — صناعة إيطالية', url: 'https://infra.it', color: '#14b8a6' },
       { title: 'كتالوج سيليت (Selet Sensor)', desc: 'الحساسات الصناعية والإنكودر وأجهزة القياس — صناعة إيطالية', url: 'https://selet.it', color: '#f43f5e' }
     ];
 
