@@ -99,7 +99,7 @@
   .bottom-nav button { font-size: 13px !important; padding: 10px 5px !important; }
 }
 /* شريط التمرير الأفقي الفخم للأقسام والماركات */
-    .filter-row {
+    .filter-bar {
       display: flex !important;
       flex-wrap: nowrap !important;
       overflow-x: auto !important;
@@ -109,7 +109,7 @@
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
     }
-    .filter-row::-webkit-scrollbar { display: none; }
+    .filter-bar::-webkit-scrollbar { display: none; }
     .filter-btn, .brand-btn {
       flex: 0 0 auto !important;
       white-space: nowrap !important;
@@ -144,6 +144,7 @@
     <div><h1>Magid Shop</h1><span>الكهرباء • الطاقة • الضغط العالي</span></div>
   </div>
   <div class="top-actions">
+   <button id="lang-btn" onclick="toggleStoreLang()" style="background:#1e293b; color:#fff; border:1px solid #38bdf8; border-radius:10px; padding:6px 12px; font-weight:bold; cursor:pointer;">English 🌐</button>
     <a href="index.html" class="btn-back-app">⬅ العودة للتطبيق</a>
     <button id="auth-btn" class="btn-auth" onclick="loginWithPi()">دخول محفظة Pi</button>
   </div>
@@ -165,7 +166,10 @@
       <button class="btn-search" onclick="runSearch()">بحث</button>
       <div id="search-dropdown" class="search-dropdown"></div>
     </div>
-
+<div class="quick-nav-pills">
+    <a href="#panels-section" onclick="filterCat('panels', document.querySelectorAll('.filter-btn')[8]); return false;" class="pill-link">⚡ لوحات الباور والكنترول</a>
+    <a href="catalogs.html" onclick="if(typeof openCatalogs==='function'){openCatalogs(); return false;}" class="pill-link">📚 الكتالوجات الفنية PDF</a>
+  </div>
     <div class="filter-label">📂 تصفية حسب نوع المعدات:</div>
     <div class="filter-bar">
       <button class="filter-btn active" onclick="filterCat('all', this)">الكل</button>
