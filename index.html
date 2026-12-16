@@ -156,7 +156,7 @@
       <span style="color:#fbbf24; font-size:12px; font-weight:bold;">متجرك الهندسي الموثوق</span>
       <h2>معدّات كهرباء وطاقة بجودة احترافية</h2>
       <p>كابلات، قواطع، محوّلات، ومعدّات ضغط عالٍ وأوتوميشن — تصفّح واطلب بسهولة، والأسعار بعملة Pi.</p>
-      <div id="total-badge" class="stats-pill">جاري تحميل الموسوعة...</div>
+      
     </div>
   </div>
 
@@ -167,7 +167,7 @@
       <div id="search-dropdown" class="search-dropdown"></div>
     </div>
 <div class="quick-nav-pills">
-    <a href="#panels-section" onclick="filterCat('panels', document.querySelectorAll('.filter-btn')[8]); return false;" class="pill-link">⚡ لوحات الباور والكنترول</a>
+    <button onclick="if(typeof openPanelBuilder==='function'){openPanelBuilder();}else{filterCat('panels', document.querySelectorAll('.filter-btn')[8]);}" class="pill-link" style="cursor:pointer;">⚡ مُجمّع اللوحات الكهربائية</button>
     <button onclick="openAllCatalogsModal()" class="pill-link" style="cursor:pointer;">📚 الكتالوجات الفنية المعتمدة</button>
   </div>
     <div class="filter-label">📂 تصفية حسب نوع المعدات:</div>
@@ -420,12 +420,12 @@ function buy(title, amount, sku) {
 
 document.addEventListener('click', e => { if (!e.target.closest('.search-wrapper')) document.getElementById('search-dropdown').style.display = 'none'; });
 document.getElementById('total-badge').innerText = ' ' + db.length + '';
-render(db);
+render(db.slice(0, 12));
 </script>
  <!-- نافذة عرض المواصفات والكتالوج -->
 <div id="specsModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:9999; align-items:center; justify-content:center; padding:15px;">
   <div style="background:#1e293b; color:#fff; width:100%; max-width:500px; border-radius:16px; padding:20px; position:relative; border:2px solid #f59e0b;">
-    <button onclick="closeSpecs()" style="position:absolute; top:15px; left:15px; background:#ef4444; color:#fff; border:none; padding:6px 14px; border-radius:8px; font-weight:bold; cursor:pointer;">إغلاق ✖</button>
+    <button onclick="document.getElementById('specsModal').style.display='none'" style="position:absolute; top:15px; left:15px; background:#ef4444; color:#fff; border:none; padding:6px 14px; border-radius:8px; font-weight:bold; cursor:pointer;">إغلاق ✖</button>
     <h3 id="modalTitle" style="color:#f59e0b; margin-top:5px; padding-left:75px;"></h3>
     <p id="modalBrand" style="color:#94a3b8; font-size:14px;"></p>
     <div id="modalSpecsContent" style="background:#0f172a; padding:14px; border-radius:10px; margin:15px 0; line-height:1.8;"></div>
@@ -433,7 +433,6 @@ render(db);
   </div>
 </div>
 
-<!-- نافذة الكتالوجات الفنية المعتمدة لكل الماركات -->
 <div id="allCatalogsModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:9999; align-items:center; justify-content:center; padding:15px;">
   <div style="background:#1e293b; color:#fff; width:100%; max-width:520px; border-radius:16px; padding:20px; position:relative; border:2px solid #38bdf8; max-height:85vh; overflow-y:auto;">
     <button onclick="document.getElementById('allCatalogsModal').style.display='none'" style="position:absolute; top:15px; left:15px; background:#ef4444; color:#fff; border:none; padding:6px 14px; border-radius:8px; font-weight:bold; cursor:pointer;">إغلاق ✖</button>
@@ -444,6 +443,8 @@ render(db);
       <a href="https://siemens.com" target="_blank" style="background:#0f172a; padding:12px; border-radius:10px; color:#38bdf8; text-decoration:none; font-weight:bold; border:1px solid #334155;">🔵 كتالوجات سيمنز (SIEMENS)</a>
       <a href="https://abb.com" target="_blank" style="background:#0f172a; padding:12px; border-radius:10px; color:#f87171; text-decoration:none; font-weight:bold; border:1px solid #334155;">🔴 كتالوجات إيه بي بي (ABB)</a>
       <a href="https://elsewedyelectric.com" target="_blank" style="background:#0f172a; padding:12px; border-radius:10px; color:#f59e0b; text-decoration:none; font-weight:bold; border:1px solid #334155;">🟠 كتالوجات كابلات السويدي (El Sewedy)</a>
+      <a href="https://infraegypt.com" target="_blank" style="background:#0f172a; padding:12px; border-radius:10px; color:#fbbf24; text-decoration:none; font-weight:bold; border:1px solid #334155;">🟡 كتالوجات إنفرا إيجيبت (INFRA Egypt)</a>
+      <a href="https://google.com" target="_blank" style="background:#0f172a; padding:12px; border-radius:10px; color:#38bdf8; text-decoration:none; font-weight:bold; border:1px solid #334155;">🔷 كتالوجات سيليت للمعدات الكهربائية (SILECT)</a>
       <a href="https://chintglobal.com" target="_blank" style="background:#0f172a; padding:12px; border-radius:10px; color:#a78bfa; text-decoration:none; font-weight:bold; border:1px solid #334155;">🟣 كتالوجات شينت (CHINT)</a>
       <a href="https://lovatoelectric.com" target="_blank" style="background:#0f172a; padding:12px; border-radius:10px; color:#34d399; text-decoration:none; font-weight:bold; border:1px solid #334155;">🟢 كتالوجات لوفاتو (LOVATO)</a>
     </div>
@@ -451,45 +452,52 @@ render(db);
 </div>
 
 <script>
-function closeSpecs() {
-  document.getElementById('specsModal').style.display = 'none';
-}
-
-function openAllCatalogsModal() {
-  document.getElementById('allCatalogsModal').style.display = 'flex';
-}
+function closeSpecs() { document.getElementById('specsModal').style.display = 'none'; }
+function openAllCatalogsModal() { document.getElementById('allCatalogsModal').style.display = 'flex'; }
 
 function openProductSpecs(idx) {
   var x = db.find(item => item.i === idx);
   if (!x) return;
-
   document.getElementById('modalTitle').innerText = x.t || 'منتج كهربائي';
   document.getElementById('modalBrand').innerText = 'الماركة: ' + (x.b || '-') + ' | الكود: ' + (x.c || '-');
-
-  var details = `
+  document.getElementById('modalSpecsContent').innerHTML = `
     <p><strong>الوصف الفني:</strong> ${x.d || '-'}</p>
     <p><strong>${x.m1 || 'المواصفة 1'}:</strong> ${x.v1 || '-'}</p>
     <p><strong>${x.m2 || 'المواصفة 2'}:</strong> ${x.v2 || '-'}</p>
     <p><strong>التصنيف:</strong> ${x.cat || '-'}</p>
   `;
-  document.getElementById('modalSpecsContent').innerHTML = details;
-
   var q = encodeURIComponent((x.b || '') + ' ' + (x.t || '') + ' datasheet pdf');
-  var searchUrl = 'https://google.com' + q;
-  if (x.url && x.url !== '#') searchUrl = x.url;
-
   const catBtn = document.getElementById('modalCatalogLink');
-  catBtn.href = searchUrl;
-  catBtn.style.display = 'block';
+  catBtn.href = (x.url && x.url !== '#') ? x.url : ('https://google.com' + q);
   document.getElementById('specsModal').style.display = 'flex';
 }
 
 var storeLang = 'ar';
 function toggleStoreLang() {
   storeLang = (storeLang === 'ar') ? 'en' : 'ar';
-  document.documentElement.dir = (storeLang === 'ar') ? 'rtl' : 'ltr';
-  const btn = document.getElementById('lang-btn');
-  if (btn) btn.innerText = (storeLang === 'ar') ? 'English 🌐' : 'عربي 🌐';
+  const isEn = storeLang === 'en';
+  document.documentElement.dir = isEn ? 'ltr' : 'rtl';
+  document.getElementById('lang-btn').innerText = isEn ? 'عربي 🌐' : 'English 🌐';
+  
+  const map = {
+    'الكل': 'All', 'قواطع': 'Breakers', 'كابلات': 'Cables', 'محولات': 'Transformers',
+    'تحكم': 'Automation', 'محركات': 'Motors', 'إنارة': 'Lighting', 'لوحات': 'Panels',
+    'دخول بمعرف Pi': 'Sign in with Pi', 'المعدات المتاحة': 'Available Equipment',
+    'تطبيق الهندسة': 'Engineering App', '📚 الكتالوجات الفنية المعتمدة': '📚 Official Technical Catalogs',
+    '⚡ مُجمّع اللوحات الكهربائية': '⚡ Electrical Panel Builder'
+  };
+  document.querySelectorAll('button, a, h2, span, div.filter-label').forEach(el => {
+    if (el.children.length === 0) {
+      const txt = el.innerText.trim();
+      if (isEn && map[txt]) el.innerText = map[txt];
+      else if (!isEn) {
+        const rev = Object.keys(map).find(k => map[k] === txt);
+        if (rev) el.innerText = rev;
+      }
+    }
+  });
+  const si = document.getElementById('search-input');
+  if (si) si.placeholder = isEn ? 'Search equipment, breakers, cables...' : 'ابحث عن معدة، قاطع، كابل...';
 }
 
 async function loginWithPi() {
@@ -498,18 +506,16 @@ async function loginWithPi() {
       alert('يرجى فتح المتجر من داخل متصفح Pi Browser لتسجيل الدخول.');
       return;
     }
-    const auth = await Pi.authenticate(['username', 'payments'], function(payment) {});
+    const auth = await Pi.authenticate(['username', 'payments'], function(p) {});
     if (auth && auth.user) {
-      const loginBtns = document.querySelectorAll('button');
-      loginBtns.forEach(b => {
-        if (b.innerText.includes('دخول بمعرف')) {
-          b.innerText = '👤 ' + auth.user.username;
-          b.style.background = '#16a34a';
-        }
-      });
+      const btn = document.getElementById('btn-auth-btn');
+      if (btn) {
+        btn.innerText = '👤 ' + auth.user.username;
+        btn.style.background = '#16a34a';
+      }
     }
   } catch (err) {
-    alert('تعذر تسجيل الدخول: ' + err.message);
+    alert('خطأ في الدخول: ' + err.message);
   }
 }
 </script>
