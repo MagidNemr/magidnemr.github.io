@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Magid Shop | الموسوعة الهندسية للمعدات الكهربائية</title>
 <script src="https://minepi.com"></script>
+ <script>try { Pi.init({ version: "2.0" }); } catch(e) {}</script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #070910; color: #f8fafc; line-height: 1.6; padding-bottom: 80px; }
@@ -97,6 +98,43 @@
   .filter-btn { padding: 8px 14px !important; font-size: 13px !important; }
   .bottom-nav button { font-size: 13px !important; padding: 10px 5px !important; }
 }
+/* شريط التمرير الأفقي الفخم للأقسام والماركات */
+    .filter-row {
+      display: flex !important;
+      flex-wrap: nowrap !important;
+      overflow-x: auto !important;
+      gap: 8px !important;
+      padding: 8px 4px !important;
+      justify-content: flex-start !important;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+    .filter-btn, .brand-btn {
+      flex: 0 0 auto !important;
+      white-space: nowrap !important;
+      border-radius: 20px !important;
+      padding: 8px 14px !important;
+      font-size: 13px !important;
+    }
+    .quick-nav-pills {
+      display: flex;
+      gap: 8px;
+      margin: 10px 0;
+      overflow-x: auto;
+    }
+    .pill-link {
+      flex: 1;
+      text-align: center;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-weight: bold;
+      font-size: 13px;
+      text-decoration: none;
+      color: #fff;
+      background: linear-gradient(135deg, #1e293b, #334155);
+      border: 1px solid #f59e0b;
+    } 
 </style>
 </head>
 <body>
