@@ -478,28 +478,53 @@ function toggleStoreLang() {
   const isEn = storeLang === 'en';
   document.documentElement.dir = isEn ? 'ltr' : 'rtl';
   document.getElementById('lang-btn').innerText = isEn ? 'عربي 🌐' : 'English 🌐';
-  
-  const map = {
-    'الكل': 'All', 'قواطع': 'Breakers', 'كابلات': 'Cables', 'محولات': 'Transformers',
-    'تحكم': 'Automation', 'محركات': 'Motors', 'إنارة': 'Lighting', 'لوحات': 'Panels',
-    'دخول بمعرف Pi': 'Sign in with Pi', 'المعدات المتاحة': 'Available Equipment',
-    'تطبيق الهندسة': 'Engineering App', '📚 الكتالوجات الفنية المعتمدة': '📚 Official Technical Catalogs',
-    '⚡ مُجمّع اللوحات الكهربائية': '⚡ Electrical Panel Builder'
-  };
-  document.querySelectorAll('button, a, h2, span, div.filter-label').forEach(el => {
-    if (el.children.length === 0) {
-      const txt = el.innerText.trim();
-      if (isEn && map[txt]) el.innerText = map[txt];
-      else if (!isEn) {
-        const rev = Object.keys(map).find(k => map[k] === txt);
-        if (rev) el.innerText = rev;
+
+  const dict = [
+    ['متجرك الهندسي الموثوق', 'Your Trusted Engineering Store'],
+    ['معدات كهرباء وطاقة بجودة احترافية', 'Professional Electrical & Power Equipment'],
+    ['كابلات، قواطع، محولات، ومعدات ضغط عالٍ وأوتوميشن — تصفح واطلب بسهولة، والأسعار بعملة Pi', 'Cables, breakers, transformers, HV & automation — browse & order easily in Pi'],
+    ['⚡ مُجمّع اللوحات الكهربائية', '⚡ Electrical Panel Builder'],
+    ['📚 الكتالوجات الفنية المعتمدة', '📚 Official Technical Catalogs'],
+    ['تصفية حسب نوع المعدات:', 'Filter by Equipment Type:'],
+    ['تصفية حسب الماركة التجارية (اضغط لعرض كل منتجات الماركة):', 'Filter by Brand (Click to view all brand products):'],
+    ['المنتجات المتاحة', 'Available Products'],
+    ['جميع الماركات', 'All Brands'],
+    ['الكل', 'All'],
+    ['الباور والكونتاكتورات', 'Power & Contactors'],
+    ['الكابلات والأسلاك', 'Cables & Wires'],
+    ['المحولات والجهد المتوسط', 'Transformers & MV'],
+    ['الأوتوميشن و PLC', 'Automation & PLC'],
+    ['المحركات والمضخات', 'Motors & Pumps'],
+    ['الطاقة الشمسية', 'Solar Energy'],
+    ['اللوحات والتأريض والإنارة', 'Panels, Earthing & Lighting'],
+    ['القواطع والعوازل', 'Breakers & Isolators'],
+    ['أجهزة القياس والعدد', 'Meters & Tools'],
+    ['دخول بمعرف Pi', 'Sign in with Pi'],
+    ['تطبيق الهندسة', 'Engineering App'],
+    ['التفاصيل والكتالوج', 'Specs & Catalog'],
+    ['أضف للسلة', 'Add to Cart'],
+    ['الرئيسية', 'Home'],
+    ['السوق', 'Market'],
+    ['السلة', 'Cart'],
+    ['طلباتي', 'Orders']
+  ];
+
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+  let node;
+  while (node = walker.nextNode()) {
+    let text = node.nodeValue.trim();
+    if (!text) continue;
+    for (const [ar, en] of dict) {
+      if (isEn && text.includes(ar)) {
+        node.nodeValue = node.nodeValue.replace(ar, en);
+      } else if (!isEn && text.includes(en)) {
+        node.nodeValue = node.nodeValue.replace(en, ar);
       }
     }
-  });
+  }
   const si = document.getElementById('search-input');
-  if (si) si.placeholder = isEn ? 'Search equipment, breakers, cables...' : 'ابحث عن معدة، قاطع، كابل...';
+  if (si) si.placeholder = isEn ? 'Search contactor, cable, motor...' : 'ابحث عن كونتاكتور، كابل، محرك...';
 }
-
 async function loginWithPi() {
   try {
     if (typeof Pi === 'undefined') {
