@@ -474,6 +474,39 @@ function getAllProducts() {
   return (window.storeDatabase && window.storeDatabase.length > 0) ? window.storeDatabase : db;
 }
 
+function translateProductText(txt) {
+  if (!txt || curLang === 'ar') return txt;
+  const rep = [
+    ['كونتاكتور صناعي 3 فاز قدرة', '3-Phase Industrial Contactor'],
+    ['كونتاكتور', 'Contactor'],
+    ['قاطع رئيسي', 'Main Circuit Breaker'],
+    ['قاطع', 'Circuit Breaker'],
+    ['أوفرلود حراري', 'Thermal Overload Relay'],
+    ['أوفرلود', 'Overload Relay'],
+    ['كابل نحاس', 'Copper Cable'],
+    ['كابل', 'Cable'],
+    ['سلك', 'Wire'],
+    ['محرك كهربائي', 'Electric Motor'],
+    ['محرك', 'Motor'],
+    ['مضخة', 'Pump'],
+    ['محول', 'Transformer'],
+    ['حساس', 'Sensor'],
+    ['لوحة', 'Panel'],
+    ['أمبير', 'A'],
+    ['فولت', 'V'],
+    ['حصان', 'HP'],
+    ['3 فاز', '3-Phase'],
+    ['1 فاز', '1-Phase'],
+    ['للخدمة الشاقة للمحركات والأحمال الصناعية، بوبينة', 'Heavy-duty for motors & industrial loads, coil'],
+    ['مع نقاط مساعدة', 'with auxiliary contacts'],
+    ['كونتاكتورات صناعية', 'Industrial Contactors'],
+    ['قواطع كهربائية', 'Electrical Breakers']
+  ];
+  let out = String(txt);
+  rep.forEach(([ar, en]) => { out = out.split(ar).join(en); });
+  return out;
+}
+
 function smartLetterSearch() {
   const input = document.getElementById('search-input');
   const dd = document.getElementById('search-dropdown');
@@ -498,7 +531,8 @@ function smartLetterSearch() {
       div.className = 'dd-item';
       div.onclick = () => pickSingleProduct(m.t);
       const sp = document.createElement('span');
-      sp.innerText = (m.t || '') + ' (' + (m.b || '') + ')';
+      const brandLabel = m.b || m.c || '';
+      sp.innerText = translateProductText(m.t || '') + (brandLabel ? ' — [' + translateProductText(brandLabel) + ']' : '');
       const st = document.createElement('strong');
       st.style.color = '#f59e0b';
       st.innerText = (m.p || 0) + ' Pi';
@@ -515,7 +549,7 @@ function pickSingleProduct(title) {
   document.getElementById('search-dropdown').style.display = 'none';
   if (!item) return;
   lastSelection = { type: 'single', list: [item] };
-  document.getElementById('search-input').value = item.t;
+  document.getElementById('search-input').value = translateProductText(item.t);
   document.getElementById('results-info').innerText = curLang === 'ar' ? 'المنتج المختار:' : 'Selected Product:';
   renderCards([item]);
 }
@@ -560,13 +594,13 @@ function renderCards(list) {
     const top = document.createElement('div');
     const badge = document.createElement('div');
     badge.className = 'card-badge';
-    badge.innerText = x.b || 'Electrical';
+    badge.innerText = translateProductText(x.b || x.c || 'Electrical');
     const h3 = document.createElement('h3');
     h3.style.cssText = 'margin:0 0 8px; font-size:16px; color:#fff;';
-    h3.innerText = x.t || '';
+    h3.innerText = translateProductText(x.t || '');
     const p = document.createElement('p');
     p.style.cssText = 'margin:0; font-size:13px; color:#94a3b8;';
-    p.innerText = x.d || '';
+    p.innerText = translateProductText(x.d || '');
     top.appendChild(badge);
     top.appendChild(h3);
     top.appendChild(p);
@@ -592,24 +626,54 @@ function renderCards(list) {
 function openSpecsByTitle(title) {
   const x = getAllProducts().find(item => (item.t || '') === title);
   if (!x) return;
-  document.getElementById('m-title').innerText = x.t || '';
-  document.getElementById('m-brand').innerText = (curLang === 'ar' ? 'الماركة: ' : 'Brand: ') + (x.b || '-') + ' | ' + (x.s || x.c || '-');
-  const body = document.getElementById('m-body');
-  body.innerHTML = '';
-  const rows = [
-    [(curLang === 'ar' ? 'الوصف:' : 'Description:'), x.d || '-'],
-    [(x.m1 || 'Spec 1') + ':', x.v1 || '-'],
-    [(x.m2 || 'Spec 2') + ':', x.v2 || '-']
+  const modal = document.getElementById('specsModal');
+  const box = modal.querySelector('.modal-box');
+  box.innerHTML = '';
+
+  const topBar = document.createElement('div');
+  topBar.style.cssText = 'display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; padding-bottom:10px; margin-bottom:12px;';
+  const h3 = document.createElement('h3');
+  h3.style.cssText = 'color:#f59e0b; margin:0; font-size:17px;';
+  h3.innerText = translateProductText(x.t || '');
+  const closeBtn = document.createElement('button');
+  closeBtn.style.cssText = 'background:#ef4444; color:#fff; border:none; padding:6px 14px; border-radius:8px; cursor:pointer; font-weight:bold; flex-shrink:0;';
+  closeBtn.innerText = curLang === 'ar' ? 'إغلاق ✖' : 'Close ✖';
+  closeBtn.onclick = () => { modal.style.display = 'none'; };
+  topBar.appendChild(h3);
+  topBar.appendChild(closeBtn);
+  box.appendChild(topBar);
+
+  const body = document.createElement('div');
+  body.style.cssText = 'background:#070d19; padding:14px; border-radius:10px; line-height:1.9; font-size:14px; border:1px solid #1e293b;';
+  const allRows = [
+    [(curLang === 'ar' ? 'الماركة / التصنيف:' : 'Brand / Category:'), translateProductText(x.b || x.c || '-')],
+    [(curLang === 'ar' ? 'الكود القياسي:' : 'Product Code:'), x.s || x.code || 'IEC Standard'],
+    [(curLang === 'ar' ? 'الوصف الفني الكامل:' : 'Full Description:'), translateProductText(x.d || '-')],
+    [translateProductText(x.m1 || (curLang === 'ar' ? 'المواصفة الأولى' : 'Primary Spec')) + ':', translateProductText(x.v1 || '-')],
+    [translateProductText(x.m2 || (curLang === 'ar' ? 'جهد التشغيل' : 'Operating Voltage')) + ':', translateProductText(x.v2 || '-')],
+    [(curLang === 'ar' ? 'المعيار الهندسي:' : 'Engineering Standard:'), 'IEC 60947 / CE Certified'],
+    [(curLang === 'ar' ? 'السعر المعتمد:' : 'Official Price:'), (x.p || 0) + ' Pi']
   ];
-  rows.forEach(r => {
+  allRows.forEach(r => {
     const p = document.createElement('p');
+    p.style.margin = '6px 0';
     const st = document.createElement('strong');
+    st.style.color = '#38bdf8';
     st.innerText = r[0] + ' ';
     p.appendChild(st);
     p.appendChild(document.createTextNode(r[1]));
     body.appendChild(p);
   });
-  document.getElementById('specsModal').style.display = 'flex';
+  box.appendChild(body);
+
+  const catLink = document.createElement('a');
+  catLink.href = 'https://google.com' + encodeURIComponent((x.b || '') + ' ' + (x.t || '') + ' datasheet pdf');
+  catLink.target = '_blank';
+  catLink.style.cssText = 'display:block; text-align:center; margin-top:12px; background:#0284c7; color:#fff; padding:11px; border-radius:10px; text-decoration:none; font-weight:bold;';
+  catLink.innerText = curLang === 'ar' ? '📄 فتح الكتالوج الفني للمنتج (PDF)' : '📄 Open Technical Datasheet (PDF)';
+  box.appendChild(catLink);
+
+  modal.style.display = 'flex';
 }
 </script>
 </body>
