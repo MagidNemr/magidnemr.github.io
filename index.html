@@ -164,8 +164,7 @@
     <div class="search-wrapper">
      <input type="text" id="search-input" placeholder="ابحث بأول حرف (كونتاكتور، كابل، قاطع)..." oninput="smartLetterSearch()" autocomplete="off">
     <button class="btn-search" onclick="smartLetterSearch()">بحث</button> 
-      <button class="btn-search" onclick="runSearch()">بحث</button>
-      <div id="search-dropdown" class="search-dropdown"></div>
+           <div id="search-dropdown" class="search-dropdown"></div>
     </div>
 <div class="quick-nav-pills">
     <button onclick="if(typeof openPanelBuilder==='function'){openPanelBuilder();}else{filterCat('panels', document.querySelectorAll('.filter-btn')[8]);}" class="pill-link" style="cursor:pointer;">⚡ مُجمّع اللوحات الكهربائية</button>
@@ -444,9 +443,9 @@ render(db.slice(0, 12));
       <a href="https://siemens.com" target="_blank" style="background:#0f172a; padding:12px; border-radius:10px; color:#38bdf8; text-decoration:none; font-weight:bold; border:1px solid #334155;">🔵 كتالوجات سيمنز (SIEMENS)</a>
       <a href="https://abb.com" target="_blank" style="background:#0f172a; padding:12px; border-radius:10px; color:#f87171; text-decoration:none; font-weight:bold; border:1px solid #334155;">🔴 كتالوجات إيه بي بي (ABB)</a>
       <a href="https://elsewedyelectric.com" target="_blank" style="background:#0f172a; padding:12px; border-radius:10px; color:#f59e0b; text-decoration:none; font-weight:bold; border:1px solid #334155;">🟠 كتالوجات كابلات السويدي (El Sewedy)</a>
-      <a href="https://infraegypt.com" target="_blank" style="background:#0f172a; padding:12px; border-radius:10px; color:#fbbf24; text-decoration:none; font-weight:bold; border:1px solid #334155;">🟡 كتالوجات إنفرا إيجيبت (INFRA Egypt)</a>
-      <a href="https://google.com" target="_blank" style="background:#0f172a; padding:12px; border-radius:10px; color:#38bdf8; text-decoration:none; font-weight:bold; border:1px solid #334155;">🔷 كتالوجات سيليت للمعدات الكهربائية (SILECT)</a>
-      <a href="https://chintglobal.com" target="_blank" style="background:#0f172a; padding:12px; border-radius:10px; color:#a78bfa; text-decoration:none; font-weight:bold; border:1px solid #334155;">🟣 كتالوجات شينت (CHINT)</a>
+     <a href="https://infrainternational.com" target="_blank" style="background:#0f172a; padding:12px; border-radius:10px; color:#fbbf24; text-decoration:none; font-weight:bold; border:1px solid #334155;">🟡 كتالوجات إنفرا الإيطالية (INFRA Srl)</a>
+      <a href="https://selet.it" target="_blank" style="background:#0f172a; padding:12px; border-radius:10px; color:#38bdf8; text-decoration:none; font-weight:bold; border:1px solid #334155;">🔷 كتالوجات سيليت الإيطالية للحساسات (SELET)</a>
+         <a href="https://chintglobal.com" target="_blank" style="background:#0f172a; padding:12px; border-radius:10px; color:#a78bfa; text-decoration:none; font-weight:bold; border:1px solid #334155;">🟣 كتالوجات شينت (CHINT)</a>
       <a href="https://lovatoelectric.com" target="_blank" style="background:#0f172a; padding:12px; border-radius:10px; color:#34d399; text-decoration:none; font-weight:bold; border:1px solid #334155;">🟢 كتالوجات لوفاتو (LOVATO)</a>
     </div>
   </div>
@@ -544,7 +543,7 @@ async function loginWithPi() {
     alert('خطأ في الدخول: ' + err.message);
   }
 }
- function smartLetterSearch() {
+function smartLetterSearch() {
   const input = document.getElementById('search-input');
   const dd = document.getElementById('search-dropdown');
   const q = (input.value || '').trim().toLowerCase();
@@ -564,13 +563,21 @@ async function loginWithPi() {
     dd.innerHTML = '<div class="dropdown-item" style="color:#94a3b8; padding:10px;">لا توجد نتائج مطابقة</div>';
   } else {
     dd.innerHTML = matches.map(m => `
-      <div class="dropdown-item" onclick="pickItem('${m.c}'); document.getElementById('search-dropdown').style.display='none';" style="cursor:pointer; padding:10px; border-bottom:1px solid #334155; display:flex; justify-content:space-between;">
+      <div class="dropdown-item" onmousedown="selectSearchProduct('${m.i}')" onclick="selectSearchProduct('${m.i}')" style="cursor:pointer; padding:12px; border-bottom:1px solid #334155; display:flex; justify-content:space-between; align-items:center;">
         <span>${m.t} <small style="color:#38bdf8;">(${m.b || ''})</small></span>
         <strong style="color:#f59e0b;">${m.p} Pi</strong>
       </div>
     `).join('');
   }
   dd.style.display = 'block';
+}
+
+function selectSearchProduct(id) {
+  const item = db.find(x => String(x.i) === String(id));
+  if (!item) return;
+  document.getElementById('search-input').value = item.t;
+  document.getElementById('search-dropdown').style.display = 'none';
+  render([item]);
 }
 </script>
  <script src="panel-builder.js"></script>
