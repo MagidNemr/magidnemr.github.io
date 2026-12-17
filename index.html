@@ -719,6 +719,49 @@ function openSpecsByTitle(title) {
     const sub = +(it.qty * it.price).toFixed(1);
     grandTotal += sub;
     shareLines.push((i+1) + '. ' + it.name + ' (' + it.model + ') | ' + it.brand + ' - ' + it.origin + ' | ' + it.qty + ' ' + it.unit + ' | ' + sub + ' Pi');
+    const bInfo = specsDB[brand];
+  const uPcs = isAr ? 'عدد' : 'pcs';
+  const uMtr = isAr ? 'متر' : 'm';
+
+  const items = [
+    { name: isAr ? 'قاطع رئيسي 3 فاز (3P)' : 'Main 3-Pole Circuit Breaker', model: bInfo.brkModel, tech: isAr ? 'تيار مقنن ' + breaker + 'A | سعة قطع 10kA/25kA | جهد عزل Ui 690V | معيار IEC 60947-2' : 'Rated ' + breaker + 'A | Breaking Cap. 10kA/25kA | Ui 690V | IEC 60947-2', brand: bInfo.name, origin: bInfo.origin, qty: 1, unit: uPcs, price: Math.round((breaker * 0.35 + 4) * bInfo.mult) },
+    { name: isAr ? 'كونتاكتور قدرة رئيسي' : 'Main Power Contactor', model: bInfo.cntModel, tech: isAr ? 'سعة تشغيل ' + contactor + 'A فئة AC-3 | ملف تشغيل 220V AC | معيار IEC 60947-4-1' : 'Rated ' + contactor + 'A AC-3 Duty | Coil 220V AC | IEC 60947-4-1', brand: bInfo.name, origin: bInfo.origin, qty: type === 'sd' ? 3 : 1, unit: uPcs, price: Math.round((contactor * 0.3 + 3) * bInfo.mult) },
+    { name: isAr ? 'أوفرلود حراري (Overload)' : 'Thermal Overload Relay', model: bInfo.ovlModel, tech: isAr ? 'مدى ضبط (' + Math.floor(amp*0.8) + '-' + Math.ceil(amp*1.1) + 'A) | حماية سقوط الفازة Class 10A' : 'Range (' + Math.floor(amp*0.8) + '-' + Math.ceil(amp*1.1) + 'A) | Phase-failure Protection Class 10A', brand: bInfo.name, origin: bInfo.origin, qty: 1, unit: uPcs, price: Math.round((contactor * 0.2 + 2) * bInfo.mult) },
+    { name: isAr ? 'قاطع حماية دائرة التحكم' : 'Control Circuit Breaker (1P)', model: bInfo.ctrlBrk, tech: isAr ? 'أحادي القطب 6A منحنى C | حماية دائرة التحكم' : 'Single Pole 6A C-Curve | Control Circuit Protection', brand: bInfo.name, origin: bInfo.origin, qty: 1, unit: uPcs, price: Math.round(2 * bInfo.mult) },
+    { name: isAr ? 'مفتاح سلكتور 3 أوضاع' : '3-Position Selector Switch', model: bInfo.selModel, tech: isAr ? 'تحويل يدوي / إيقاف / أوتوماتيك (1-0-2) | قطر 22مم | IP65' : 'Man / Off / Auto (1-0-2) | 22mm | IP65', brand: bInfo.name, origin: bInfo.origin, qty: 1, unit: uPcs, price: Math.round(2 * bInfo.mult) },
+    { name: isAr ? 'بوش بوتن تشغيل (أخضر ON)' : 'Start Push Button (Green ON)', model: bInfo.pbOnModel, tech: isAr ? 'مفتاح ضاغط تشغيل أخضر نقطة مفتوحة (1NO) | قطر 22مم | IP65' : 'Green Start Push Button (1NO) | 22mm | IP65', brand: bInfo.name, origin: bInfo.origin, qty: 1, unit: uPcs, price: Math.round(1.5 * bInfo.mult) },
+    { name: isAr ? 'بوش بوتن إيقاف (أحمر OFF)' : 'Stop Push Button (Red OFF)', model: bInfo.pbOffModel, tech: isAr ? 'مفتاح ضاغط إيقاف أحمر نقطة مغلقة (1NC) | قطر 22مم | IP65' : 'Red Stop Push Button (1NC) | 22mm | IP65', brand: bInfo.name, origin: bInfo.origin, qty: 1, unit: uPcs, price: Math.round(1.5 * bInfo.mult) },
+    { name: isAr ? 'لمبات بيان إشارة LED (3 ألوان)' : 'LED Pilot Indicator Lamps (3 Colors)', model: bInfo.lampModel, tech: isAr ? 'جهد تشغيل 220V AC | طقم 3 لمبات (أحمر / أصفر / أخضر)' : '220V AC | Set of 3 Lamps (Red / Yellow / Green)', brand: bInfo.name, origin: bInfo.origin, qty: 3, unit: uPcs, price: Math.round(1 * bInfo.mult) },
+    { name: isAr ? 'بارات نحاس رئيسية + بارة مشط للمفاتيح' : 'Main Copper Busbars + Breaker Comb Busbar', model: bInfo.combBar + ' + Copper ' + busbarSpec, tech: isAr ? 'نحاس أحمر 99.9% مقطع ' + busbarSpec + ' على عوازل + بارة مشط معزولة 3 فاز' : '99.9% Copper ' + busbarSpec + ' on Insulators + 3P Insulated Comb Busbar', brand: isAr ? bInfo.name + ' / نحاس معتمد' : bInfo.name + ' / Certified Copper', origin: isAr ? 'أوروبي / مصري' : 'EU / Egypt', qty: 1, unit: isAr ? 'طقم' : 'set', price: Math.round(5 * bInfo.mult) },
+    { name: isAr ? 'روزتات تجميع أطراف على بارة أوميجا' : 'DIN-Rail Terminal Blocks (2.5mm² / 4mm²)', model: 'UK-2.5B / NSYTRV42 (DIN Rail 35mm)', tech: isAr ? 'روزتات تجميع مقاس 2.5مم² و 4مم² تركب على بارة أوميجا القياسية (DIN Rail 35mm)' : '2.5mm² & 4mm² Terminal Blocks mounted on Standard 35mm DIN Rail', brand: isAr ? 'شنايدر / قياسي' : 'Schneider / Standard', origin: isAr ? 'فرنسا / الصين' : 'France / China', qty: 12, unit: uPcs, price: 0.3 },
+    { name: isAr ? 'كابل باور نحاس مرن' : 'Flexible Copper Power Cable', model: 'El Sewedy NYAF ' + cableMm, tech: isAr ? 'موصل نحاس مرن مجدول مقطع ' + cableMm + ' | عزل PVC 450/750V' : 'Stranded Flexible Copper ' + cableMm + ' | PVC 450/750V', brand: isAr ? 'السويدي' : 'El Sewedy', origin: isAr ? 'مصر' : 'Egypt', qty: cableMeters, unit: uMtr, price: Math.max(1, Math.round(amp * 0.05)) },
+    { name: isAr ? 'سلك كنترول مرن 1.5 مم²' : 'Flexible Control Wire 1.5 mm²', model: 'El Sewedy NYAF 1.5mm²', tech: isAr ? 'سلك كنترول نحاس شعر مرن مقطع 1.5 مم² لتوصيلات دائرة التحكم' : 'Stranded Flexible Copper Control Wire 1.5 mm²', brand: isAr ? 'السويدي' : 'El Sewedy', origin: isAr ? 'مصر' : 'Egypt', qty: 15, unit: uMtr, price: 0.3 },
+    { name: isAr ? 'لوحة صاج إلكتروستاتيك IP65' : 'IP65 Electrostatic Steel Panel', model: size, tech: isAr ? 'أبعاد ' + size + ' | صاج سمك 1.5مم | دهان فرن إلكتروستاتيك + بلاتينة مجلفنة وبارة أوميجا' : 'Dimensions ' + size + ' | 1.5mm Steel | Electrostatic Coating + Galvanized Plate & DIN Rail', brand: isAr ? 'تصنيع محلي قياسي' : 'Standard Local Mfg.', origin: isAr ? 'مصر' : 'Egypt', qty: 1, unit: uPcs, price: hp <= 15 ? 12 : (hp <= 50 ? 22 : 35) }
+  ];
+
+  if (type === 'sd') {
+    items.splice(3, 0, { name: isAr ? 'تايمر ستار دلتا' : 'Star-Delta Timer Relay', model: bInfo.timerModel, tech: isAr ? 'ضبط زمني 0.1 إلى 30 ثانية | جهد 220V AC' : 'Time Range 0.1 - 30s | 220V AC', brand: bInfo.name, origin: bInfo.origin, qty: 1, unit: uPcs, price: Math.round(6 * bInfo.mult) });
+  }
+
+  let grandTotal = 0;
+  let shareLines = [isAr ? '⚡ مقايسة لوحة كهربائية (' + hp + ' حصان - ' + bInfo.name + '):\n' : '⚡ Electrical Panel BOM (' + hp + ' HP - ' + bInfo.name + '):\n'];
+  let fullSpecsList = '<h4 style="color:#f59e0b; margin-top:0;">' + (isAr ? '📑 المواصفات الهندسية التفصيلية لجميع مكونات اللوحة:' : '📑 Detailed Technical Specifications of Panel Components:') + '</h4>';
+
+  const rowsHtml = items.map((it, i) => {
+    const sub = +(it.qty * it.price).toFixed(1);
+    grandTotal += sub;
+    shareLines.push((i+1) + '. ' + it.name + ' (' + it.model + ') | ' + it.brand + ' - ' + it.origin + ' | ' + it.qty + ' ' + it.unit + ' | ' + sub + ' Pi');
+    fullSpecsList += '<div style="padding:8px 0; border-bottom:1px solid #1e293b;"><strong style="color:#38bdf8;">' + (i+1) + '. ' + it.name + '</strong> — <span style="color:#f59e0b;">' + it.model + '</span><br><span style="color:#cbd5e1;">• ' + it.tech + '</span><br><small style="color:#94a3b8;">' + (isAr ? 'الماركة:' : 'Brand:') + ' ' + it.brand + ' | ' + (isAr ? 'الصناعة:' : 'Origin:') + ' ' + it.origin + '</small></div>';
+    return '<tr style="border-bottom:1px solid #1e293b;"><td style="padding:8px 4px;"><strong>' + it.name + '</strong><br><span style="color:#38bdf8;font-size:12px;">' + it.model + '</span></td><td style="padding:8px 4px;font-size:12px;">' + it.brand + '<br>(' + it.origin + ')</td><td style="padding:8px 4px;text-align:center;">' + it.qty + ' ' + it.unit + '</td><td style="padding:8px 4px;text-align:center;">' + it.price + ' Pi</td><td style="padding:8px 4px;text-align:center;color:#f59e0b;font-weight:bold;">' + sub + ' Pi</td></tr>';
+  }).join('');
+
+  grandTotal = +grandTotal.toFixed(1);
+  shareLines.push(isAr ? '\n💰 الإجمالي الكلي: ' + grandTotal + ' Pi' : '\n💰 Grand Total: ' + grandTotal + ' Pi');
+  window.lastPanelShareText = shareLines.join('\n');
+
+  const alignDir = isAr ? 'right' : 'left';
+  const res = document.getElementById('panel-result');
+  res.style.display = 'block';
 </script>
 </body>
 </html>
