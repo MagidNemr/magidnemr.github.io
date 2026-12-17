@@ -162,7 +162,8 @@
 
   <div class="controls">
     <div class="search-wrapper">
-      <input type="text" id="search-input" placeholder="ابحث : ..." oninput="openDropdown()" 
+     <input type="text" id="search-input" placeholder="ابحث بأول حرف (كونتاكتور، كابل، قاطع)..." oninput="smartLetterSearch()" autocomplete="off">
+    <button class="btn-search" onclick="smartLetterSearch()">بحث</button> 
       <button class="btn-search" onclick="runSearch()">بحث</button>
       <div id="search-dropdown" class="search-dropdown"></div>
     </div>
@@ -542,6 +543,34 @@ async function loginWithPi() {
   } catch (err) {
     alert('خطأ في الدخول: ' + err.message);
   }
+}
+ function smartLetterSearch() {
+  const input = document.getElementById('search-input');
+  const dd = document.getElementById('search-dropdown');
+  const q = (input.value || '').trim().toLowerCase();
+  if (!q) {
+    dd.style.display = 'none';
+    dd.innerHTML = '';
+    return;
+  }
+  const matches = db.filter(item => {
+    const title = (item.t || '').toLowerCase();
+    const brand = (item.b || '').toLowerCase();
+    const code = (item.c || '').toLowerCase();
+    return title.startsWith(q) || title.includes(q) || brand.startsWith(q) || code.startsWith(q);
+  }).slice(0, 15);
+
+  if (matches.length === 0) {
+    dd.innerHTML = '<div class="dropdown-item" style="color:#94a3b8; padding:10px;">لا توجد نتائج مطابقة</div>';
+  } else {
+    dd.innerHTML = matches.map(m => `
+      <div class="dropdown-item" onclick="pickItem('${m.c}'); document.getElementById('search-dropdown').style.display='none';" style="cursor:pointer; padding:10px; border-bottom:1px solid #334155; display:flex; justify-content:space-between;">
+        <span>${m.t} <small style="color:#38bdf8;">(${m.b || ''})</small></span>
+        <strong style="color:#f59e0b;">${m.p} Pi</strong>
+      </div>
+    `).join('');
+  }
+  dd.style.display = 'block';
 }
 </script>
  <script src="panel-builder.js"></script>
