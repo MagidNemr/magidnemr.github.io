@@ -91,7 +91,7 @@
       </label>
       <div style="display:flex; justify-content:center; gap:16px; font-size:13px;">
         <a href="https://magid-nemr.blogspot.com/2026/12/privacy-policy.html" target="_blank" style="color:#f59e0b;" data-t="privacy">سياسة الخصوصية</a>
-        <a href=https://magid-nemr.blogspot.com/2026/12/terms-of-service.html" target="_blank" style="color:#f59e0b;" data-t="terms">شروط الاستخدام</a>
+        <a href="https://magid-nemr.blogspot.com/2026/12/terms-of-service.html" target="_blank" style="color:#f59e0b;" data-t="terms">شروط الاستخدام</a>
       </div>
     </div>
 
@@ -475,9 +475,16 @@ function getAllProducts() {
 }
 
 function translateProductText(txt) {
-  if (!txt || curLang === 'ar') return txt;
+  if (!txt) return txt;
+  let clean = String(txt)
+    .replace(/كونتاكتورات صناعية/g, 'كونتاكتورات')
+    .replace(/صناعية/g, '')
+    .replace(/صناعي/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (curLang === 'ar') return clean;
   const rep = [
-    ['كونتاكتور صناعي 3 فاز قدرة', '3-Phase Industrial Contactor'],
+    ['كونتاكتور 3 فاز قدرة', '3-Phase Contactor'],
     ['كونتاكتور', 'Contactor'],
     ['قاطع رئيسي', 'Main Circuit Breaker'],
     ['قاطع', 'Circuit Breaker'],
@@ -497,16 +504,14 @@ function translateProductText(txt) {
     ['حصان', 'HP'],
     ['3 فاز', '3-Phase'],
     ['1 فاز', '1-Phase'],
-    ['للخدمة الشاقة للمحركات والأحمال الصناعية، بوبينة', 'Heavy-duty for motors & industrial loads, coil'],
+    ['للخدمة الشاقة للمحركات والأحمال، بوبينة', 'Heavy-duty for motors & loads, coil'],
     ['مع نقاط مساعدة', 'with auxiliary contacts'],
-    ['كونتاكتورات صناعية', 'Industrial Contactors'],
+    ['كونتاكتورات', 'Contactors'],
     ['قواطع كهربائية', 'Electrical Breakers']
   ];
-  let out = String(txt);
-  rep.forEach(([ar, en]) => { out = out.split(ar).join(en); });
-  return out;
+  rep.forEach(([ar, en]) => { clean = clean.split(ar).join(en); });
+  return clean;
 }
-
 function smartLetterSearch() {
   const input = document.getElementById('search-input');
   const dd = document.getElementById('search-dropdown');
@@ -667,7 +672,8 @@ function openSpecsByTitle(title) {
   box.appendChild(body);
 
   const catLink = document.createElement('a');
-  catLink.href = 'https://google.com' + encodeURIComponent((x.b || '') + ' ' + (x.t || '') + ' datasheet pdf');
+ const activeBrand = (lastSelection && lastSelection.type === 'brand') ? lastSelection.en : (x.b || 'Schneider Siemens ABB');
+  catLink.href = 'https://google.com' + encodeURIComponent(activeBrand + ' ' + (x.s || x.t || '') + ' datasheet filetype:pdf');
   catLink.target = '_blank';
   catLink.style.cssText = 'display:block; text-align:center; margin-top:12px; background:#0284c7; color:#fff; padding:11px; border-radius:10px; text-decoration:none; font-weight:bold;';
   catLink.innerText = curLang === 'ar' ? '📄 فتح الكتالوج الفني للمنتج (PDF)' : '📄 Open Technical Datasheet (PDF)';
