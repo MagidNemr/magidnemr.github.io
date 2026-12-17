@@ -479,19 +479,108 @@ function buildPanelCalc() {
   const brand = document.getElementById('panel-brand').value;
   const type = document.getElementById('panel-type').value;
   const amp = Math.ceil(hp * 1.5);
+
   const stdBreakers = new Array(10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 250, 400, 630);
   const stdContactors = new Array(9, 12, 18, 25, 32, 40, 50, 65, 80, 95, 115, 150, 185, 225, 265, 330, 400);
   const breaker = stdBreakers.find(a => a >= amp * 1.25) || Math.ceil(amp * 1.25);
   const contAmp = type === 'sd' ? Math.ceil(amp * 0.58) : amp;
   const contactor = stdContactors.find(a => a >= contAmp) || contAmp;
-  const size = hp <= 15 ? '40 × 30 × 20 cm' : (hp <= 50 ? '60 × 40 × 25 cm' : '80 × 60 × 30 cm');
-  const originMap = { Schneider: 'France / EU', SIEMENS: 'Germany', LOVATO: 'Italy', CHINT: 'China (Grade A)' };
+
+  const cableMm = amp <= 16 ? '2.5 مم²' : (amp <= 25 ? '4 مم²' : (amp <= 36 ? '6 مم²' : (amp <= 50 ? '10 مم²' : (amp <= 70 ? '16 مم²' : (amp <= 95 ? '25 مم²' : '35 مم²')))));
+  const cableMeters = hp <= 15 ? 4 : (hp <= 50 ? 6 : 10);
+  const size = hp <= 15 ? '40 × 30 × 20 سم' : (hp <= 50 ? '60 × 40 × 25 cm' : '80 × 60 × 30 cm');
+
+  const originMap = { Schneider: 'فرنسا / الاتحاد الأوروبي', SIEMENS: 'ألمانيا', LOVATO: 'إيطاليا', CHINT: 'الصين (درجة أولى)' };
   const mult = { Schneider: 1.5, SIEMENS: 1.6, LOVATO: 1.3, CHINT: 0.9 }[brand];
-  const estPi = Math.round((hp * 3.5 + (type === 'sd' ? 25 : 10)) * mult);
+
+  const items = [
+    { name: 'قاطع رئيسي 3 فاز (3P)', spec: `${breaker}A - سعة قطع 10kA/25kA`, brand: brand, origin: originMap[brand], qty: 1, unit: 'عدد', price: Math.round((breaker * 0.35 + 4) * mult) },
+    { name: 'كونتاكتور قدرة (Coil 220V)', spec: `${contactor}A - 3 Pole AC3`, brand: brand, origin: originMap[brand], qty: type === 'sd' ? 3 : 1, unit: 'عدد', price: Math.round((contactor * 0.3 + 3) * mult) },
+    { name: 'أوفرلود حراري (Overload)', spec: `مدى ضبط (${Math.floor(amp*0.8)} - ${Math.ceil(amp*1.1)}) A`, brand: brand, origin: originMap[brand], qty: 1, unit: 'عدد', price: Math.round((contactor * 0.2 + 2) * mult) },
+    { name: 'قاطع حماية كنترول (1P)', spec: '6A - C Curve', brand: brand, origin: originMap[brand], qty: 1, unit: 'عدد', price: Math.round(2 * mult) },
+    { name: 'مفتاح سلكتور 3 أوضاع', spec: 'Man / 0 / Auto - 22mm', brand: 'LOVATO / Schneider', origin: 'إيطاليا / فرنسا', qty: 1, unit: 'عدد', price: 2 },
+    { name: 'بوش بوتن تشغيل وإيقاف', spec: '1x Green ON + 1x Red OFF (22mm)', brand: 'LOVATO / Schneider', origin: 'إيطاليا / فرنسا', qty: 2, unit: 'عدد', price: 1.5 },
+    { name: 'لمبات بيان إشارة LED', spec: '220V AC (أحمر / أصفر / أخضر)', brand: 'CHINT / LOVATO', origin: 'إيطاليا / الصين', qty: 3, unit: 'عدد', price: 1 },
+    { name: 'كابل باور نحاس مرن', spec: `مقطع ${cableMm} معزول PVC`, brand: 'السويدي (El Sewedy)', origin: 'مصر', qty: cableMeters, unit: 'متر', price: Math.max(1, Math.round(amp * 0.05)) },
+    { name: 'سلك كنترول + روزتات وبارة', spec: 'سلك 1.5 مم² + روزتات 16A + مجرى', brand: 'السويدي / محلي', origin: 'مصر', qty: 15, unit: 'متر/طقم', price: 0.4 },
+    { name: 'صندوق لوحة صاج إلكتروستاتيك', spec: `مقاس ${size} - سمك 1.5 مم IP65`, brand: 'تصنيع محلي قياسي', origin: 'مصر', qty: 1, unit: 'عدد', price: hp <= 15 ? 12 : (hp <= 50 ? 22 : 35) }
+  ];
+
+  if (type === 'sd') {
+    items.splice(3, 0, { name: 'تايمر ستار دلتا (Star-Delta Timer)', spec: 'زمن تحويل 0.1 إلى 30 ثانية - 220V', brand: brand, origin: originMap[brand], qty: 1, unit: 'عدد', price: Math.round(6 * mult) });
+  }
+
+  let grandTotal = 0;
+  let shareLines = [`⚡ مقايسة لوحة كهربائية (${hp} حصان - ${brand}) من متجر Magid Shop:\n`];
+
+  const rowsHtml = items.map((it, i) => {
+    const sub = +(it.qty * it.price).toFixed(1);
+    grandTotal += sub;
+    shareLines.push(`${i+1}. ${it.name} (${it.spec}) | ${it.brand} - ${it.origin} | الكمية: ${it.qty} ${it.unit} | الإجمالي: ${sub} Pi`);
+    return `
+      <tr style="border-bottom:1px solid #1e293b;">
+        <td style="padding:8px 4px;"><strong>${it.name}</strong><br><small style="color:#94a3b8;">${it.spec}</small></td>
+        <td style="padding:8px 4px; font-size:12px;">${it.brand}<br><span style="color:#38bdf8;">(${it.origin})</span></td>
+        <td style="padding:8px 4px; text-align:center;">${it.qty} ${it.unit}</td>
+        <td style="padding:8px 4px; text-align:center;">${it.price} Pi</td>
+        <td style="padding:8px 4px; text-align:center; color:#f59e0b; font-weight:bold;">${sub} Pi</td>
+      </tr>
+    `;
+  }).join('');
+
+  grandTotal = +grandTotal.toFixed(1);
+  shareLines.push(`\n💰 الإجمالي الكلي التقديري: ${grandTotal} Pi`);
+  window.lastPanelShareText = shareLines.join('\n');
 
   const res = document.getElementById('panel-result');
   res.style.display = 'block';
-  res.innerHTML = `<div style="color:#f59e0b; font-weight:bold; margin-bottom:8px;">${curLang === 'ar' ? 'مواصفات اللوحة المقترحة' : 'Recommended Panel Specs'} (${hp} HP):</div><div>• <strong>${curLang === 'ar' ? 'القاطع الرئيسي:' : 'Main Breaker:'}</strong> ${breaker}A — ${brand} (${originMap[brand]})</div><div>• <strong>${curLang === 'ar' ? 'الكونتاكتور:' : 'Contactor:'}</strong> ${type === 'sd' ? '3x' : '1x'} ${contactor}A — ${brand}</div><div>• <strong>${curLang === 'ar' ? 'الأوفرلود الحراري:' : 'Thermal Overload:'}</strong> (${Math.floor(amp*0.8)} - ${Math.ceil(amp*1.1)}) A</div><div>• <strong>${curLang === 'ar' ? 'مقاس صندوق اللوحة:' : 'Enclosure Size:'}</strong> ${size} (IP65 Electrostatic Steel)</div><div style="margin-top:10px; padding-top:8px; border-top:1px solid #334155; color:#22c55e; font-weight:bold; font-size:16px;">${curLang === 'ar' ? 'التكلفة التقديرية:' : 'Estimated Cost:'} ${estPi} Pi</div>`;
+  res.innerHTML = `
+    <div id="printable-panel">
+      <div style="color:#f59e0b; font-weight:bold; font-size:16px; margin-bottom:10px; border-bottom:1px solid #334155; padding-bottom:6px;">
+        📋 مقايسة لوحة تشغيل محرك ${hp} حصان (${type === 'sd' ? 'ستار دلتا' : 'بدء مباشر'}) — ماركة ${brand}
+      </div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; font-size:13px; text-align:right;">
+          <thead>
+            <tr style="background:#1e293b; color:#f59e0b;">
+              <th style="padding:8px 4px;">البند والمواصفات</th>
+              <th style="padding:8px 4px;">الماركة والصناعة</th>
+              <th style="padding:8px 4px; text-align:center;">الكمية</th>
+              <th style="padding:8px 4px; text-align:center;">سعر الوحدة</th>
+              <th style="padding:8px 4px; text-align:center;">الإجمالي</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+      <div style="margin-top:12px; padding:10px; background:#1e293b; border-radius:10px; display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-weight:bold;">الإجمالي الكلي للمكونات واللوحة:</span>
+        <span style="color:#22c55e; font-weight:bold; font-size:18px;">${grandTotal} Pi</span>
+      </div>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;">
+      <button onclick="printPanelQuote()" style="background:#0284c7; color:#fff; border:none; padding:11px; border-radius:10px; font-weight:bold; cursor:pointer;">🖨️ طباعة المقايسة</button>
+      <button onclick="sharePanelQuote()" style="background:#16a34a; color:#fff; border:none; padding:11px; border-radius:10px; font-weight:bold; cursor:pointer;">📤 مشاركة / نسخ</button>
+    </div>
+  `;
+}
+
+function printPanelQuote() {
+  const content = document.getElementById('printable-panel').innerHTML;
+  const win = window.open('', '', 'width=800,height=600');
+  win.document.write('<html dir="rtl"><head><title>مقايسة لوحة كهربائية - Magid Shop</title><style>body{font-family:Tahoma,sans-serif;padding:20px;color:#000;} table{width:100%;border-collapse:collapse;} th,td{border:1px solid #ccc;padding:8px;text-align:right;}</style></head><body><h2>⚡ متجر Magid Shop للمعدات الكهربائية</h2>' + content + '</body></html>');
+  win.document.close();
+  win.print();
+}
+
+function sharePanelQuote() {
+  const txt = window.lastPanelShareText || '';
+  if (navigator.share) {
+    navigator.share({ title: 'مقايسة لوحة - Magid Shop', text: txt }).catch(() => {});
+  } else {
+    navigator.clipboard.writeText(txt);
+    alert('تم نسخ المقايسة بالكامل! يمكنك لصقها وإرسالها الآن.');
+  }
 }
 </script>
 </body>
