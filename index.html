@@ -8,35 +8,39 @@
   <script>try { Pi.init({ version: "2.0" }); } catch(e) {}</script>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
-    body { margin: 0; background: #0b1120; color: #f8fafc; padding-bottom: 70px; }
-    header { background: #1e293b; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f59e0b; position: sticky; top: 0; z-index: 100; }
-    .brand-title { font-size: 20px; font-weight: bold; color: #f59e0b; }
+    body { margin: 0; background: #070d19; color: #f8fafc; padding-bottom: 70px; }
+    header { background: linear-gradient(90deg, #0f172a, #1e293b); padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #d4af37; position: sticky; top: 0; z-index: 100; }
+    .brand-title { font-size: 21px; font-weight: bold; color: #f59e0b; letter-spacing: 0.5px; }
     .container { max-width: 1100px; margin: auto; padding: 16px; }
-    .hero { background: linear-gradient(135deg, #1e293b, #0f172a); border: 1px solid #334155; border-radius: 16px; padding: 18px; text-align: center; margin-bottom: 16px; }
-    .hero h1 { margin: 0 0 8px; font-size: 22px; color: #f59e0b; }
-    .hero p { margin: 0; color: #94a3b8; font-size: 14px; }
+    .hero { background: linear-gradient(135deg, #111827, #1e293b); border: 1px solid #d4af37; border-radius: 16px; padding: 18px; text-align: center; margin-bottom: 16px; box-shadow: 0 4px 20px rgba(212,175,55,0.12); }
+    .hero h1 { margin: 0; font-size: 22px; color: #f59e0b; }
     .search-box { position: relative; display: flex; gap: 8px; margin-bottom: 16px; }
-    .search-box input { flex: 1; padding: 12px 16px; border-radius: 12px; border: 2px solid #334155; background: #1e293b; color: #fff; font-size: 15px; outline: none; }
+    .search-box input { flex: 1; padding: 12px 16px; border-radius: 12px; border: 1px solid #334155; background: #111827; color: #fff; font-size: 15px; outline: none; }
     .search-box input:focus { border-color: #f59e0b; }
-    .search-box button { background: #f59e0b; color: #000; border: none; padding: 0 20px; border-radius: 12px; font-weight: bold; cursor: pointer; font-size: 15px; }
-    #search-dropdown { display: none; position: absolute; top: 52px; left: 0; right: 0; background: #1e293b; border: 2px solid #f59e0b; border-radius: 12px; max-height: 300px; overflow-y: auto; z-index: 999; box-shadow: 0 10px 25px rgba(0,0,0,0.6); }
+    .search-box button { background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; border: none; padding: 0 22px; border-radius: 12px; font-weight: bold; cursor: pointer; font-size: 15px; }
+    #search-dropdown { display: none; position: absolute; top: 52px; left: 0; right: 0; background: #1e293b; border: 2px solid #f59e0b; border-radius: 12px; max-height: 300px; overflow-y: auto; z-index: 999; box-shadow: 0 10px 25px rgba(0,0,0,0.7); }
     .dd-item { padding: 12px 16px; border-bottom: 1px solid #334155; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
     .dd-item:hover { background: #334155; }
-    .section-label { font-size: 14px; color: #94a3b8; margin: 12px 0 6px; font-weight: bold; }
-    .h-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
-    .h-scroll::-webkit-scrollbar { display: none; }
-    .chip { flex: 0 0 auto; background: #1e293b; color: #e2e8f0; border: 1px solid #334155; padding: 8px 14px; border-radius: 20px; cursor: pointer; font-size: 13px; white-space: nowrap; }
-    .chip.active, .chip:hover { background: #f59e0b; color: #000; font-weight: bold; border-color: #f59e0b; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 16px; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; }
-    .card-badge { display: inline-block; background: #0f172a; color: #38bdf8; padding: 4px 10px; border-radius: 8px; font-size: 12px; margin-bottom: 8px; width: fit-content; }
+    .panel-cta { width: 100%; background: linear-gradient(135deg, #1e293b, #0f172a); border: 2px solid #d4af37; color: #f59e0b; padding: 13px; border-radius: 14px; font-size: 16px; font-weight: bold; cursor: pointer; margin-bottom: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.4); }
+    .panel-cta:hover { background: #d4af37; color: #000; }
+    .section-box { background: #111827; border: 1px solid #1e293b; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+    .section-label { font-size: 14px; color: #d4af37; margin: 0 0 10px; font-weight: bold; }
+    .chips-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 8px; }
+    .chip { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; padding: 10px 8px; border-radius: 10px; cursor: pointer; font-size: 13px; text-align: center; font-weight: 600; transition: 0.2s; }
+    .chip.active, .chip:hover { background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; font-weight: bold; border-color: #f59e0b; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 14px; }
+    .card { background: #111827; border: 1px solid #334155; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; }
+    .card-badge { display: inline-block; background: #1e293b; color: #38bdf8; padding: 4px 10px; border-radius: 8px; font-size: 12px; margin-bottom: 8px; width: fit-content; border: 1px solid #334155; }
     .card h3 { margin: 0 0 8px; font-size: 16px; color: #fff; line-height: 1.4; }
     .card p { margin: 0 0 12px; font-size: 13px; color: #94a3b8; }
-    .card-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #334155; padding-top: 10px; }
+    .card-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #1e293b; padding-top: 10px; }
     .price { color: #f59e0b; font-weight: bold; font-size: 16px; }
-    .btn-specs { background: #0284c7; color: #fff; border: none; padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: bold; }
-    #specsModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 9999; align-items: center; justify-content: center; padding: 15px; }
-    .modal-box { background: #1e293b; border: 2px solid #f59e0b; border-radius: 16px; padding: 20px; width: 100%; max-width: 480px; position: relative; }
+    .btn-specs { background: #0284c7; color: #fff; border: none; padding: 7px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: bold; }
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 9999; align-items: center; justify-content: center; padding: 15px; }
+    .modal-box { background: #111827; border: 2px solid #d4af37; border-radius: 16px; padding: 20px; width: 100%; max-width: 520px; position: relative; max-height: 88vh; overflow-y: auto; }
+    .form-row { margin-bottom: 12px; }
+    .form-row label { display: block; color: #94a3b8; font-size: 13px; margin-bottom: 5px; }
+    .form-row input, .form-row select { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #fff; font-size: 15px; }
   </style>
 </head>
 <body>
@@ -49,58 +53,95 @@
 <div class="container">
   <div class="hero">
     <h1>متجر المعدات الكهربائية والطاقة</h1>
-    <p>ابحث بالحرف أو اختر القسم أو الماركة لعرض المعدات والمواصفات الفنية المعتمدة</p>
   </div>
 
-  <!-- مربع البحث الذكي -->
+  <!-- مربع البحث -->
   <div class="search-box">
-    <input type="text" id="search-input" placeholder="اكتب أول حرف للبحث (كونتاكتور، كابل، قاطع)..." oninput="smartLetterSearch()" autocomplete="off">
+    <input type="text" id="search-input" placeholder="بحث" oninput="smartLetterSearch()" autocomplete="off">
     <button onclick="smartLetterSearch()">بحث</button>
     <div id="search-dropdown"></div>
   </div>
 
-  <!-- شريط الأقسام -->
-  <div class="section-label">اختر القسم:</div>
-  <div class="h-scroll" id="cats-bar">
-    <button class="chip" onclick="filterByCat('power', this)">الباور والكونتاكتورات</button>
-    <button class="chip" onclick="filterByCat('breakers', this)">القواطع والعوازل</button>
-    <button class="chip" onclick="filterByCat('cables', this)">الكابلات والأسلاك</button>
-    <button class="chip" onclick="filterByCat('auto', this)">الأوتوميشن والحساسات</button>
-    <button class="chip" onclick="filterByCat('motors', this)">المحركات والمضخات</button>
-    <button class="chip" onclick="filterByCat('transformers', this)">المحولات والجهد المتوسط</button>
-    <button class="chip" onclick="filterByCat('solar', this)">الطاقة الشمسية</button>
-    <button class="chip" onclick="filterByCat('panels', this)">اللوحات والتأريض والإنارة</button>
+  <!-- زر تجميع اللوحات الكهربائية -->
+  <button class="panel-cta" onclick="document.getElementById('panelModal').style.display='flex'">
+    ⚡ تجميع اللوحات الكهربائية (حاسبة القدرة والمكونات)
+  </button>
+
+  <!-- الأقسام -->
+  <div class="section-box">
+    <div class="section-label">اختر القسم:</div>
+    <div class="chips-grid" id="cats-bar">
+      <button class="chip" onclick="filterByCat('power', this)">الباور والكونتاكتورات</button>
+      <button class="chip" onclick="filterByCat('breakers', this)">القواطع والعوازل</button>
+      <button class="chip" onclick="filterByCat('cables', this)">الكابلات والأسلاك</button>
+      <button class="chip" onclick="filterByCat('auto', this)">الأوتوميشن والحساسات</button>
+      <button class="chip" onclick="filterByCat('motors', this)">المحركات والمضخات</button>
+      <button class="chip" onclick="filterByCat('transformers', this)">المحولات والجهد المتوسط</button>
+      <button class="chip" onclick="filterByCat('solar', this)">الطاقة الشمسية</button>
+      <button class="chip" onclick="filterByCat('panels', this)">اللوحات والتأريض والإنارة</button>
+    </div>
   </div>
 
-  <!-- شريط الماركات -->
-  <div class="section-label">اختر الماركة:</div>
-  <div class="h-scroll" id="brands-bar">
-    <button class="chip" onclick="filterByBrand('Schneider', this)">Schneider</button>
-    <button class="chip" onclick="filterByBrand('SIEMENS', this)">SIEMENS</button>
-    <button class="chip" onclick="filterByBrand('ABB', this)">ABB</button>
-    <button class="chip" onclick="filterByBrand('El Sewedy', this)">السويدي</button>
-    <button class="chip" onclick="filterByBrand('CHINT', this)">CHINT</button>
-    <button class="chip" onclick="filterByBrand('LOVATO', this)">LOVATO</button>
-    <button class="chip" onclick="filterByBrand('INFRA', this)">INFRA</button>
-    <button class="chip" onclick="filterByBrand('SELET', this)">SELET</button>
+  <!-- الماركات -->
+  <div class="section-box">
+    <div class="section-label">اختر الماركة:</div>
+    <div class="chips-grid" id="brands-bar">
+      <button class="chip" onclick="filterByBrand(['schneider','شنايدر'], 'شنايدر', this)">شنايدر</button>
+      <button class="chip" onclick="filterByBrand(['siemens','سيمنز'], 'سيمنز', this)">سيمنز</button>
+      <button class="chip" onclick="filterByBrand(['abb'], 'ABB', this)">ABB</button>
+      <button class="chip" onclick="filterByBrand(['sewedy','elsewedy','السويدي'], 'السويدي', this)">السويدي</button>
+      <button class="chip" onclick="filterByBrand(['chint','شينت'], 'شينت', this)">شينت</button>
+      <button class="chip" onclick="filterByBrand(['lovato','لوفاتو'], 'لوفاتو', this)">لوفاتو</button>
+      <button class="chip" onclick="filterByBrand(['infra','انفرا','إنفرا'], 'إنفرا', this)">إنفرا</button>
+      <button class="chip" onclick="filterByBrand(['selet','سيليت','سيلت'], 'سيليت', this)">سيليت</button>
+    </div>
   </div>
 
-  <!-- منطقة عرض المنتجات المختارة فقط -->
-  <div id="results-info" style="margin-top:16px; color:#38bdf8; font-weight:bold;"></div>
+  <!-- منطقة عرض المنتجات -->
+  <div id="results-info" style="margin-top:16px; color:#f59e0b; font-weight:bold; font-size:16px;"></div>
   <div class="grid" id="products-grid"></div>
 </div>
 
 <!-- نافذة المواصفات -->
-<div id="specsModal">
+<div id="specsModal" class="modal-overlay">
   <div class="modal-box">
     <button onclick="document.getElementById('specsModal').style.display='none'" style="position:absolute; top:14px; left:14px; background:#ef4444; color:#fff; border:none; padding:6px 12px; border-radius:8px; cursor:pointer; font-weight:bold;">إغلاق ✖</button>
     <h3 id="m-title" style="color:#f59e0b; margin-top:4px; padding-left:70px;"></h3>
     <p id="m-brand" style="color:#94a3b8; font-size:13px;"></p>
-    <div id="m-body" style="background:#0f172a; padding:12px; border-radius:10px; line-height:1.8; font-size:14px;"></div>
+    <div id="m-body" style="background:#070d19; padding:12px; border-radius:10px; line-height:1.8; font-size:14px; border:1px solid #1e293b;"></div>
   </div>
 </div>
 
-<!-- تحميل قواعد بيانات المنتجات الأصلية -->
+<!-- نافذة تجميع اللوحات الكهربائية -->
+<div id="panelModal" class="modal-overlay">
+  <div class="modal-box">
+    <button onclick="document.getElementById('panelModal').style.display='none'" style="position:absolute; top:14px; left:14px; background:#ef4444; color:#fff; border:none; padding:6px 12px; border-radius:8px; cursor:pointer; font-weight:bold;">إغلاق ✖</button>
+    <h3 style="color:#f59e0b; margin-top:4px;">⚡ مُجمّع اللوحات الكهربائية</h3>
+    <div class="form-row">
+      <label>قدرة المحرك بالحصان (HP):</label>
+      <input type="number" id="hp-input" value="10" min="1" max="500">
+    </div>
+    <div class="form-row">
+      <label>الماركة المطلوبة:</label>
+      <select id="panel-brand">
+        <option value="Schneider">شنايدر إلكتريك (فرنسا / الاتحاد الأوروبي)</option>
+        <option value="SIEMENS">سيمنز (ألمانيا)</option>
+        <option value="LOVATO">لوفاتو (إيطاليا)</option>
+        <option value="CHINT">شينت (الصين - درجة أولى)</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label>نوع التشغيل:</label>
+      <select id="panel-type">
+        <option value="dol">بدء مباشر (Direct On-Line)</option>
+        <option value="sd">ستار دلتا (Star-Delta)</option>
+      </select>
+    </div>
+    <button onclick="buildPanelCalc()" style="width:100%; background:#f59e0b; color:#000; border:none; padding:12px; border-radius:10px; font-weight:bold; font-size:15px; cursor:pointer;">حساب مكونات اللوحة والسعر</button>
+    <div id="panel-result" style="display:none; background:#070d19; border:1px solid #334155; border-radius:12px; padding:14px; margin-top:14px; line-height:1.9; font-size:14px;"></div>
+  </div>
+</div>
+
 <script>var db = [];</script>
 <script src="db-power.js"></script>
 <script src="db-cables.js"></script>
@@ -159,22 +200,26 @@ function filterByCat(cat, btn) {
   document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
   if (btn) btn.classList.add('active');
   const list = db.filter(x => (x.cat || '').toLowerCase().includes(cat));
-  document.getElementById('results-info').innerText = 'عدد المنتجات في القسم: ' + list.length;
+  document.getElementById('results-info').innerText = 'قسم: ' + btn.innerText;
   renderCards(list);
 }
 
-function filterByBrand(brand, btn) {
+function filterByBrand(keywords, displayName, btn) {
   document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
   if (btn) btn.classList.add('active');
-  const bLower = brand.toLowerCase();
-  const list = db.filter(x => (x.b || '').toLowerCase().includes(bLower) || (x.t || '').toLowerCase().includes(bLower));
-  document.getElementById('results-info').innerText = 'منتجات ماركة ' + brand + ' (' + list.length + '):';
+  const list = db.filter(x => {
+    const b = (x.b || '').toLowerCase();
+    const t = (x.t || '').toLowerCase();
+    return keywords.some(k => b.includes(k) || t.includes(k));
+  });
+  document.getElementById('results-info').innerText = 'منتجات ماركة: ' + displayName;
   renderCards(list);
 }
- function renderCards(list) {
+
+function renderCards(list) {
   const grid = document.getElementById('products-grid');
   if (!list || list.length === 0) {
-    grid.innerHTML = '<div style="color:#94a3b8; grid-column:1/-1; text-align:center; padding:20px;">لا توجد منتجات في هذا القسم حالياً.</div>';
+    grid.innerHTML = '<div style="color:#94a3b8; grid-column:1/-1; text-align:center; padding:20px;">لا توجد منتجات مطابقة حالياً.</div>';
     return;
   }
   grid.innerHTML = list.map(x => `
@@ -203,6 +248,36 @@ function openSpecsByTitle(title) {
     <p><strong>${x.m2 || 'المواصفة 2'}:</strong> ${x.v2 || '-'}</p>
   `;
   document.getElementById('specsModal').style.display = 'flex';
+}
+
+function buildPanelCalc() {
+  const hp = parseFloat(document.getElementById('hp-input').value) || 10;
+  const brand = document.getElementById('panel-brand').value;
+  const type = document.getElementById('panel-type').value;
+  const amp = Math.ceil(hp * 1.5);
+  const stdBreakers =;
+  const stdContactors =;
+  const breaker = stdBreakers.find(a => a >= amp * 1.25) || Math.ceil(amp * 1.25);
+  const contAmp = type === 'sd' ? Math.ceil(amp * 0.58) : amp;
+  const contactor = stdContactors.find(a => a >= contAmp) || contAmp;
+  const size = hp <= 15 ? '40 × 30 × 20 سم' : (hp <= 50 ? '60 × 40 × 25 سم' : '80 × 60 × 30 سم');
+  const originMap = { Schneider: 'فرنسا / الاتحاد الأوروبي', SIEMENS: 'ألمانيا', LOVATO: 'إيطاليا', CHINT: 'الصين (درجة أولى)' };
+  const mult = { Schneider: 1.5, SIEMENS: 1.6, LOVATO: 1.3, CHINT: 0.9 }[brand];
+  const estPi = Math.round((hp * 3.5 + (type === 'sd' ? 25 : 10)) * mult);
+
+  const res = document.getElementById('panel-result');
+  res.style.display = 'block';
+  res.innerHTML = `
+    <div style="color:#f59e0b; font-weight:bold; margin-bottom:8px;">مواصفات اللوحة المقترحة (${hp} حصان):</div>
+    <div>• <strong>القاطع الرئيسي:</strong> ${breaker} أمبير — ماركة ${brand} (${originMap[brand]})</div>
+    <div>• <strong>الكونتاكتور:</strong> ${type === 'sd' ? 'عدد 3 كونتاكتور' : 'عدد 1 كونتاكتور'} سعة ${contactor} أمبير — ماركة ${brand}</div>
+    <div>• <strong>الأوفرلود الحراري:</strong> مدى ضبط (${Math.floor(amp*0.8)} - ${Math.ceil(amp*1.1)}) أمبير</div>
+    <div>• <strong>مقاس صندوق اللوحة الصاج:</strong> ${size} (صناعة مصرية دهان إلكتروستاتيك IP65)</div>
+    <div>• <strong>إكسسوارات:</strong> لمبات بيان + مفتاح تشغيل/إيقاف + روزتات</div>
+    <div style="margin-top:10px; padding-top:8px; border-top:1px solid #334155; color:#22c55e; font-weight:bold; font-size:16px;">
+      التكلفة التقديرية للوحة: ${estPi} Pi
+    </div>
+  `;
 }
 </script>
 </body>
