@@ -668,8 +668,8 @@ function openSpecsByTitle(title) {
   const type = document.getElementById('panel-type').value;
   const amp = Math.ceil(hp * 1.5);
 
-  const stdBreakers =;
-  const stdContactors =;
+ const stdBreakers = new Array(10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 250, 400, 630);
+  const stdContactors = new Array(9, 12, 18, 25, 32, 40, 50, 65, 80, 95, 115, 150, 185, 225, 265, 330, 400);
   const breaker = stdBreakers.find(a => a >= amp * 1.25) || Math.ceil(amp * 1.25);
   const contAmp = type === 'sd' ? Math.ceil(amp * 0.58) : amp;
   const contactor = stdContactors.find(a => a >= contAmp) || contAmp;
