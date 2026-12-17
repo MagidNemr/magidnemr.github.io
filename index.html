@@ -474,25 +474,17 @@ function changeAppLang(lang) {
     const key = el.getAttribute('data-t');
     el.innerText = dict[key] || fallback[key] || el.innerText;
   });
-}
-function switchLanguage() {
-  curLang = curLang === 'ar' ? 'en' : 'ar';
-  document.documentElement.dir = curLang === 'ar' ? 'rtl' : 'ltr';
-  document.getElementById('ob-lang-btn').innerText = curLang === 'ar' ? 'AR 🌐' : 'EN 🌐';
-  document.getElementById('store-lang-btn').innerText = curLang === 'ar' ? 'AR 🌐' : 'EN 🌐';
-  document.getElementById('search-input').placeholder = curLang === 'ar' ? 'بحث' : 'Search';
-  document.querySelectorAll('[data-t]').forEach(el => {
-    const key = el.getAttribute('data-t');
-    if (i18n[curLang][key]) el.innerText = i18n[curLang][key];
-  });
+
   if (lastSelection) {
     if (lastSelection.type === 'brand') {
       document.getElementById('results-info').innerText = curLang === 'ar' ? ('منتجات ماركة: ' + lastSelection.ar) : ('Brand Products: ' + lastSelection.en);
     } else if (lastSelection.type === 'cat') {
-      document.getElementById('results-info').innerText = (curLang === 'ar' ? 'قسم: ' : 'Category: ') + lastSelection.btn.innerText;
+      const catTitle = (dict[lastSelection.key] || fallback[lastSelection.key] || '');
+      document.getElementById('results-info').innerText = (curLang === 'ar' ? 'قسم: ' : 'Category: ') + catTitle;
     } else if (lastSelection.type === 'single') {
       document.getElementById('results-info').innerText = curLang === 'ar' ? 'المنتج المختار:' : 'Selected Product:';
     }
+    if (lastSelection.list) renderCards(lastSelection.list);
   }
 }
 
@@ -507,6 +499,25 @@ function nextOnboardingStep() {
   }
 }
 
+function openStoreView(username) {
+  localStorage.setItem('magid_store_entered', '1');
+  if (username) {
+    localStorage.setItem('magid_pi_user', username);
+    document.getElementById('user-badge').innerText = '👤 ' + username;
+  }
+  document.getElementById('onboarding-screen').style.display = 'none';
+  document.getElementById('main-store').style.display = 'block';
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  if (window.storeDatabase && window.storeDatabase.length > 0) {
+    db = window.storeDatabase;
+  }
+  if (localStorage.getItem('magid_store_entered') === '1') {
+    openStoreView(localStorage.getItem('magid_pi_user') || '');
+  }
+});
+
 async function handlePiLogin() {
   if (!document.getElementById('agree-terms').checked) {
     document.getElementById('terms-warning').style.display = 'block';
@@ -514,13 +525,19 @@ async function handlePiLogin() {
   }
   document.getElementById('terms-warning').style.display = 'none';
   try {
-    if (typeof Pi !== 'undefined') {
-      const auth = await Pi.authenticate(['username', 'payments'], function(p) {});
-      if (auth && auth.user) document.getElementById('user-badge').innerText = '👤 ' + auth.user.username;
+    if (typeof Pi === 'undefined') {
+      alert(curLang === 'ar' ? 'يرجى فتح المتجر داخل متصفح Pi Browser لتسجيل الدخول بحساب Pi، أو اختر تصفح المتجر مباشرة.' : 'Please open inside Pi Browser to sign in with Pi, or choose Browse Store Directly.');
+      return;
     }
-  } catch (e) {}
-  document.getElementById('onboarding-screen').style.display = 'none';
-  document.getElementById('main-store').style.display = 'block';
+    const auth = await Pi.authenticate(['username', 'payments'], function(p) {});
+    if (auth && auth.user && auth.user.username) {
+      openStoreView(auth.user.username);
+    } else {
+      alert(curLang === 'ar' ? 'لم تكتمل مصادقة Pi.' : 'Pi authentication failed.');
+    }
+  } catch (e) {
+    alert(curLang === 'ar' ? 'تعذر الدخول بحساب Pi (افتح التطبيق من Pi Browser).' : 'Cannot sign in with Pi (Open inside Pi Browser).');
+  }
 }
 
 function enterGuestMode() {
@@ -528,8 +545,12 @@ function enterGuestMode() {
     document.getElementById('terms-warning').style.display = 'block';
     return;
   }
-  document.getElementById('onboarding-screen').style.display = 'none';
-  document.getElementById('main-store').style.display = 'block';
+  document.getElementById('terms-warning').style.display = 'none';
+  openStoreView('');
+}
+
+function getAllProducts() {
+  return (window.storeDatabase && window.storeDatabase.length > 0) ? window.storeDatabase : db;
 }
 
 function smartLetterSearch() {
@@ -537,7 +558,8 @@ function smartLetterSearch() {
   const dd = document.getElementById('search-dropdown');
   const q = (input.value || '').trim().toLowerCase();
   if (!q) { dd.style.display = 'none'; dd.innerHTML = ''; return; }
-  const matches = db.filter(item => {
+  const all = getAllProducts();
+  const matches = all.filter(item => {
     const t = (item.t || '').toLowerCase();
     const b = (item.b || '').toLowerCase();
     const c = (item.c || '').toLowerCase();
@@ -552,10 +574,11 @@ function smartLetterSearch() {
 }
 
 function pickSingleProduct(title) {
-  const item = db.find(x => (x.t || '') === title);
+  const all = getAllProducts();
+  const item = all.find(x => (x.t || '') === title);
   document.getElementById('search-dropdown').style.display = 'none';
   if (!item) return;
-  lastSelection = { type: 'single' };
+  lastSelection = { type: 'single', list: [item] };
   document.getElementById('search-input').value = item.t;
   document.getElementById('results-info').innerText = curLang === 'ar' ? 'المنتج المختار:' : 'Selected Product:';
   renderCards([item]);
@@ -564,21 +587,25 @@ function pickSingleProduct(title) {
 function filterByCat(cat, btn) {
   document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
   if (btn) btn.classList.add('active');
-  lastSelection = { type: 'cat', btn: btn };
-  const list = db.filter(x => (x.cat || '').toLowerCase().includes(cat) || (x.t || '').toLowerCase().includes(cat));
-  document.getElementById('results-info').innerText = (curLang === 'ar' ? 'قسم: ' : 'Category: ') + btn.innerText;
+  const all = getAllProducts();
+  const list = all.filter(x => (x.c || '').toLowerCase().includes(cat) || (x.cat || '').toLowerCase().includes(cat) || (x.t || '').toLowerCase().includes(cat));
+  const key = btn ? btn.getAttribute('data-t') : '';
+  lastSelection = { type: 'cat', key: key, list: list };
+  document.getElementById('results-info').innerText = (curLang === 'ar' ? 'قسم: ' : 'Category: ') + (btn ? btn.innerText : cat);
   renderCards(list);
 }
 
 function filterByBrand(keywords, arName, enName, btn) {
   document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
   if (btn) btn.classList.add('active');
-  lastSelection = { type: 'brand', ar: arName, en: enName };
-  const list = db.filter(x => {
+  const all = getAllProducts();
+  const list = all.filter(x => {
     const b = (x.b || '').toLowerCase();
     const t = (x.t || '').toLowerCase();
-    return keywords.some(k => b.includes(k) || t.includes(k));
+    const d = (x.d || '').toLowerCase();
+    return keywords.some(k => b.includes(k) || t.includes(k) || d.includes(k));
   });
+  lastSelection = { type: 'brand', ar: arName, en: enName, list: list };
   document.getElementById('results-info').innerText = curLang === 'ar' ? ('منتجات ماركة: ' + arName) : ('Brand Products: ' + enName);
   renderCards(list);
 }
@@ -605,10 +632,11 @@ function renderCards(list) {
 }
 
 function openSpecsByTitle(title) {
-  const x = db.find(item => (item.t || '') === title);
+  const all = getAllProducts();
+  const x = all.find(item => (item.t || '') === title);
   if (!x) return;
   document.getElementById('m-title').innerText = x.t || '';
-  document.getElementById('m-brand').innerText = (curLang === 'ar' ? 'الماركة: ' : 'Brand: ') + (x.b || '-') + ' | ' + (x.c || '-');
+  document.getElementById('m-brand').innerText = (curLang === 'ar' ? 'الماركة: ' : 'Brand: ') + (x.b || '-') + ' | ' + (x.s || x.c || '-');
   document.getElementById('m-body').innerHTML = `
     <p><strong>${curLang === 'ar' ? 'الوصف:' : 'Description:'}</strong> ${x.d || '-'}</p>
     <p><strong>${x.m1 || 'Spec 1'}:</strong> ${x.v1 || '-'}</p>
