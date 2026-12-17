@@ -762,6 +762,87 @@ function openSpecsByTitle(title) {
   const alignDir = isAr ? 'right' : 'left';
   const res = document.getElementById('panel-result');
   res.style.display = 'block';
+    const tbl = document.createElement('table');
+  tbl.style.cssText = 'width:100%;border-collapse:collapse;font-size:13px;text-align:' + alignDir + ';';
+  tbl.innerHTML = '<thead><tr style="background:#1e293b;color:#f59e0b;"><th style="padding:8px 4px;">' + (isAr ? 'البند والطراز' : 'Item & Model') + '</th><th style="padding:8px 4px;">' + (isAr ? 'الماركة والصناعة' : 'Brand & Origin') + '</th><th style="padding:8px 4px;text-align:center;">' + (isAr ? 'الكمية' : 'Qty') + '</th><th style="padding:8px 4px;text-align:center;">' + (isAr ? 'سعر الوحدة' : 'Unit Price') + '</th><th style="padding:8px 4px;text-align:center;">' + (isAr ? 'الإجمالي' : 'Total') + '</th></tr></thead><tbody>' + rowsHtml + '</tbody>';
+
+  res.innerHTML = '';
+  const printWrap = document.createElement('div');
+  printWrap.id = 'printable-panel';
+  printWrap.innerHTML = '<div style="color:#f59e0b;font-weight:bold;margin-bottom:8px;">📋 ' + (isAr ? 'مقايسة لوحة ' + hp + ' حصان' : hp + ' HP Panel BOM') + ' (' + bInfo.name + ')</div>';
+  const scrollDiv = document.createElement('div');
+  scrollDiv.style.overflowX = 'auto';
+  scrollDiv.appendChild(tbl);
+  printWrap.appendChild(scrollDiv);
+
+  const totalBar = document.createElement('div');
+  totalBar.style.cssText = 'margin-top:10px;padding:10px;background:#1e293b;border-radius:10px;display:flex;justify-content:space-between;';
+  totalBar.innerHTML = '<strong>' + (isAr ? 'الإجمالي الكلي:' : 'Grand Total:') + '</strong><strong style="color:#22c55e;font-size:18px;">' + grandTotal + ' Pi</strong>';
+  printWrap.appendChild(totalBar);
+  res.appendChild(printWrap);
+
+  const specsWrap = document.createElement('div');
+  specsWrap.id = 'specs-panel-wrap';
+  specsWrap.style.cssText = 'display:none;margin-top:10px;padding:12px;background:#0b1120;border:1px solid #38bdf8;border-radius:10px;font-size:13px;line-height:1.7;';
+  specsWrap.innerHTML = '<div id="printable-specs-only">' + fullSpecsList + '</div>';
+
+  const btnPrintSpecs = document.createElement('button');
+  btnPrintSpecs.style.cssText = 'width:100%;margin-top:10px;background:#0284c7;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:bold;cursor:pointer;';
+  btnPrintSpecs.innerText = '🖨️ ' + (isAr ? 'طباعة المواصفات الفنية' : 'Print Technical Specifications');
+  btnPrintSpecs.onclick = printTechSpecsOnly;
+  specsWrap.appendChild(btnPrintSpecs);
+
+  const btnToggleSpecs = document.createElement('button');
+  btnToggleSpecs.style.cssText = 'width:100%;margin-top:10px;background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;padding:11px;border-radius:10px;font-weight:bold;cursor:pointer;';
+  btnToggleSpecs.innerText = '📋 ' + (isAr ? 'المواصفات الفنية الكاملة لكل مكونات اللوحة' : 'Full Technical Specifications of Components');
+  btnToggleSpecs.onclick = function() {
+    specsWrap.style.display = (specsWrap.style.display === 'none') ? 'block' : 'none';
+  };
+
+  res.appendChild(btnToggleSpecs);
+  res.appendChild(specsWrap);
+
+  const actionsGrid = document.createElement('div');
+  actionsGrid.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;';
+
+  const btnPrint = document.createElement('button');
+  btnPrint.style.cssText = 'background:#0284c7;color:#fff;border:none;padding:11px;border-radius:10px;font-weight:bold;cursor:pointer;';
+  btnPrint.innerText = '🖨️ ' + (isAr ? 'طباعة المقايسة' : 'Print BOM');
+  btnPrint.onclick = printPanelQuote;
+
+  const btnShare = document.createElement('button');
+  btnShare.style.cssText = 'background:#16a34a;color:#fff;border:none;padding:11px;border-radius:10px;font-weight:bold;cursor:pointer;';
+  btnShare.innerText = '📤 ' + (isAr ? 'مشاركة / نسخ' : 'Share / Copy');
+  btnShare.onclick = sharePanelQuote;
+
+  actionsGrid.appendChild(btnPrint);
+  actionsGrid.appendChild(btnShare);
+  res.appendChild(actionsGrid);
+}
+
+function printPanelQuote() {
+  const dir = curLang === 'ar' ? 'rtl' : 'ltr';
+  const align = curLang === 'ar' ? 'right' : 'left';
+  const win = window.open('', '', 'width=850,height=650');
+  const style = '<style>body{font-family:Tahoma,sans-serif;padding:20px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #ccc;padding:8px;text-align:' + align + ';}</style>';
+  win.document.write('<html dir="' + dir + '"><head><title>Magid Shop BOM</title>' + style + '</head><body><h2>⚡ Magid Shop</h2>' + document.getElementById('printable-panel').innerHTML + '</body></html>');
+  win.document.close();
+  win.print();
+}
+
+function printTechSpecsOnly() {
+  const dir = curLang === 'ar' ? 'rtl' : 'ltr';
+  const win = window.open('', '', 'width=850,height=650');
+  const style = '<style>body{font-family:Tahoma,sans-serif;padding:20px;line-height:1.8;}</style>';
+  win.document.write('<html dir="' + dir + '"><head><title>Technical Specs - Magid Shop</title>' + style + '</head><body><h2>⚡ Magid Shop - Technical Specifications</h2>' + document.getElementById('printable-specs-only').innerHTML + '</body></html>');
+  win.document.close();
+  win.print();
+}
+
+function sharePanelQuote() {
+  navigator.clipboard.writeText(window.lastPanelShareText || '');
+  alert(curLang === 'ar' ? 'تم نسخ المقايسة والطرازات بالكامل!' : 'Panel BOM & Models copied to clipboard!');
+}
 </script>
 </body>
 </html>
