@@ -681,62 +681,10 @@ function openSpecsByTitle(title) {
   const busbarSpec = amp <= 63 ? '15 × 3 mm (100A)' : (amp <= 160 ? '20 × 5 mm (250A)' : '30 × 5 mm (400A)');
 
   const specsDB = {
-    Schneider: {
-      name: 'Schneider Electric', origin: isAr ? 'فرنسا / الاتحاد الأوروبي' : 'France / EU', mult: 1.5,
-      brkModel: breaker <= 63 ? `Acti9 iC60N-3P-${breaker}A` : `EasyPact CVS100B-3P-${breaker}A`,
-      cntModel: `TeSys D LC1D${contactor}M7`,
-      ovlModel: `TeSys LRD (${Math.floor(amp*0.8)}-${Math.ceil(amp*1.1)}A)`,
-      ctrlBrk: 'Acti9 iC60N-1P-6A',
-      timerModel: 'Zelio Time RE17RMMW',
-      selModel: 'Harmony XB4BD33',
-      pbOnModel: 'Harmony XB4BA31 (Green 1NO)',
-      pbOffModel: 'Harmony XB4BA42 (Red 1NC)',
-      lampModel: 'XB4BVB4 (أحمر) + XB4BVB5 (أصفر) + XB4BVB3 (أخضر)',
-      lampModelEn: 'XB4BVB4 (Red) + XB4BVB5 (Yellow) + XB4BVB3 (Green)',
-      combBar: 'Acti9 Linergy FH 3P Comb Busbar (63A/100A)'
-    },
-    SIEMENS: {
-      name: 'SIEMENS', origin: isAr ? 'ألمانيا' : 'Germany', mult: 1.6,
-      brkModel: breaker <= 63 ? `SENTRON 5SL63-${breaker}A` : `SENTRON 3VA11-${breaker}A`,
-      cntModel: `SIRIUS 3RT202-${contactor}A`,
-      ovlModel: `SIRIUS 3RU21 (${Math.floor(amp*0.8)}-${Math.ceil(amp*1.1)}A)`,
-      ctrlBrk: 'SENTRON 5SL6106-7',
-      timerModel: 'SIRIUS 3RP2574',
-      selModel: 'SIRIUS ACT 3SU1050-2BL60',
-      pbOnModel: 'SIRIUS ACT 3SU1150-0AB40 (Green 1NO)',
-      pbOffModel: 'SIRIUS ACT 3SU1150-0AB20 (Red 1NC)',
-      lampModel: '3SU1156-6AA20 (أحمر) + 3SU1156-6AA30 (أصفر) + 3SU1156-6AA40 (أخضر)',
-      lampModelEn: '3SU1156-6AA20 (Red) + 3SU1156-6AA30 (Yellow) + 3SU1156-6AA40 (Green)',
-      combBar: 'SENTRON 5ST37 3-Phase Pin Busbar'
-    },
-    LOVATO: {
-      name: 'LOVATO Electric', origin: isAr ? 'إيطاليا' : 'Italy', mult: 1.3,
-      brkModel: breaker <= 63 ? `P1MB3PC${breaker}` : `SM3R-${breaker}A`,
-      cntModel: `BF${contactor}00A230`,
-      ovlModel: `RF38 (${Math.floor(amp*0.8)}-${Math.ceil(amp*1.1)}A)`,
-      ctrlBrk: 'P1MB1PC06',
-      timerModel: 'TMST',
-      selModel: '8LM2TS133',
-      pbOnModel: '8LM2TB103 (Green 1NO)',
-      pbOffModel: '8LM2TB104 (Red 1NC)',
-      lampModel: '8LM2TIL224 (أحمر) + 8LM2TIL225 (أصفر) + 8LM2TIL223 (أخضر)',
-      lampModelEn: '8LM2TIL224 (Red) + 8LM2TIL225 (Yellow) + 8LM2TIL223 (Green)',
-      combBar: 'P1MB 3-Pole Fork/Pin Comb Busbar'
-    },
-    CHINT: {
-      name: 'CHINT Electric', origin: isAr ? 'الصين - درجة أولى' : 'China - Grade A', mult: 0.9,
-      brkModel: breaker <= 63 ? `NXB-63 3P C${breaker}` : `NXM-125S ${breaker}A`,
-      cntModel: `NXC-${contactor}`,
-      ovlModel: `NXR-25 (${Math.floor(amp*0.8)}-${Math.ceil(amp*1.1)}A)`,
-      ctrlBrk: 'NXB-63 1P C6',
-      timerModel: 'JSZ3A-Y',
-      selModel: 'NP2-BD33',
-      pbOnModel: 'NP2-BA31 (Green 1NO)',
-      pbOffModel: 'NP2-BA42 (Red 1NC)',
-      lampModel: 'ND16-22DS/4-R (أحمر) + ND16-22DS/4-Y (أصفر) + ND16-22DS/4-G (أخضر)',
-      lampModelEn: 'ND16-22DS/4-R (Red) + ND16-22DS/4-Y (Yellow) + ND16-22DS/4-G (Green)',
-      combBar: 'CHINT 3P Insulated Comb Busbar'
-    }
+    Schneider: { name: 'Schneider Electric', origin: isAr ? 'فرنسا / الاتحاد الأوروبي' : 'France / EU', mult: 1.5, brkModel: breaker <= 63 ? 'Acti9 iC60N-3P-' + breaker + 'A' : 'EasyPact CVS100B-3P-' + breaker + 'A', cntModel: 'TeSys D LC1D' + contactor + 'M7', ovlModel: 'TeSys LRD (' + Math.floor(amp*0.8) + '-' + Math.ceil(amp*1.1) + 'A)', ctrlBrk: 'Acti9 iC60N-1P-6A', timerModel: 'Zelio Time RE17RMMW', selModel: 'Harmony XB4BD33', pbOnModel: 'Harmony XB4BA31 (Green 1NO)', pbOffModel: 'Harmony XB4BA42 (Red 1NC)', lampModel: isAr ? 'XB4BVB4 (أحمر) + XB4BVB5 (أصفر) + XB4BVB3 (أخضر)' : 'XB4BVB4 (Red) + XB4BVB5 (Yellow) + XB4BVB3 (Green)', combBar: 'Acti9 Linergy FH 3P Comb Busbar' },
+    SIEMENS: { name: 'SIEMENS', origin: isAr ? 'ألمانيا' : 'Germany', mult: 1.6, brkModel: breaker <= 63 ? 'SENTRON 5SL63-' + breaker + 'A' : 'SENTRON 3VA11-' + breaker + 'A', cntModel: 'SIRIUS 3RT202-' + contactor + 'A', ovlModel: 'SIRIUS 3RU21 (' + Math.floor(amp*0.8) + '-' + Math.ceil(amp*1.1) + 'A)', ctrlBrk: 'SENTRON 5SL6106-7', timerModel: 'SIRIUS 3RP2574', selModel: 'SIRIUS ACT 3SU1050-2BL60', pbOnModel: 'SIRIUS ACT 3SU1150-0AB40 (Green 1NO)', pbOffModel: 'SIRIUS ACT 3SU1150-0AB20 (Red 1NC)', lampModel: isAr ? '3SU1156-6AA20 (أحمر) + 3SU1156-6AA30 (أصفر) + 3SU1156-6AA40 (أخضر)' : '3SU1156-6AA20 (Red) + 3SU1156-6AA30 (Yellow) + 3SU1156-6AA40 (Green)', combBar: 'SENTRON 5ST37 3-Phase Pin Busbar' },
+    LOVATO: { name: 'LOVATO Electric', origin: isAr ? 'إيطاليا' : 'Italy', mult: 1.3, brkModel: breaker <= 63 ? 'P1MB3PC' + breaker : 'SM3R-' + breaker + 'A', cntModel: 'BF' + contactor + '00A230', ovlModel: 'RF38 (' + Math.floor(amp*0.8) + '-' + Math.ceil(amp*1.1) + 'A)', ctrlBrk: 'P1MB1PC06', timerModel: 'TMST', selModel: '8LM2TS133', pbOnModel: '8LM2TB103 (Green 1NO)', pbOffModel: '8LM2TB104 (Red 1NC)', lampModel: isAr ? '8LM2TIL224 (أحمر) + 8LM2TIL225 (أصفر) + 8LM2TIL223 (أخضر)' : '8LM2TIL224 (Red) + 8LM2TIL225 (Yellow) + 8LM2TIL223 (Green)', combBar: 'P1MB 3-Pole Comb Busbar' },
+    CHINT: { name: 'CHINT Electric', origin: isAr ? 'الصين - درجة أولى' : 'China - Grade A', mult: 0.9, brkModel: breaker <= 63 ? 'NXB-63 3P C' + breaker : 'NXM-125S ' + breaker + 'A', cntModel: 'NXC-' + contactor, ovlModel: 'NXR-25 (' + Math.floor(amp*0.8) + '-' + Math.ceil(amp*1.1) + 'A)', ctrlBrk: 'NXB-63 1P C6', timerModel: 'JSZ3A-Y', selModel: 'NP2-BD33', pbOnModel: 'NP2-BA31 (Green 1NO)', pbOffModel: 'NP2-BA42 (Red 1NC)', lampModel: isAr ? 'ND16-22DS/4-R (أحمر) + ND16-22DS/4-Y (أصفر) + ND16-22DS/4-G (أخضر)' : 'ND16-22DS/4-R (Red) + ND16-22DS/4-Y (Yellow) + ND16-22DS/4-G (Green)', combBar: 'CHINT 3P Insulated Comb Busbar' }
   };
 
   const bInfo = specsDB[brand];
@@ -744,22 +692,33 @@ function openSpecsByTitle(title) {
   const uMtr = isAr ? 'متر' : 'm';
 
   const items = [
-    { name: isAr ? 'قاطع رئيسي 3 فاز (3P)' : 'Main 3-Pole Circuit Breaker', model: bInfo.brkModel, tech: isAr ? `تيار مقنن ${breaker}A | سعة قطع 10kA/25kA | جهد عزل Ui 690V | معيار IEC 60947-2` : `Rated ${breaker}A | Breaking Cap. 10kA/25kA | Ui 690V | Standard IEC 60947-2`, brand: bInfo.name, origin: bInfo.origin, qty: 1, unit: uPcs, price: Math.round((breaker * 0.35 + 4) * bInfo.mult) },
-    { name: isAr ? 'كونتاكتور قدرة رئيسي' : 'Main Power Contactor', model: bInfo.cntModel, tech: isAr ? `سعة تشغيل ${contactor}A فئة AC-3 | ملف تشغيل 220V AC 50/60Hz | نقاط مساعدة 1NO+1NC | معيار IEC 60947-4-1` : `Rated ${contactor}A AC-3 Duty | Coil 220V AC 50/60Hz | Aux 1NO+1NC | Standard IEC 60947-4-1`, brand: bInfo.name, origin: bInfo.origin, qty: type === 'sd' ? 3 : 1, unit: uPcs, price: Math.round((contactor * 0.3 + 3) * bInfo.mult) },
-    { name: isAr ? 'أوفرلود حراري (Overload)' : 'Thermal Overload Relay', model: bInfo.ovlModel, tech: isAr ? `مدى ضبط (${Math.floor(amp*0.8)} - ${Math.ceil(amp*1.1)}A) | حماية ضد زيادة الحمل وسقوط الفازة Class 10A` : `Adjustment Range (${Math.floor(amp*0.8)} - ${Math.ceil(amp*1.1)}A) | Phase-failure & Overload Protection Class 10A`, brand: bInfo.name, origin: bInfo.origin, qty: 1, unit: uPcs, price: Math.round((contactor * 0.2 + 2) * bInfo.mult) },
-    { name: isAr ? 'قاطع حماية دائرة التحكم' : 'Control Circuit Breaker (1P)', model: bInfo.ctrlBrk, tech: isAr ? 'أحادي القطب 6A منحنى C | حماية ملف الكونتاكتور ولمبات البيان' : 'Single Pole 6A C-Curve | Protects Contactor Coil & Pilot Indicators', brand: bInfo.name, origin: bInfo.origin, qty: 1, unit: uPcs, price: Math.round(2 * bInfo.mult) },
-    { name: isAr ? 'مفتاح سلكتور 3 أوضاع' : '3-Position Selector Switch', model: bInfo.selModel, tech: isAr ? 'تحويل يدوي / إيقاف / أوتوماتيك (1-0-2) | قطر 22مم | درجة حماية IP65' : 'Man / Off / Auto (1-0-2) | 22mm Mounting | IP65 Protection', brand: bInfo.name, origin: bInfo.origin, qty: 1, unit: uPcs, price: Math.round(2 * bInfo.mult) },
-    { name: isAr ? 'بوش بوتن تشغيل (أخضر ON)' : 'Start Push Button (Green ON)', model: bInfo.pbOnModel, tech: isAr ? 'مفتاح ضاغط تشغيل أخضر نقطة مفتوحة (1NO) | قطر 22مم | IP65' : 'Green Flush Start Push Button (1NO) | 22mm Mounting | IP65', brand: bInfo.name, origin: bInfo.origin, qty: 1, unit: uPcs, price: Math.round(1.5 * bInfo.mult) },
-    { name: isAr ? 'بوش بوتن إيقاف (أحمر OFF)' : 'Stop Push Button (Red OFF)', model: bInfo.pbOffModel, tech: isAr ? 'مفتاح ضاغط إيقاف أحمر نقطة مغلقة (1NC) | قطر 22مم | IP65' : 'Red Flush Stop Push Button (1NC) | 22mm Mounting | IP65', brand: bInfo.name, origin: bInfo.origin, qty: 1, unit: uPcs, price: Math.round(1.5 * bInfo.mult) },
-    { name: isAr ? 'لمبات بيان إشارة LED (3 ألوان)' : 'LED Pilot Indicator Lamps (3 Colors)', model: isAr ? bInfo.lampModel : bInfo.lampModelEn, tech: isAr ? 'جهد تشغيل 220V AC | طقم 3 لمبات (أحمر / أصفر / أخضر) لبيان الفازات والتشغيل والعطل' : '220V AC | Set of 3 Lamps (Red / Yellow / Green) for Phase, Run & Trip Indication', brand: bInfo.name, origin: bInfo.origin, qty: 3, unit: uPcs, price: Math.round(1 * bInfo.mult) },
-    { name: isAr ? 'بارات نحاس رئيسية + بارة مشط للمفاتيح' : 'Main Copper Busbars + Breaker Comb Busbar', model: `${bInfo.combBar} + Copper ${busbarSpec}`, tech: isAr ? `نحاس أحمر إلكتروليتي 99.9% مقطع ${busbarSpec} على عوازل + بارة مشط معزولة 3 فاز لتوزيع القواطع الفرعية` : `99.9% Electrolytic Copper ${busbarSpec} on Insulators + 3P Insulated Comb Busbar for MCB Distribution`, brand: isAr ? `${bInfo.name} / نحاس معتمد` : `${bInfo.name} / Certified Copper`, origin: isAr ? 'أوروبي / مصري' : 'EU / Egypt', qty: 1, unit: isAr ? 'طقم' : 'set', price: Math.round(5 * bInfo.mult) },
-    { name: isAr ? 'روزتات تجميع أطراف على بارة أوميجا' : 'DIN-Rail Terminal Blocks (2.5mm² / 4mm²)', model: 'UK-2.5B / NSYTRV42 (DIN Rail 35mm)', tech: isAr ? 'روزتات تجميع مقاس 2.5مم² و 4مم² تركب على بارة أوميجا القياسية (DIN Rail 35mm) مع حواجز نهاية' : '2.5mm² & 4mm² Screw Terminal Blocks mounted on Standard 35mm DIN Rail with End Clamps', brand: isAr ? 'شنايدر / قياسي' : 'Schneider / Standard', origin: isAr ? 'فرنسا / الصين' : 'France / China', qty: 12, unit: uPcs, price: 0.3 },
-    { name: isAr ? 'كابل باور نحاس مرن' : 'Flexible Copper Power Cable', model: `El Sewedy NYAF ${cableMm}`, tech: isAr ? `موصل نحاس مرن مجدول مقطع ${cableMm} | عزل PVC مقاوم للحرارة 450/750V` : `Stranded Flexible Copper ${cableMm} | Heat-Resistant PVC Insulation 450/750V`, brand: isAr ? 'السويدي' : 'El Sewedy', origin: isAr ? 'مصر' : 'Egypt', qty: cableMeters, unit: uMtr, price: Math.max(1, Math.round(amp * 0.05)) },
-    { name: isAr ? 'سلك كنترول مرن 1.5 مم²' : 'Flexible Control Wire 1.5 mm²', model: 'El Sewedy NYAF 1.5mm²', tech: isAr ? 'سلك كنترول نحاس شعر مرن مقطع 1.5 مم² لتوصيلات دائرة التحكم واللمبات والسلكتور' : 'Stranded Flexible Copper Control Wire 1.5 mm² for Control Circuit, Lamps & Selector', brand: isAr ? 'السويدي' : 'El Sewedy', origin: isAr ? 'مصر' : 'Egypt', qty: 15, unit: uMtr, price: 0.3 },
-    { name: isAr ? 'لوحة صاج إلكتروستاتيك IP65' : 'IP65 Electrostatic Steel Panel', model: `${size}`, tech: isAr ? `أبعاد ${size} | صاج مسحوب على البارد سمك 1.5مم | دهان فرن إلكتروستاتيك + بلاتينة مجلفنة وبارة أوميجا` : `Dimensions ${size} | 1.5mm Cold-Rolled Steel | Electrostatic Powder Coating + Galvanized Plate & DIN Rail`, brand: isAr ? 'تصنيع محلي قياسي' : 'Standard Local Mfg.', origin: isAr ? 'مصر' : 'Egypt', qty: 1, unit: uPcs, price: hp <= 15 ? 12 : (hp <= 50 ? 22 : 35) }
+    { name: isAr ? 'قاطع رئيسي 3 فاز (3P)' : 'Main 3-Pole Circuit Breaker', model: bInfo.brkModel, tech: isAr ? 'تيار مقنن ' + breaker + 'A | سعة قطع 10kA/25kA | جهد عزل Ui 690V | معيار IEC 60947-2' : 'Rated ' + breaker + 'A | Breaking Cap. 10kA/25kA | Ui 690V | IEC 60947-2', brand: bInfo.name, origin: bInfo.origin, qty: 1, unit: uPcs, price: Math.round((breaker * 0.35 + 4) * bInfo.mult) },
+    { name: isAr ? 'كونتاكتور قدرة رئيسي' : 'Main Power Contactor', model: bInfo.cntModel, tech: isAr ? 'سعة تشغيل ' + contactor + 'A فئة AC-3 | ملف تشغيل 220V AC | معيار IEC 60947-4-1' : 'Rated ' + contactor + 'A AC-3 Duty | Coil 220V AC | IEC 60947-4-1', brand: bInfo.name, origin: bInfo.origin, qty: type === 'sd' ? 3 : 1, unit: uPcs, price: Math.round((contactor * 0.3 + 3) * bInfo.mult) },
+    { name: isAr ? 'أوفرلود حراري (Overload)' : 'Thermal Overload Relay', model: bInfo.ovlModel, tech: isAr ? 'مدى ضبط (' + Math.floor(amp*0.8) + '-' + Math.ceil(amp*1.1) + 'A) | حماية سقوط الفازة Class 10A' : 'Range (' + Math.floor(amp*0.8) + '-' + Math.ceil(amp*1.1) + 'A) | Phase-failure Protection Class 10A', brand: bInfo.name, origin: bInfo.origin, qty: 1, unit: uPcs, price: Math.round((contactor * 0.2 + 2) * bInfo.mult) },
+    { name: isAr ? 'قاطع حماية دائرة التحكم' : 'Control Circuit Breaker (1P)', model: bInfo.ctrlBrk, tech: isAr ? 'أحادي القطب 6A منحنى C | حماية دائرة التحكم' : 'Single Pole 6A C-Curve | Control Circuit Protection', brand: bInfo.name, origin: bInfo.origin, qty: 1, unit: uPcs, price: Math.round(2 * bInfo.mult) },
+    { name: isAr ? 'مفتاح سلكتور 3 أوضاع' : '3-Position Selector Switch', model: bInfo.selModel, tech: isAr ? 'تحويل يدوي / إيقاف / أوتوماتيك (1-0-2) | قطر 22مم | IP65' : 'Man / Off / Auto (1-0-2) | 22mm | IP65', brand: bInfo.name, origin: bInfo.origin, qty: 1, unit: uPcs, price: Math.round(2 * bInfo.mult) },
+    { name: isAr ? 'بوش بوتن تشغيل (أخضر ON)' : 'Start Push Button (Green ON)', model: bInfo.pbOnModel, tech: isAr ? 'مفتاح ضاغط تشغيل أخضر نقطة مفتوحة (1NO) | قطر 22مم | IP65' : 'Green Start Push Button (1NO) | 22mm | IP65', brand: bInfo.name, origin: bInfo.origin, qty: 1, unit: uPcs, price: Math.round(1.5 * bInfo.mult) },
+    { name: isAr ? 'بوش بوتن إيقاف (أحمر OFF)' : 'Stop Push Button (Red OFF)', model: bInfo.pbOffModel, tech: isAr ? 'مفتاح ضاغط إيقاف أحمر نقطة مغلقة (1NC) | قطر 22مم | IP65' : 'Red Stop Push Button (1NC) | 22mm | IP65', brand: bInfo.name, origin: bInfo.origin, qty: 1, unit: uPcs, price: Math.round(1.5 * bInfo.mult) },
+    { name: isAr ? 'لمبات بيان إشارة LED (3 ألوان)' : 'LED Pilot Indicator Lamps (3 Colors)', model: bInfo.lampModel, tech: isAr ? 'جهد تشغيل 220V AC | طقم 3 لمبات (أحمر / أصفر / أخضر)' : '220V AC | Set of 3 Lamps (Red / Yellow / Green)', brand: bInfo.name, origin: bInfo.origin, qty: 3, unit: uPcs, price: Math.round(1 * bInfo.mult) },
+    { name: isAr ? 'بارات نحاس رئيسية + بارة مشط للمفاتيح' : 'Main Copper Busbars + Breaker Comb Busbar', model: bInfo.combBar + ' + Copper ' + busbarSpec, tech: isAr ? 'نحاس أحمر 99.9% مقطع ' + busbarSpec + ' على عوازل + بارة مشط معزولة 3 فاز' : '99.9% Copper ' + busbarSpec + ' on Insulators + 3P Insulated Comb Busbar', brand: isAr ? bInfo.name + ' / نحاس معتمد' : bInfo.name + ' / Certified Copper', origin: isAr ? 'أوروبي / مصري' : 'EU / Egypt', qty: 1, unit: isAr ? 'طقم' : 'set', price: Math.round(5 * bInfo.mult) },
+    { name: isAr ? 'روزتات تجميع أطراف على بارة أوميجا' : 'DIN-Rail Terminal Blocks (2.5mm² / 4mm²)', model: 'UK-2.5B / NSYTRV42 (DIN Rail 35mm)', tech: isAr ? 'روزتات تجميع مقاس 2.5مم² و 4مم² تركب على بارة أوميجا القياسية (DIN Rail 35mm)' : '2.5mm² & 4mm² Terminal Blocks mounted on Standard 35mm DIN Rail', brand: isAr ? 'شنايدر / قياسي' : 'Schneider / Standard', origin: isAr ? 'فرنسا / الصين' : 'France / China', qty: 12, unit: uPcs, price: 0.3 },
+    { name: isAr ? 'كابل باور نحاس مرن' : 'Flexible Copper Power Cable', model: 'El Sewedy NYAF ' + cableMm, tech: isAr ? 'موصل نحاس مرن مجدول مقطع ' + cableMm + ' | عزل PVC 450/750V' : 'Stranded Flexible Copper ' + cableMm + ' | PVC 450/750V', brand: isAr ? 'السويدي' : 'El Sewedy', origin: isAr ? 'مصر' : 'Egypt', qty: cableMeters, unit: uMtr, price: Math.max(1, Math.round(amp * 0.05)) },
+    { name: isAr ? 'سلك كنترول مرن 1.5 مم²' : 'Flexible Control Wire 1.5 mm²', model: 'El Sewedy NYAF 1.5mm²', tech: isAr ? 'سلك كنترول نحاس شعر مرن مقطع 1.5 مم² لتوصيلات دائرة التحكم' : 'Stranded Flexible Copper Control Wire 1.5 mm²', brand: isAr ? 'السويدي' : 'El Sewedy', origin: isAr ? 'مصر' : 'Egypt', qty: 15, unit: uMtr, price: 0.3 },
+    { name: isAr ? 'لوحة صاج إلكتروستاتيك IP65' : 'IP65 Electrostatic Steel Panel', model: size, tech: isAr ? 'أبعاد ' + size + ' | صاج سمك 1.5مم | دهان فرن إلكتروستاتيك + بلاتينة مجلفنة وبارة أوميجا' : 'Dimensions ' + size + ' | 1.5mm Steel | Electrostatic Coating + Galvanized Plate & DIN Rail', brand: isAr ? 'تصنيع محلي قياسي' : 'Standard Local Mfg.', origin: isAr ? 'مصر' : 'Egypt', qty: 1, unit: uPcs, price: hp <= 15 ? 12 : (hp <= 50 ? 22 : 35) }
   ];
 
   if (type === 'sd') {
+    items.splice(3, 0, { name: isAr ? 'تايمر ستار دلتا' : 'Star-Delta Timer Relay', model: bInfo.timerModel, tech: isAr ? 'ضبط زمني 0.1 إلى 30 ثانية | جهد 220V AC' : 'Time Range 0.1 - 30s | 220V AC', brand: bInfo.name, origin: bInfo.origin, qty: 1, unit: uPcs, price: Math.round(6 * bInfo.mult) });
+  }
+
+  let grandTotal = 0;
+  let shareLines = [isAr ? '⚡ مقايسة لوحة كهربائية (' + hp + ' حصان - ' + bInfo.name + '):\n' : '⚡ Electrical Panel BOM (' + hp + ' HP - ' + bInfo.name + '):\n'];
+  let fullSpecsList = '<h4 style="color:#f59e0b; margin-top:0;">' + (isAr ? '📑 المواصفات الهندسية التفصيلية لجميع مكونات اللوحة:' : '📑 Detailed Technical Specifications of Panel Components:') + '</h4>';
+
+  const rowsHtml = items.map((it, i) => {
+    const sub = +(it.qty * it.price).toFixed(1);
+    grandTotal += sub;
+    shareLines.push((i+1) + '. ' + it.name + ' (' + it.model + ') | ' + it.brand + ' - ' + it.origin + ' | ' + it.qty + ' ' + it.unit + ' | ' + sub + ' Pi');
 </script>
 </body>
 </html>
