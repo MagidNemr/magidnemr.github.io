@@ -9,9 +9,8 @@
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body { margin: 0; background: #070d19; color: #f8fafc; }
-    /* شاشات البداية المتتابعة */
+    .lang-select { background: #1e293b; color: #f59e0b; border: 1px solid #d4af37; padding: 7px 14px; border-radius: 20px; font-weight: bold; cursor: pointer; font-size: 13px; outline: none; }
     #onboarding-screen { min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 24px 18px; background: radial-gradient(circle at top, #1e293b, #070d19); text-align: center; }
-    .lang-pill { align-self: flex-end; background: #1e293b; color: #f59e0b; border: 1px solid #d4af37; padding: 6px 14px; border-radius: 20px; font-weight: bold; cursor: pointer; font-size: 13px; }
     .logo-badge { width: 84px; height: 84px; border-radius: 24px; background: linear-gradient(135deg, #f59e0b, #b45309); display: flex; align-items: center; justify-content: center; font-size: 40px; color: #000; font-weight: bold; box-shadow: 0 10px 30px rgba(245,158,11,0.3); margin: 10px auto; }
     .step-card { background: #111827; border: 1px solid #d4af37; border-radius: 20px; padding: 24px 20px; width: 100%; max-width: 440px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); text-align: start; }
     .step-card h2 { color: #f59e0b; text-align: center; margin-top: 0; font-size: 20px; }
@@ -20,15 +19,13 @@
     .dots { display: flex; gap: 8px; justify-content: center; margin: 16px 0; }
     .dot { width: 10px; height: 10px; border-radius: 50%; background: #334155; transition: 0.3s; }
     .dot.active { width: 28px; border-radius: 10px; background: #f59e0b; }
-    .btn-primary { width: 100%; max-width: 440px; background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; border: none; padding: 15px; border-radius: 14px; font-size: 17px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 15px rgba(245,158,11,0.3); }
+    .btn-primary { width: 100%; max-width: 440px; background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; border: none; padding: 15px; border-radius: 14px; font-size: 17px; font-weight: bold; cursor: pointer; }
     .btn-outline { width: 100%; max-width: 440px; background: transparent; color: #f59e0b; border: 2px solid #f59e0b; padding: 12px; border-radius: 14px; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 10px; }
     .terms-box { display: flex; align-items: center; gap: 10px; margin: 16px 0; font-size: 14px; color: #cbd5e1; cursor: pointer; }
     .terms-box input { width: 20px; height: 20px; accent-color: #f59e0b; }
     .warn-box { background: rgba(239,68,68,0.15); border: 1px solid #ef4444; color: #fca5a5; padding: 10px; border-radius: 10px; font-size: 13px; margin-bottom: 12px; display: none; text-align: center; }
-
-    /* واجهة المتجر الرئيسية */
     #main-store { display: none; padding-bottom: 70px; }
-    header { background: #111827; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #d4af37; position: sticky; top: 0; z-index: 100; }
+    header { background: #111827; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #d4af37; position: sticky; top: 0; z-index: 100; }
     .container { max-width: 1100px; margin: auto; padding: 16px; }
     .search-box { position: relative; display: flex; gap: 8px; margin-bottom: 14px; }
     .search-box input { flex: 1; padding: 13px 16px; border-radius: 12px; border: 1px solid #334155; background: #111827; color: #fff; font-size: 15px; outline: none; }
@@ -48,28 +45,26 @@
     .card-badge { background: #1e293b; color: #38bdf8; padding: 4px 10px; border-radius: 8px; font-size: 12px; margin-bottom: 8px; width: fit-content; }
     .card-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #1e293b; padding-top: 10px; margin-top: 10px; }
     .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 9999; align-items: center; justify-content: center; padding: 15px; }
-    .modal-box { background: #111827; border: 2px solid #d4af37; border-radius: 16px; padding: 20px; width: 100%; max-width: 500px; position: relative; max-height: 88vh; overflow-y: auto; }
+    .modal-box { background: #111827; border: 2px solid #d4af37; border-radius: 16px; padding: 20px; width: 100%; max-width: 540px; position: relative; max-height: 88vh; overflow-y: auto; }
   </style>
 </head>
 <body>
 
-<!-- شاشات الخطوات التعريفية والدخول (مثل تطبيق الحلال) -->
 <div id="onboarding-screen">
-  <select id="ob-lang-select" onchange="changeAppLang(this.value)" style="align-self:flex-end; background:#1e293b; color:#f59e0b; border:1px solid #d4af37; padding:8px 14px; border-radius:20px; font-weight:bold; cursor:pointer; font-size:14px; outline:none;">
-    <option value="ar">🌐 العربية (Arabic)</option>
+  <select id="ob-lang-select" class="lang-select" onchange="changeAppLang(this.value)" style="align-self:flex-end;">
+    <option value="ar">🌐 العربية</option>
     <option value="en">🌐 English</option>
     <option value="fr">🌐 Français</option>
     <option value="es">🌐 Español</option>
-    <option value="zh">🌐 中文 (Chinese)</option>
-    <option value="hi">🌐 हिन्दी (Hindi)</option>
+    <option value="zh">🌐 中文</option>
+    <option value="hi">🌐 हिन्दी</option>
   </select>
 
   <div style="width:100%; max-width:440px;">
     <div class="logo-badge">⚡</div>
-    <h1 style="color:#f59e0b; margin:6px 0;" data-t="brand">Magid Shop</h1>
+    <h1 style="color:#f59e0b; margin:6px 0;">Magid Shop</h1>
     <p style="color:#94a3b8; margin:0 0 18px; font-size:14px;" data-t="sub">معدات كهربائية ولوحات تحكم وكتالوجات معتمدة في مكان واحد</p>
 
-    <!-- الخطوة 1 -->
     <div id="step-1" class="step-card">
       <h2 data-t="s1_title">المعدات الكهربائية المعتمدة</h2>
       <div class="check-item"><span>✓</span><span data-t="s1_1">تصفح مئات القواطع والكونتاكتورات والكابلات والمحركات</span></div>
@@ -77,7 +72,6 @@
       <div class="check-item"><span>✓</span><span data-t="s1_3">كتالوجات فنية ومواصفات قياسية لكل منتج</span></div>
     </div>
 
-    <!-- الخطوة 2 -->
     <div id="step-2" class="step-card" style="display:none;">
       <h2 data-t="s2_title">مُجمّع اللوحات الذكي</h2>
       <div class="check-item"><span>✓</span><span data-t="s2_1">احسب مكونات لوحة الباور والكنترول بالقدرة (الحصان)</span></div>
@@ -85,24 +79,19 @@
       <div class="check-item"><span>✓</span><span data-t="s2_3">تسعير فوري وشفاف بعملة Pi</span></div>
     </div>
 
-    <!-- الخطوة 3: الدخول والموافقة على الشروط -->
     <div id="step-3" class="step-card" style="display:none; text-align:center;">
       <h2 data-t="s3_title">الدخول بحساب Pi</h2>
       <p style="color:#94a3b8; font-size:14px; line-height:1.6;" data-t="s3_desc">منصة متكاملة للمعدات الكهربائية واللوحات، وكل خطوة فيها بوضوح وأمان.</p>
-      
       <div id="terms-warning" class="warn-box" data-t="terms_warn">يجب الموافقة على شروط الاستخدام وسياسة الخصوصية أولاً.</div>
-      
       <button class="btn-primary" onclick="handlePiLogin()" data-t="btn_pi_login">الدخول بحساب Pi</button>
       <button class="btn-outline" onclick="enterGuestMode()" data-t="btn_browse">تصفح المتجر مباشرة</button>
-
       <label class="terms-box">
         <input type="checkbox" id="agree-terms">
         <span data-t="agree_txt">أوافق على شروط الاستخدام وسياسة الخصوصية</span>
       </label>
-
       <div style="display:flex; justify-content:center; gap:16px; font-size:13px;">
         <a href="https://magid-nemr.blogspot.com/2026/12/privacy-policy.html" target="_blank" style="color:#f59e0b;" data-t="privacy">سياسة الخصوصية</a>
-        <a href="https://magid-nemr.blogspot.com/2026/12/terms-of-service.html" target="_blank" style="color:#f59e0b;" data-t="terms">شروط الاستخدام</a>
+        <a href=https://magid-nemr.blogspot.com/2026/12/terms-of-service.html" target="_blank" style="color:#f59e0b;" data-t="terms">شروط الاستخدام</a>
       </div>
     </div>
 
@@ -118,10 +107,13 @@
 <!-- واجهة المتجر الرئيسية -->
 <div id="main-store">
   <header>
-    <div style="font-size:20px; font-weight:bold; color:#f59e0b;">⚡ Magid Shop</div>
     <div style="display:flex; gap:8px; align-items:center;">
-      <span id="user-badge" style="color:#22c55e; font-size:13px; font-weight:bold;"></span>
-     <select id="store-lang-select" onchange="changeAppLang(this.value)" style="background:#1e293b; color:#f59e0b; border:1px solid #d4af37; padding:6px 12px; border-radius:20px; font-weight:bold; cursor:pointer; font-size:13px; outline:none;">
+      <button onclick="backToIntro()" style="background:#1e293b; color:#f59e0b; border:1px solid #334155; padding:6px 10px; border-radius:10px; cursor:pointer; font-weight:bold;" data-t="btn_back">⬅ رجوع</button>
+      <div style="font-size:19px; font-weight:bold; color:#f59e0b;">⚡ Magid Shop</div>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <span id="user-badge" style="color:#22c55e; font-size:12px; font-weight:bold;"></span>
+      <select id="store-lang-select" class="lang-select" onchange="changeAppLang(this.value)">
         <option value="ar">🌐 العربية</option>
         <option value="en">🌐 English</option>
         <option value="fr">🌐 Français</option>
@@ -180,9 +172,11 @@
 <!-- نافذة المواصفات -->
 <div id="specsModal" class="modal-overlay">
   <div class="modal-box">
-    <button onclick="document.getElementById('specsModal').style.display='none'" style="position:absolute; top:14px; left:14px; background:#ef4444; color:#fff; border:none; padding:6px 12px; border-radius:8px; cursor:pointer; font-weight:bold;" data-t="btn_close">إغلاق ✖</button>
-    <h3 id="m-title" style="color:#f59e0b; margin-top:4px; padding-left:75px;"></h3>
-    <p id="m-brand" style="color:#94a3b8; font-size:13px;"></p>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 id="m-title" style="color:#f59e0b; margin:0; font-size:17px;"></h3>
+      <button onclick="document.getElementById('specsModal').style.display='none'" style="background:#ef4444; color:#fff; border:none; padding:6px 12px; border-radius:8px; cursor:pointer; font-weight:bold; flex-shrink:0;" data-t="btn_close">إغلاق ✖</button>
+    </div>
+    <p id="m-brand" style="color:#94a3b8; font-size:13px; margin-top:0;"></p>
     <div id="m-body" style="background:#070d19; padding:12px; border-radius:10px; line-height:1.8; font-size:14px; border:1px solid #1e293b;"></div>
   </div>
 </div>
@@ -191,8 +185,8 @@
 <div id="catalogsModal" class="modal-overlay">
   <div class="modal-box">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <h3 style="color:#f59e0b; margin:0;" data-t="cat_modal_title">📚 الكتالوجات الفنية المعتمدة</h3>
-      <button onclick="document.getElementById('catalogsModal').style.display='none'" style="background:#ef4444; color:#fff; border:none; padding:6px 12px; border-radius:8px; cursor:pointer; font-weight:bold;" data-t="btn_close">إغلاق ✖</button>
+      <h3 style="color:#f59e0b; margin:0; font-size:18px;" data-t="cat_modal_title">📚 الكتالوجات الفنية المعتمدة</h3>
+      <button onclick="document.getElementById('catalogsModal').style.display='none'" style="background:#ef4444; color:#fff; border:none; padding:6px 12px; border-radius:8px; cursor:pointer; font-weight:bold; flex-shrink:0;" data-t="btn_close">إغلاق ✖</button>
     </div>
     <div style="display:grid; gap:10px;">
       <a href="https://se.com" target="_blank" style="background:#1e293b; padding:12px; border-radius:10px; color:#22c55e; text-decoration:none; font-weight:bold;" data-t="cat_sch">🟢 كتالوجات شنايدر إلكتريك</a>
@@ -209,9 +203,11 @@
 
 <!-- نافذة تجميع اللوحات الكهربائية -->
 <div id="panelModal" class="modal-overlay">
-  <div class="modal-box">
-    <button onclick="document.getElementById('panelModal').style.display='none'" style="position:absolute; top:14px; left:14px; background:#ef4444; color:#fff; border:none; padding:6px 12px; border-radius:8px; cursor:pointer; font-weight:bold;" data-t="btn_close">إغلاق ✖</button>
-    <h3 style="color:#f59e0b; margin-top:4px;" data-t="pnl_title">⚡ مُجمّع اللوحات الكهربائية</h3>
+  <div class="modal-box" style="padding-top:14px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; padding-bottom:10px; margin-bottom:14px;">
+      <h3 style="color:#f59e0b; margin:0; font-size:18px;" data-t="pnl_title">⚡ مُجمّع اللوحات الكهربائية</h3>
+      <button onclick="document.getElementById('panelModal').style.display='none'" style="background:#ef4444; color:#fff; border:none; padding:6px 14px; border-radius:8px; cursor:pointer; font-weight:bold; flex-shrink:0;" data-t="btn_close">إغلاق ✖</button>
+    </div>
     <div style="margin-bottom:12px;">
       <label style="display:block; color:#94a3b8; font-size:13px; margin-bottom:5px;" data-t="pnl_hp">قدرة المحرك بالحصان (HP):</label>
       <input type="number" id="hp-input" value="10" min="1" max="500" style="width:100%; padding:10px; border-radius:10px; border:1px solid #334155; background:#1e293b; color:#fff; font-size:15px;">
@@ -219,17 +215,17 @@
     <div style="margin-bottom:12px;">
       <label style="display:block; color:#94a3b8; font-size:13px; margin-bottom:5px;" data-t="pnl_br">الماركة المطلوبة:</label>
       <select id="panel-brand" style="width:100%; padding:10px; border-radius:10px; border:1px solid #334155; background:#1e293b; color:#fff; font-size:15px;">
-        <option value="Schneider">شنايدر إلكتريك (فرنسا / الاتحاد الأوروبي)</option>
-        <option value="SIEMENS">سيمنز (ألمانيا)</option>
-        <option value="LOVATO">لوفاتو (إيطاليا)</option>
-        <option value="CHINT">شينت (الصين - درجة أولى)</option>
+        <option value="Schneider" data-t="opt_sch">شنايدر إلكتريك (فرنسا / الاتحاد الأوروبي)</option>
+        <option value="SIEMENS" data-t="opt_sie">سيمنز (ألمانيا)</option>
+        <option value="LOVATO" data-t="opt_lov">لوفاتو (إيطاليا)</option>
+        <option value="CHINT" data-t="opt_chi">شينت (الصين - درجة أولى)</option>
       </select>
     </div>
     <div style="margin-bottom:12px;">
       <label style="display:block; color:#94a3b8; font-size:13px; margin-bottom:5px;" data-t="pnl_tp">نوع التشغيل:</label>
       <select id="panel-type" style="width:100%; padding:10px; border-radius:10px; border:1px solid #334155; background:#1e293b; color:#fff; font-size:15px;">
-        <option value="dol">بدء مباشر (Direct On-Line)</option>
-        <option value="sd">ستار دلتا (Star-Delta)</option>
+        <option value="dol" data-t="opt_dol">بدء مباشر (Direct On-Line)</option>
+        <option value="sd" data-t="opt_sd">ستار دلتا (Star-Delta)</option>
       </select>
     </div>
     <button onclick="buildPanelCalc()" style="width:100%; background:#f59e0b; color:#000; border:none; padding:12px; border-radius:10px; font-weight:bold; font-size:15px; cursor:pointer;" data-t="pnl_calc">حساب مكونات اللوحة والسعر</button>
@@ -237,7 +233,6 @@
   </div>
 </div>
 
-<!-- تحميل بيانات المنتجات -->
 <script>var db = [];</script>
 <script src="db-power.js"></script>
 <script src="db-cables.js"></script>
@@ -281,6 +276,7 @@ const i18n = {
     privacy: 'سياسة الخصوصية',
     terms: 'شروط الاستخدام',
     btn_next: 'التالي',
+    btn_back: '⬅ رجوع',
     btn_search: 'بحث',
     btn_panels: '⚡ تجميع اللوحات الكهربائية',
     btn_catalogs: '📚 الكتالوجات المعتمدة',
@@ -315,6 +311,12 @@ const i18n = {
     pnl_hp: 'قدرة المحرك بالحصان (HP):',
     pnl_br: 'الماركة المطلوبة:',
     pnl_tp: 'نوع التشغيل:',
+    opt_sch: 'شنايدر إلكتريك (فرنسا / الاتحاد الأوروبي)',
+    opt_sie: 'سيمنز (ألمانيا)',
+    opt_lov: 'لوفاتو (إيطاليا)',
+    opt_chi: 'شينت (الصين - درجة أولى)',
+    opt_dol: 'بدء مباشر (Direct On-Line)',
+    opt_sd: 'ستار دلتا (Star-Delta)',
     pnl_calc: 'حساب مكونات اللوحة والسعر'
   },
   en: {
@@ -336,6 +338,7 @@ const i18n = {
     privacy: 'Privacy Policy',
     terms: 'Terms of Service',
     btn_next: 'Next',
+    btn_back: '⬅ Back',
     btn_search: 'Search',
     btn_panels: '⚡ Electrical Panel Builder',
     btn_catalogs: '📚 Official Catalogs',
@@ -370,112 +373,18 @@ const i18n = {
     pnl_hp: 'Motor Power (HP):',
     pnl_br: 'Preferred Brand:',
     pnl_tp: 'Starter Type:',
+    opt_sch: 'Schneider Electric (France / EU)',
+    opt_sie: 'SIEMENS (Germany)',
+    opt_lov: 'LOVATO Electric (Italy)',
+    opt_chi: 'CHINT Electric (China - Grade A)',
+    opt_dol: 'Direct On-Line (DOL)',
+    opt_sd: 'Star-Delta Starter',
     pnl_calc: 'Calculate Components & Price'
   },
-  fr: {
-    sub: 'Équipements électriques certifiés, tableaux et catalogues en un seul endroit',
-    s1_title: 'Équipements Électriques Certifiés',
-    s1_1: 'Parcourez des centaines de disjoncteurs, contacteurs, câbles et moteurs',
-    s1_2: 'Marques mondiales (Schneider, SIEMENS, ABB, El Sewedy, INFRA, SELET)',
-    s1_3: 'Fiches techniques officielles pour chaque produit',
-    s2_title: 'Calculateur de Tableaux Électriques',
-    s2_1: 'Calculez les composants selon la puissance (CV / HP)',
-    s2_2: 'Dimensionnement automatique des disjoncteurs et armoires',
-    s2_3: 'Tarification instantanée en Pi',
-    s3_title: 'Connexion avec Pi',
-    s3_desc: 'Plateforme intégrée pour les équipements électriques.',
-    terms_warn: 'Veuillez accepter les conditions d’utilisation et la politique de confidentialité.',
-    btn_pi_login: 'Se connecter avec Pi',
-    btn_browse: 'Parcourir la boutique',
-    agree_txt: 'J’accepte les conditions d’utilisation et la politique de confidentialité',
-    privacy: 'Confidentialité',
-    terms: 'Conditions',
-    btn_next: 'Suivant',
-    btn_search: 'Rechercher',
-    btn_panels: '⚡ Constructeur de Tableaux',
-    btn_catalogs: '📚 Catalogues Officiels',
-    lbl_cats: 'Catégorie:',
-    lbl_brands: 'Marque:',
-    btn_close: 'Fermer ✖'
-  },
-  es: {
-    sub: 'Equipos eléctricos certificados, tableros y catálogos en un solo lugar',
-    s1_title: 'Equipos Eléctricos Certificados',
-    s1_1: 'Explore cientos de interruptores, contactores, cables y motores',
-    s1_2: 'Marcas globales (Schneider, SIEMENS, ABB, El Sewedy, INFRA, SELET)',
-    s1_3: 'Fichas técnicas oficiales para cada producto',
-    s2_title: 'Constructor de Tableros',
-    s2_1: 'Calcule componentes por potencia (HP)',
-    s2_2: 'Dimensionamiento automático de interruptores y gabinetes',
-    s2_3: 'Precios transparentes en Pi',
-    s3_title: 'Iniciar sesión con Pi',
-    s3_desc: 'Plataforma integral de equipos eléctricos.',
-    terms_warn: 'Debe aceptar los Términos y la Política de Privacidad primero.',
-    btn_pi_login: 'Entrar con Pi',
-    btn_browse: 'Explorar tienda',
-    agree_txt: 'Acepto los Términos de Servicio y Política de Privacidad',
-    privacy: 'Privacidad',
-    terms: 'Términos',
-    btn_next: 'Siguiente',
-    btn_search: 'Buscar',
-    btn_panels: '⚡ Constructor de Tableros',
-    btn_catalogs: '📚 Catálogos Oficiales',
-    lbl_cats: 'Categoría:',
-    lbl_brands: 'Marca:',
-    btn_close: 'Cerrar ✖'
-  },
-  zh: {
-    sub: '认证电气设备、控制面板与技术目录一站式平台',
-    s1_title: '认证电气设备',
-    s1_1: '浏览数百种断路器、接触器、电缆和电机',
-    s1_2: '国际品牌 (Schneider, SIEMENS, ABB, El Sewedy, INFRA, SELET)',
-    s1_3: '每款产品均提供官方技术规格书',
-    s2_title: '智能配电柜计算器',
-    s2_1: '按马力 (HP) 计算控制柜组件',
-    s2_2: '自动匹配断路器、接触器及箱体尺寸',
-    s2_3: 'Pi 币实时透明报价',
-    s3_title: '使用 Pi 账号登录',
-    s3_desc: '安全透明的电气设备与配电柜平台。',
-    terms_warn: '请先同意服务条款和隐私政策。',
-    btn_pi_login: 'Pi 账号登录',
-    btn_browse: '直接浏览商店',
-    agree_txt: '我同意服务条款和隐私政策',
-    privacy: '隐私政策',
-    terms: '服务条款',
-    btn_next: '下一步',
-    btn_search: '搜索',
-    btn_panels: '⚡ 配电柜组装计算器',
-    btn_catalogs: '📚 官方技术目录',
-    lbl_cats: '选择分类:',
-    lbl_brands: '选择品牌:',
-    btn_close: '关闭 ✖'
-  },
-  hi: {
-    sub: 'प्रमाणित विद्युत उपकरण, कंट्रोल पैनल और कैटलॉग एक ही स्थान पर',
-    s1_title: 'प्रमाणित विद्युत उपकरण',
-    s1_1: 'सैकड़ों ब्रेकर, कॉन्टैक्टर, केबल और मोटर देखें',
-    s1_2: 'विश्वसनीय ब्रांड (Schneider, SIEMENS, ABB, El Sewedy, INFRA, SELET)',
-    s1_3: 'हर उत्पाद के लिए आधिकारिक तकनीकी कैटलॉग',
-    s2_title: 'स्मार्ट पैनल बिल्डर',
-    s2_1: 'हॉर्सपावर (HP) के अनुसार पैनल के पुर्जों की गणना करें',
-    s2_2: 'ब्रेकर, कॉन्टैक्टर और बॉक्स साइज का स्वचालित चयन',
-    s2_3: 'Pi में पारदर्शी मूल्य निर्धारण',
-    s3_title: 'Pi से लॉगिन करें',
-    s3_desc: 'विद्युत उपकरणों और पैनलों के लिए एक सुरक्षित मंच।',
-    terms_warn: 'कृपया पहले सेवा की शर्तों और गोपनीयता नीति से सहमत हों।',
-    btn_pi_login: 'Pi से लॉगिन करें',
-    btn_browse: 'सीधे स्टोर देखें',
-    agree_txt: 'मैं सेवा की शर्तों और गोपनीयता नीति से सहमत हूँ',
-    privacy: 'गोपनीयता नीति',
-    terms: 'सेवा की शर्तें',
-    btn_next: 'आगे बढ़ें',
-    btn_search: 'खोजें',
-    btn_panels: '⚡ इलेक्ट्रिकल पैनल बिल्डर',
-    btn_catalogs: '📚 आधिकारिक कैटलॉग',
-    lbl_cats: 'श्रेणी चुनें:',
-    lbl_brands: 'ब्रांड चुनें:',
-    btn_close: 'बंद करें ✖'
-  }
+  fr: { btn_next: 'Suivant', btn_back: '⬅ Retour', btn_search: 'Rechercher', btn_panels: '⚡ Constructeur de Tableaux', btn_catalogs: '📚 Catalogues Officiels', btn_close: 'Fermer ✖' },
+  es: { btn_next: 'Siguiente', btn_back: '⬅ Volver', btn_search: 'Buscar', btn_panels: '⚡ Constructor de Tableros', btn_catalogs: '📚 Catálogos Oficiales', btn_close: 'Cerrar ✖' },
+  zh: { btn_next: '下一步', btn_back: '⬅ 返回', btn_search: '搜索', btn_panels: '⚡ 配电柜计算器', btn_catalogs: '📚 官方技术目录', btn_close: '关闭 ✖' },
+  hi: { btn_next: 'आगे बढ़ें', btn_back: '⬅ वापस', btn_search: 'खोजें', btn_panels: '⚡ पैनल बिल्डर', btn_catalogs: '📚 आधिकारिक कैटलॉग', btn_close: 'बंद करें ✖' }
 };
 
 function changeAppLang(lang) {
@@ -492,7 +401,6 @@ function changeAppLang(lang) {
     const key = el.getAttribute('data-t');
     el.innerText = dict[key] || fallback[key] || el.innerText;
   });
-
   if (lastSelection) {
     if (lastSelection.type === 'brand') {
       document.getElementById('results-info').innerText = curLang === 'ar' ? ('منتجات ماركة: ' + lastSelection.ar) : ('Brand Products: ' + lastSelection.en);
@@ -517,6 +425,12 @@ function nextOnboardingStep() {
   }
 }
 
+function backToIntro() {
+  localStorage.removeItem('magid_store_entered');
+  document.getElementById('main-store').style.display = 'none';
+  document.getElementById('onboarding-screen').style.display = 'flex';
+}
+
 function openStoreView(username) {
   localStorage.setItem('magid_store_entered', '1');
   if (username) {
@@ -528,33 +442,22 @@ function openStoreView(username) {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-  if (window.storeDatabase && window.storeDatabase.length > 0) {
-    db = window.storeDatabase;
-  }
-  if (localStorage.getItem('magid_store_entered') === '1') {
-    openStoreView(localStorage.getItem('magid_pi_user') || '');
-  }
+  if (window.storeDatabase && window.storeDatabase.length > 0) db = window.storeDatabase;
+  if (localStorage.getItem('magid_store_entered') === '1') openStoreView(localStorage.getItem('magid_pi_user') || '');
 });
 
 async function handlePiLogin() {
-  if (!document.getElementById('agree-terms').checked) {
-    document.getElementById('terms-warning').style.display = 'block';
-    return;
-  }
+  if (!document.getElementById('agree-terms').checked) { document.getElementById('terms-warning').style.display = 'block'; return; }
   document.getElementById('terms-warning').style.display = 'none';
   try {
     if (typeof Pi === 'undefined') {
-      alert(curLang === 'ar' ? 'يرجى فتح المتجر داخل متصفح Pi Browser لتسجيل الدخول بحساب Pi، أو اختر تصفح المتجر مباشرة.' : 'Please open inside Pi Browser to sign in with Pi, or choose Browse Store Directly.');
+      alert(curLang === 'ar' ? 'يرجى فتح المتجر داخل متصفح Pi Browser لتسجيل الدخول بحساب Pi.' : 'Open inside Pi Browser to sign in with Pi.');
       return;
     }
     const auth = await Pi.authenticate(['username', 'payments'], function(p) {});
-    if (auth && auth.user && auth.user.username) {
-      openStoreView(auth.user.username);
-    } else {
-      alert(curLang === 'ar' ? 'لم تكتمل مصادقة Pi.' : 'Pi authentication failed.');
-    }
+    if (auth && auth.user && auth.user.username) openStoreView(auth.user.username);
   } catch (e) {
-    alert(curLang === 'ar' ? 'تعذر الدخول بحساب Pi (افتح التطبيق من Pi Browser).' : 'Cannot sign in with Pi (Open inside Pi Browser).');
+    alert(curLang === 'ar' ? 'تعذر الدخول بحساب Pi.' : 'Cannot sign in with Pi.');
   }
 }
 
@@ -576,24 +479,39 @@ function smartLetterSearch() {
   const dd = document.getElementById('search-dropdown');
   const q = (input.value || '').trim().toLowerCase();
   if (!q) { dd.style.display = 'none'; dd.innerHTML = ''; return; }
-  const all = getAllProducts();
-  const matches = all.filter(item => {
+  const matches = getAllProducts().filter(item => {
     const t = (item.t || '').toLowerCase();
     const b = (item.b || '').toLowerCase();
     const c = (item.c || '').toLowerCase();
     return t.startsWith(q) || t.includes(q) || b.startsWith(q) || c.startsWith(q);
   }).slice(0, 15);
+  dd.innerHTML = '';
   if (matches.length === 0) {
-    dd.innerHTML = '<div class="dd-item" style="color:#94a3b8;">' + (curLang === 'ar' ? 'لا توجد نتائج' : 'No results') + '</div>';
+    const div = document.createElement('div');
+    div.className = 'dd-item';
+    div.style.color = '#94a3b8';
+    div.innerText = curLang === 'ar' ? 'لا توجد نتائج' : 'No results';
+    dd.appendChild(div);
   } else {
-    dd.innerHTML = matches.map(m => `<div class="dd-item" data-title="${(m.t || '').replace(/"/g, '&quot;')}" onclick="pickSingleProduct(this.getAttribute('data-title'))"><span>${m.t} <small style="color:#38bdf8;">(${m.b || ''})</small></span><strong style="color:#f59e0b;">${m.p || 0} Pi</strong></div>`).join('');
+    matches.forEach(m => {
+      const div = document.createElement('div');
+      div.className = 'dd-item';
+      div.onclick = () => pickSingleProduct(m.t);
+      const sp = document.createElement('span');
+      sp.innerText = (m.t || '') + ' (' + (m.b || '') + ')';
+      const st = document.createElement('strong');
+      st.style.color = '#f59e0b';
+      st.innerText = (m.p || 0) + ' Pi';
+      div.appendChild(sp);
+      div.appendChild(st);
+      dd.appendChild(div);
+    });
   }
   dd.style.display = 'block';
 }
 
 function pickSingleProduct(title) {
-  const all = getAllProducts();
-  const item = all.find(x => (x.t || '') === title);
+  const item = getAllProducts().find(x => (x.t || '') === title);
   document.getElementById('search-dropdown').style.display = 'none';
   if (!item) return;
   lastSelection = { type: 'single', list: [item] };
@@ -605,8 +523,7 @@ function pickSingleProduct(title) {
 function filterByCat(cat, btn) {
   document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
   if (btn) btn.classList.add('active');
-  const all = getAllProducts();
-  const list = all.filter(x => (x.c || '').toLowerCase().includes(cat) || (x.cat || '').toLowerCase().includes(cat) || (x.t || '').toLowerCase().includes(cat));
+  const list = getAllProducts().filter(x => (x.c || '').toLowerCase().includes(cat) || (x.cat || '').toLowerCase().includes(cat) || (x.t || '').toLowerCase().includes(cat));
   const key = btn ? btn.getAttribute('data-t') : '';
   lastSelection = { type: 'cat', key: key, list: list };
   document.getElementById('results-info').innerText = (curLang === 'ar' ? 'قسم: ' : 'Category: ') + (btn ? btn.innerText : cat);
@@ -616,8 +533,7 @@ function filterByCat(cat, btn) {
 function filterByBrand(keywords, arName, enName, btn) {
   document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
   if (btn) btn.classList.add('active');
-  const all = getAllProducts();
-  const list = all.filter(x => {
+  const list = getAllProducts().filter(x => {
     const b = (x.b || '').toLowerCase();
     const t = (x.t || '').toLowerCase();
     const d = (x.d || '').toLowerCase();
@@ -630,218 +546,70 @@ function filterByBrand(keywords, arName, enName, btn) {
 
 function renderCards(list) {
   const grid = document.getElementById('products-grid');
+  grid.innerHTML = '';
   if (!list || list.length === 0) {
-    grid.innerHTML = '<div style="color:#94a3b8; grid-column:1/-1; text-align:center; padding:20px;">' + (curLang === 'ar' ? 'لا توجد منتجات مطابقة حالياً.' : 'No matching products found.') + '</div>';
+    const empty = document.createElement('div');
+    empty.style.cssText = 'color:#94a3b8; grid-column:1/-1; text-align:center; padding:20px;';
+    empty.innerText = curLang === 'ar' ? 'لا توجد منتجات مطابقة حالياً.' : 'No matching products found.';
+    grid.appendChild(empty);
     return;
   }
-  grid.innerHTML = list.map(x => `
-    <div class="card">
-      <div>
-        <div class="card-badge">${x.b || 'Electrical'}</div>
-        <h3 style="margin:0 0 8px; font-size:16px; color:#fff;">${x.t || ''}</h3>
-        <p style="margin:0; font-size:13px; color:#94a3b8;">${x.d || ''}</p>
-      </div>
-      <div class="card-footer">
-        <span style="color:#f59e0b; font-weight:bold; font-size:16px;">${x.p || 0} Pi</span>
-        <button style="background:#0284c7; color:#fff; border:none; padding:7px 14px; border-radius:8px; cursor:pointer; font-weight:bold;" data-title="${(x.t || '').replace(/"/g, '&quot;')}" onclick="openSpecsByTitle(this.getAttribute('data-title'))">${curLang === 'ar' ? 'المواصفات' : 'Specs'}</button>
-      </div>
-    </div>
-  `).join('');
+  list.forEach(x => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    const top = document.createElement('div');
+    const badge = document.createElement('div');
+    badge.className = 'card-badge';
+    badge.innerText = x.b || 'Electrical';
+    const h3 = document.createElement('h3');
+    h3.style.cssText = 'margin:0 0 8px; font-size:16px; color:#fff;';
+    h3.innerText = x.t || '';
+    const p = document.createElement('p');
+    p.style.cssText = 'margin:0; font-size:13px; color:#94a3b8;';
+    p.innerText = x.d || '';
+    top.appendChild(badge);
+    top.appendChild(h3);
+    top.appendChild(p);
+
+    const footer = document.createElement('div');
+    footer.className = 'card-footer';
+    const price = document.createElement('span');
+    price.style.cssText = 'color:#f59e0b; font-weight:bold; font-size:16px;';
+    price.innerText = (x.p || 0) + ' Pi';
+    const btn = document.createElement('button');
+    btn.style.cssText = 'background:#0284c7; color:#fff; border:none; padding:7px 14px; border-radius:8px; cursor:pointer; font-weight:bold;';
+    btn.innerText = curLang === 'ar' ? 'المواصفات' : 'Specs';
+    btn.onclick = () => openSpecsByTitle(x.t);
+    footer.appendChild(price);
+    footer.appendChild(btn);
+
+    card.appendChild(top);
+    card.appendChild(footer);
+    grid.appendChild(card);
+  });
 }
 
 function openSpecsByTitle(title) {
-  const all = getAllProducts();
-  const x = all.find(item => (item.t || '') === title);
+  const x = getAllProducts().find(item => (item.t || '') === title);
   if (!x) return;
   document.getElementById('m-title').innerText = x.t || '';
   document.getElementById('m-brand').innerText = (curLang === 'ar' ? 'الماركة: ' : 'Brand: ') + (x.b || '-') + ' | ' + (x.s || x.c || '-');
-  document.getElementById('m-body').innerHTML = `
-    <p><strong>${curLang === 'ar' ? 'الوصف:' : 'Description:'}</strong> ${x.d || '-'}</p>
-    <p><strong>${x.m1 || 'Spec 1'}:</strong> ${x.v1 || '-'}</p>
-    <p><strong>${x.m2 || 'Spec 2'}:</strong> ${x.v2 || '-'}</p>
-  `;
+  const body = document.getElementById('m-body');
+  body.innerHTML = '';
+  const rows = [
+    [(curLang === 'ar' ? 'الوصف:' : 'Description:'), x.d || '-'],
+    [(x.m1 || 'Spec 1') + ':', x.v1 || '-'],
+    [(x.m2 || 'Spec 2') + ':', x.v2 || '-']
+  ];
+  rows.forEach(r => {
+    const p = document.createElement('p');
+    const st = document.createElement('strong');
+    st.innerText = r[0] + ' ';
+    p.appendChild(st);
+    p.appendChild(document.createTextNode(r[1]));
+    body.appendChild(p);
+  });
   document.getElementById('specsModal').style.display = 'flex';
-}
-  function buildPanelCalc() {
-  const isAr = (curLang === 'ar');
-  const hp = parseFloat(document.getElementById('hp-input').value) || 10;
-  const brand = document.getElementById('panel-brand').value;
-  const type = document.getElementById('panel-type').value;
-  const amp = Math.ceil(hp * 1.5);
-
-  const stdBreakers = new Array(10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 250, 400, 630);
-  const stdContactors = new Array(9, 12, 18, 25, 32, 40, 50, 65, 80, 95, 115, 150, 185, 225, 265, 330, 400);
-  const breaker = stdBreakers.find(a => a >= amp * 1.25) || Math.ceil(amp * 1.25);
-  const contAmp = type === 'sd' ? Math.ceil(amp * 0.58) : amp;
-  const contactor = stdContactors.find(a => a >= contAmp) || contAmp;
-
-  const cableMm = amp <= 16 ? '2.5 mm²' : (amp <= 25 ? '4 mm²' : (amp <= 36 ? '6 mm²' : (amp <= 50 ? '10 mm²' : (amp <= 70 ? '16 mm²' : (amp <= 95 ? '25 mm²' : '35 mm²')))));
-  const cableMeters = hp <= 15 ? 4 : (hp <= 50 ? 6 : 10);
-  const size = hp <= 15 ? '40 × 30 × 20 cm' : (hp <= 50 ? '60 × 40 × 25 cm' : '80 × 60 × 30 cm');
-  const busbarSpec = amp <= 63 ? '15 × 3 mm (100A)' : (amp <= 160 ? '20 × 5 mm (250A)' : '30 × 5 mm (400A)');
-
-  const specsDB = {
-    Schneider: { name: 'Schneider Electric', origin: isAr ? 'فرنسا / الاتحاد الأوروبي' : 'France / EU', mult: 1.5, brkModel: breaker <= 63 ? 'Acti9 iC60N-3P-' + breaker + 'A' : 'EasyPact CVS100B-3P-' + breaker + 'A', cntModel: 'TeSys D LC1D' + contactor + 'M7', ovlModel: 'TeSys LRD (' + Math.floor(amp*0.8) + '-' + Math.ceil(amp*1.1) + 'A)', ctrlBrk: 'Acti9 iC60N-1P-6A', timerModel: 'Zelio Time RE17RMMW', selModel: 'Harmony XB4BD33', pbOnModel: 'Harmony XB4BA31 (Green 1NO)', pbOffModel: 'Harmony XB4BA42 (Red 1NC)', lampModel: isAr ? 'XB4BVB4 (أحمر) + XB4BVB5 (أصفر) + XB4BVB3 (أخضر)' : 'XB4BVB4 (Red) + XB4BVB5 (Yellow) + XB4BVB3 (Green)', combBar: 'Acti9 Linergy FH 3P Comb Busbar' },
-    SIEMENS: { name: 'SIEMENS', origin: isAr ? 'ألمانيا' : 'Germany', mult: 1.6, brkModel: breaker <= 63 ? 'SENTRON 5SL63-' + breaker + 'A' : 'SENTRON 3VA11-' + breaker + 'A', cntModel: 'SIRIUS 3RT202-' + contactor + 'A', ovlModel: 'SIRIUS 3RU21 (' + Math.floor(amp*0.8) + '-' + Math.ceil(amp*1.1) + 'A)', ctrlBrk: 'SENTRON 5SL6106-7', timerModel: 'SIRIUS 3RP2574', selModel: 'SIRIUS ACT 3SU1050-2BL60', pbOnModel: 'SIRIUS ACT 3SU1150-0AB40 (Green 1NO)', pbOffModel: 'SIRIUS ACT 3SU1150-0AB20 (Red 1NC)', lampModel: isAr ? '3SU1156-6AA20 (أحمر) + 3SU1156-6AA30 (أصفر) + 3SU1156-6AA40 (أخضر)' : '3SU1156-6AA20 (Red) + 3SU1156-6AA30 (Yellow) + 3SU1156-6AA40 (Green)', combBar: 'SENTRON 5ST37 3-Phase Pin Busbar' },
-    LOVATO: { name: 'LOVATO Electric', origin: isAr ? 'إيطاليا' : 'Italy', mult: 1.3, brkModel: breaker <= 63 ? 'P1MB3PC' + breaker : 'SM3R-' + breaker + 'A', cntModel: 'BF' + contactor + '00A230', ovlModel: 'RF38 (' + Math.floor(amp*0.8) + '-' + Math.ceil(amp*1.1) + 'A)', ctrlBrk: 'P1MB1PC06', timerModel: 'TMST', selModel: '8LM2TS133', pbOnModel: '8LM2TB103 (Green 1NO)', pbOffModel: '8LM2TB104 (Red 1NC)', lampModel: isAr ? '8LM2TIL224 (أحمر) + 8LM2TIL225 (أصفر) + 8LM2TIL223 (أخضر)' : '8LM2TIL224 (Red) + 8LM2TIL225 (Yellow) + 8LM2TIL223 (Green)', combBar: 'P1MB 3-Pole Comb Busbar' },
-    CHINT: { name: 'CHINT Electric', origin: isAr ? 'الصين - درجة أولى' : 'China - Grade A', mult: 0.9, brkModel: breaker <= 63 ? 'NXB-63 3P C' + breaker : 'NXM-125S ' + breaker + 'A', cntModel: 'NXC-' + contactor, ovlModel: 'NXR-25 (' + Math.floor(amp*0.8) + '-' + Math.ceil(amp*1.1) + 'A)', ctrlBrk: 'NXB-63 1P C6', timerModel: 'JSZ3A-Y', selModel: 'NP2-BD33', pbOnModel: 'NP2-BA31 (Green 1NO)', pbOffModel: 'NP2-BA42 (Red 1NC)', lampModel: isAr ? 'ND16-22DS/4-R (أحمر) + ND16-22DS/4-Y (أصفر) + ND16-22DS/4-G (أخضر)' : 'ND16-22DS/4-R (Red) + ND16-22DS/4-Y (Yellow) + ND16-22DS/4-G (Green)', combBar: 'CHINT 3P Insulated Comb Busbar' }
-  };
-
-  const bInfo = specsDB[brand];
-  const uPcs = isAr ? 'عدد' : 'pcs';
-  const uMtr = isAr ? 'متر' : 'm';
-
-  const items = [
-    { name: isAr ? 'قاطع رئيسي 3 فاز (3P)' : 'Main 3-Pole Circuit Breaker', model: bInfo.brkModel, tech: isAr ? 'تيار مقنن ' + breaker + 'A | سعة قطع 10kA/25kA | جهد عزل Ui 690V | معيار IEC 60947-2' : 'Rated ' + breaker + 'A | Breaking Cap. 10kA/25kA | Ui 690V | IEC 60947-2', brand: bInfo.name, origin: bInfo.origin, qty: 1, unit: uPcs, price: Math.round((breaker * 0.35 + 4) * bInfo.mult) },
-    { name: isAr ? 'كونتاكتور قدرة رئيسي' : 'Main Power Contactor', model: bInfo.cntModel, tech: isAr ? 'سعة تشغيل ' + contactor + 'A فئة AC-3 | ملف تشغيل 220V AC | معيار IEC 60947-4-1' : 'Rated ' + contactor + 'A AC-3 Duty | Coil 220V AC | IEC 60947-4-1', brand: bInfo.name, origin: bInfo.origin, qty: type === 'sd' ? 3 : 1, unit: uPcs, price: Math.round((contactor * 0.3 + 3) * bInfo.mult) },
-    { name: isAr ? 'أوفرلود حراري (Overload)' : 'Thermal Overload Relay', model: bInfo.ovlModel, tech: isAr ? 'مدى ضبط (' + Math.floor(amp*0.8) + '-' + Math.ceil(amp*1.1) + 'A) | حماية سقوط الفازة Class 10A' : 'Range (' + Math.floor(amp*0.8) + '-' + Math.ceil(amp*1.1) + 'A) | Phase-failure Protection Class 10A', brand: bInfo.name, origin: bInfo.origin, qty: 1, unit: uPcs, price: Math.round((contactor * 0.2 + 2) * bInfo.mult) },
-    { name: isAr ? 'قاطع حماية دائرة التحكم' : 'Control Circuit Breaker (1P)', model: bInfo.ctrlBrk, tech: isAr ? 'أحادي القطب 6A منحنى C | حماية دائرة التحكم' : 'Single Pole 6A C-Curve | Control Circuit Protection', brand: bInfo.name, origin: bInfo.origin, qty: 1, unit: uPcs, price: Math.round(2 * bInfo.mult) },
-    { name: isAr ? 'مفتاح سلكتور 3 أوضاع' : '3-Position Selector Switch', model: bInfo.selModel, tech: isAr ? 'تحويل يدوي / إيقاف / أوتوماتيك (1-0-2) | قطر 22مم | IP65' : 'Man / Off / Auto (1-0-2) | 22mm | IP65', brand: bInfo.name, origin: bInfo.origin, qty: 1, unit: uPcs, price: Math.round(2 * bInfo.mult) },
-    { name: isAr ? 'بوش بوتن تشغيل (أخضر ON)' : 'Start Push Button (Green ON)', model: bInfo.pbOnModel, tech: isAr ? 'مفتاح ضاغط تشغيل أخضر نقطة مفتوحة (1NO) | قطر 22مم | IP65' : 'Green Start Push Button (1NO) | 22mm | IP65', brand: bInfo.name, origin: bInfo.origin, qty: 1, unit: uPcs, price: Math.round(1.5 * bInfo.mult) },
-    { name: isAr ? 'بوش بوتن إيقاف (أحمر OFF)' : 'Stop Push Button (Red OFF)', model: bInfo.pbOffModel, tech: isAr ? 'مفتاح ضاغط إيقاف أحمر نقطة مغلقة (1NC) | قطر 22مم | IP65' : 'Red Stop Push Button (1NC) | 22mm | IP65', brand: bInfo.name, origin: bInfo.origin, qty: 1, unit: uPcs, price: Math.round(1.5 * bInfo.mult) },
-    { name: isAr ? 'لمبات بيان إشارة LED (3 ألوان)' : 'LED Pilot Indicator Lamps (3 Colors)', model: bInfo.lampModel, tech: isAr ? 'جهد تشغيل 220V AC | طقم 3 لمبات (أحمر / أصفر / أخضر)' : '220V AC | Set of 3 Lamps (Red / Yellow / Green)', brand: bInfo.name, origin: bInfo.origin, qty: 3, unit: uPcs, price: Math.round(1 * bInfo.mult) },
-    { name: isAr ? 'بارات نحاس رئيسية + بارة مشط للمفاتيح' : 'Main Copper Busbars + Breaker Comb Busbar', model: bInfo.combBar + ' + Copper ' + busbarSpec, tech: isAr ? 'نحاس أحمر 99.9% مقطع ' + busbarSpec + ' على عوازل + بارة مشط معزولة 3 فاز' : '99.9% Copper ' + busbarSpec + ' on Insulators + 3P Insulated Comb Busbar', brand: isAr ? bInfo.name + ' / نحاس معتمد' : bInfo.name + ' / Certified Copper', origin: isAr ? 'أوروبي / مصري' : 'EU / Egypt', qty: 1, unit: isAr ? 'طقم' : 'set', price: Math.round(5 * bInfo.mult) },
-    { name: isAr ? 'روزتات تجميع أطراف على بارة أوميجا' : 'DIN-Rail Terminal Blocks (2.5mm² / 4mm²)', model: 'UK-2.5B / NSYTRV42 (DIN Rail 35mm)', tech: isAr ? 'روزتات تجميع مقاس 2.5مم² و 4مم² تركب على بارة أوميجا القياسية (DIN Rail 35mm)' : '2.5mm² & 4mm² Terminal Blocks mounted on Standard 35mm DIN Rail', brand: isAr ? 'شنايدر / قياسي' : 'Schneider / Standard', origin: isAr ? 'فرنسا / الصين' : 'France / China', qty: 12, unit: uPcs, price: 0.3 },
-    { name: isAr ? 'كابل باور نحاس مرن' : 'Flexible Copper Power Cable', model: 'El Sewedy NYAF ' + cableMm, tech: isAr ? 'موصل نحاس مرن مجدول مقطع ' + cableMm + ' | عزل PVC 450/750V' : 'Stranded Flexible Copper ' + cableMm + ' | PVC 450/750V', brand: isAr ? 'السويدي' : 'El Sewedy', origin: isAr ? 'مصر' : 'Egypt', qty: cableMeters, unit: uMtr, price: Math.max(1, Math.round(amp * 0.05)) },
-    { name: isAr ? 'سلك كنترول مرن 1.5 مم²' : 'Flexible Control Wire 1.5 mm²', model: 'El Sewedy NYAF 1.5mm²', tech: isAr ? 'سلك كنترول نحاس شعر مرن مقطع 1.5 مم² لتوصيلات دائرة التحكم' : 'Stranded Flexible Copper Control Wire 1.5 mm²', brand: isAr ? 'السويدي' : 'El Sewedy', origin: isAr ? 'مصر' : 'Egypt', qty: 15, unit: uMtr, price: 0.3 },
-    { name: isAr ? 'لوحة صاج إلكتروستاتيك IP65' : 'IP65 Electrostatic Steel Panel', model: size, tech: isAr ? 'أبعاد ' + size + ' | صاج سمك 1.5مم | دهان فرن إلكتروستاتيك + بلاتينة مجلفنة وبارة أوميجا' : 'Dimensions ' + size + ' | 1.5mm Steel | Electrostatic Coating + Galvanized Plate & DIN Rail', brand: isAr ? 'تصنيع محلي قياسي' : 'Standard Local Mfg.', origin: isAr ? 'مصر' : 'Egypt', qty: 1, unit: uPcs, price: hp <= 15 ? 12 : (hp <= 50 ? 22 : 35) }
-  ];
-
-  if (type === 'sd') {
-    items.splice(3, 0, { name: isAr ? 'تايمر ستار دلتا' : 'Star-Delta Timer Relay', model: bInfo.timerModel, tech: isAr ? 'ضبط زمني 0.1 إلى 30 ثانية | جهد 220V AC' : 'Time Range 0.1 - 30s | 220V AC', brand: bInfo.name, origin: bInfo.origin, qty: 1, unit: uPcs, price: Math.round(6 * bInfo.mult) });
-  }
-
-  let grandTotal = 0;
-  let shareLines = [isAr ? '⚡ مقايسة لوحة كهربائية (' + hp + ' حصان - ' + bInfo.name + '):\n' : '⚡ Electrical Panel BOM (' + hp + ' HP - ' + bInfo.name + '):\n'];
-  let fullSpecsList = '<h4 style="color:#f59e0b; margin-top:0;">' + (isAr ? '📑 المواصفات الهندسية التفصيلية لجميع مكونات اللوحة:' : '📑 Detailed Technical Specifications of Panel Components:') + '</h4>';
-
-  const rowsHtml = items.map((it, i) => {
-    const sub = +(it.qty * it.price).toFixed(1);
-    grandTotal += sub;
-    shareLines.push((i+1) + '. ' + it.name + ' (' + it.model + ') | ' + it.brand + ' - ' + it.origin + ' | ' + it.qty + ' ' + it.unit + ' | ' + sub + ' Pi');
-    const bInfo = specsDB[brand];
-  const uPcs = isAr ? 'عدد' : 'pcs';
-  const uMtr = isAr ? 'متر' : 'm';
-
-  const items = [
-    { name: isAr ? 'قاطع رئيسي 3 فاز (3P)' : 'Main 3-Pole Circuit Breaker', model: bInfo.brkModel, tech: isAr ? 'تيار مقنن ' + breaker + 'A | سعة قطع 10kA/25kA | جهد عزل Ui 690V | معيار IEC 60947-2' : 'Rated ' + breaker + 'A | Breaking Cap. 10kA/25kA | Ui 690V | IEC 60947-2', brand: bInfo.name, origin: bInfo.origin, qty: 1, unit: uPcs, price: Math.round((breaker * 0.35 + 4) * bInfo.mult) },
-    { name: isAr ? 'كونتاكتور قدرة رئيسي' : 'Main Power Contactor', model: bInfo.cntModel, tech: isAr ? 'سعة تشغيل ' + contactor + 'A فئة AC-3 | ملف تشغيل 220V AC | معيار IEC 60947-4-1' : 'Rated ' + contactor + 'A AC-3 Duty | Coil 220V AC | IEC 60947-4-1', brand: bInfo.name, origin: bInfo.origin, qty: type === 'sd' ? 3 : 1, unit: uPcs, price: Math.round((contactor * 0.3 + 3) * bInfo.mult) },
-    { name: isAr ? 'أوفرلود حراري (Overload)' : 'Thermal Overload Relay', model: bInfo.ovlModel, tech: isAr ? 'مدى ضبط (' + Math.floor(amp*0.8) + '-' + Math.ceil(amp*1.1) + 'A) | حماية سقوط الفازة Class 10A' : 'Range (' + Math.floor(amp*0.8) + '-' + Math.ceil(amp*1.1) + 'A) | Phase-failure Protection Class 10A', brand: bInfo.name, origin: bInfo.origin, qty: 1, unit: uPcs, price: Math.round((contactor * 0.2 + 2) * bInfo.mult) },
-    { name: isAr ? 'قاطع حماية دائرة التحكم' : 'Control Circuit Breaker (1P)', model: bInfo.ctrlBrk, tech: isAr ? 'أحادي القطب 6A منحنى C | حماية دائرة التحكم' : 'Single Pole 6A C-Curve | Control Circuit Protection', brand: bInfo.name, origin: bInfo.origin, qty: 1, unit: uPcs, price: Math.round(2 * bInfo.mult) },
-    { name: isAr ? 'مفتاح سلكتور 3 أوضاع' : '3-Position Selector Switch', model: bInfo.selModel, tech: isAr ? 'تحويل يدوي / إيقاف / أوتوماتيك (1-0-2) | قطر 22مم | IP65' : 'Man / Off / Auto (1-0-2) | 22mm | IP65', brand: bInfo.name, origin: bInfo.origin, qty: 1, unit: uPcs, price: Math.round(2 * bInfo.mult) },
-    { name: isAr ? 'بوش بوتن تشغيل (أخضر ON)' : 'Start Push Button (Green ON)', model: bInfo.pbOnModel, tech: isAr ? 'مفتاح ضاغط تشغيل أخضر نقطة مفتوحة (1NO) | قطر 22مم | IP65' : 'Green Start Push Button (1NO) | 22mm | IP65', brand: bInfo.name, origin: bInfo.origin, qty: 1, unit: uPcs, price: Math.round(1.5 * bInfo.mult) },
-    { name: isAr ? 'بوش بوتن إيقاف (أحمر OFF)' : 'Stop Push Button (Red OFF)', model: bInfo.pbOffModel, tech: isAr ? 'مفتاح ضاغط إيقاف أحمر نقطة مغلقة (1NC) | قطر 22مم | IP65' : 'Red Stop Push Button (1NC) | 22mm | IP65', brand: bInfo.name, origin: bInfo.origin, qty: 1, unit: uPcs, price: Math.round(1.5 * bInfo.mult) },
-    { name: isAr ? 'لمبات بيان إشارة LED (3 ألوان)' : 'LED Pilot Indicator Lamps (3 Colors)', model: bInfo.lampModel, tech: isAr ? 'جهد تشغيل 220V AC | طقم 3 لمبات (أحمر / أصفر / أخضر)' : '220V AC | Set of 3 Lamps (Red / Yellow / Green)', brand: bInfo.name, origin: bInfo.origin, qty: 3, unit: uPcs, price: Math.round(1 * bInfo.mult) },
-    { name: isAr ? 'بارات نحاس رئيسية + بارة مشط للمفاتيح' : 'Main Copper Busbars + Breaker Comb Busbar', model: bInfo.combBar + ' + Copper ' + busbarSpec, tech: isAr ? 'نحاس أحمر 99.9% مقطع ' + busbarSpec + ' على عوازل + بارة مشط معزولة 3 فاز' : '99.9% Copper ' + busbarSpec + ' on Insulators + 3P Insulated Comb Busbar', brand: isAr ? bInfo.name + ' / نحاس معتمد' : bInfo.name + ' / Certified Copper', origin: isAr ? 'أوروبي / مصري' : 'EU / Egypt', qty: 1, unit: isAr ? 'طقم' : 'set', price: Math.round(5 * bInfo.mult) },
-    { name: isAr ? 'روزتات تجميع أطراف على بارة أوميجا' : 'DIN-Rail Terminal Blocks (2.5mm² / 4mm²)', model: 'UK-2.5B / NSYTRV42 (DIN Rail 35mm)', tech: isAr ? 'روزتات تجميع مقاس 2.5مم² و 4مم² تركب على بارة أوميجا القياسية (DIN Rail 35mm)' : '2.5mm² & 4mm² Terminal Blocks mounted on Standard 35mm DIN Rail', brand: isAr ? 'شنايدر / قياسي' : 'Schneider / Standard', origin: isAr ? 'فرنسا / الصين' : 'France / China', qty: 12, unit: uPcs, price: 0.3 },
-    { name: isAr ? 'كابل باور نحاس مرن' : 'Flexible Copper Power Cable', model: 'El Sewedy NYAF ' + cableMm, tech: isAr ? 'موصل نحاس مرن مجدول مقطع ' + cableMm + ' | عزل PVC 450/750V' : 'Stranded Flexible Copper ' + cableMm + ' | PVC 450/750V', brand: isAr ? 'السويدي' : 'El Sewedy', origin: isAr ? 'مصر' : 'Egypt', qty: cableMeters, unit: uMtr, price: Math.max(1, Math.round(amp * 0.05)) },
-    { name: isAr ? 'سلك كنترول مرن 1.5 مم²' : 'Flexible Control Wire 1.5 mm²', model: 'El Sewedy NYAF 1.5mm²', tech: isAr ? 'سلك كنترول نحاس شعر مرن مقطع 1.5 مم² لتوصيلات دائرة التحكم' : 'Stranded Flexible Copper Control Wire 1.5 mm²', brand: isAr ? 'السويدي' : 'El Sewedy', origin: isAr ? 'مصر' : 'Egypt', qty: 15, unit: uMtr, price: 0.3 },
-    { name: isAr ? 'لوحة صاج إلكتروستاتيك IP65' : 'IP65 Electrostatic Steel Panel', model: size, tech: isAr ? 'أبعاد ' + size + ' | صاج سمك 1.5مم | دهان فرن إلكتروستاتيك + بلاتينة مجلفنة وبارة أوميجا' : 'Dimensions ' + size + ' | 1.5mm Steel | Electrostatic Coating + Galvanized Plate & DIN Rail', brand: isAr ? 'تصنيع محلي قياسي' : 'Standard Local Mfg.', origin: isAr ? 'مصر' : 'Egypt', qty: 1, unit: uPcs, price: hp <= 15 ? 12 : (hp <= 50 ? 22 : 35) }
-  ];
-
-  if (type === 'sd') {
-    items.splice(3, 0, { name: isAr ? 'تايمر ستار دلتا' : 'Star-Delta Timer Relay', model: bInfo.timerModel, tech: isAr ? 'ضبط زمني 0.1 إلى 30 ثانية | جهد 220V AC' : 'Time Range 0.1 - 30s | 220V AC', brand: bInfo.name, origin: bInfo.origin, qty: 1, unit: uPcs, price: Math.round(6 * bInfo.mult) });
-  }
-
-  let grandTotal = 0;
-  let shareLines = [isAr ? '⚡ مقايسة لوحة كهربائية (' + hp + ' حصان - ' + bInfo.name + '):\n' : '⚡ Electrical Panel BOM (' + hp + ' HP - ' + bInfo.name + '):\n'];
-  let fullSpecsList = '<h4 style="color:#f59e0b; margin-top:0;">' + (isAr ? '📑 المواصفات الهندسية التفصيلية لجميع مكونات اللوحة:' : '📑 Detailed Technical Specifications of Panel Components:') + '</h4>';
-
-  const rowsHtml = items.map((it, i) => {
-    const sub = +(it.qty * it.price).toFixed(1);
-    grandTotal += sub;
-    shareLines.push((i+1) + '. ' + it.name + ' (' + it.model + ') | ' + it.brand + ' - ' + it.origin + ' | ' + it.qty + ' ' + it.unit + ' | ' + sub + ' Pi');
-    fullSpecsList += '<div style="padding:8px 0; border-bottom:1px solid #1e293b;"><strong style="color:#38bdf8;">' + (i+1) + '. ' + it.name + '</strong> — <span style="color:#f59e0b;">' + it.model + '</span><br><span style="color:#cbd5e1;">• ' + it.tech + '</span><br><small style="color:#94a3b8;">' + (isAr ? 'الماركة:' : 'Brand:') + ' ' + it.brand + ' | ' + (isAr ? 'الصناعة:' : 'Origin:') + ' ' + it.origin + '</small></div>';
-    return '<tr style="border-bottom:1px solid #1e293b;"><td style="padding:8px 4px;"><strong>' + it.name + '</strong><br><span style="color:#38bdf8;font-size:12px;">' + it.model + '</span></td><td style="padding:8px 4px;font-size:12px;">' + it.brand + '<br>(' + it.origin + ')</td><td style="padding:8px 4px;text-align:center;">' + it.qty + ' ' + it.unit + '</td><td style="padding:8px 4px;text-align:center;">' + it.price + ' Pi</td><td style="padding:8px 4px;text-align:center;color:#f59e0b;font-weight:bold;">' + sub + ' Pi</td></tr>';
-  }).join('');
-
-  grandTotal = +grandTotal.toFixed(1);
-  shareLines.push(isAr ? '\n💰 الإجمالي الكلي: ' + grandTotal + ' Pi' : '\n💰 Grand Total: ' + grandTotal + ' Pi');
-  window.lastPanelShareText = shareLines.join('\n');
-
-  const alignDir = isAr ? 'right' : 'left';
-  const res = document.getElementById('panel-result');
-  res.style.display = 'block';
-    const tbl = document.createElement('table');
-  tbl.style.cssText = 'width:100%;border-collapse:collapse;font-size:13px;text-align:' + alignDir + ';';
-  tbl.innerHTML = '<thead><tr style="background:#1e293b;color:#f59e0b;"><th style="padding:8px 4px;">' + (isAr ? 'البند والطراز' : 'Item & Model') + '</th><th style="padding:8px 4px;">' + (isAr ? 'الماركة والصناعة' : 'Brand & Origin') + '</th><th style="padding:8px 4px;text-align:center;">' + (isAr ? 'الكمية' : 'Qty') + '</th><th style="padding:8px 4px;text-align:center;">' + (isAr ? 'سعر الوحدة' : 'Unit Price') + '</th><th style="padding:8px 4px;text-align:center;">' + (isAr ? 'الإجمالي' : 'Total') + '</th></tr></thead><tbody>' + rowsHtml + '</tbody>';
-
-  res.innerHTML = '';
-  const printWrap = document.createElement('div');
-  printWrap.id = 'printable-panel';
-  printWrap.innerHTML = '<div style="color:#f59e0b;font-weight:bold;margin-bottom:8px;">📋 ' + (isAr ? 'مقايسة لوحة ' + hp + ' حصان' : hp + ' HP Panel BOM') + ' (' + bInfo.name + ')</div>';
-  const scrollDiv = document.createElement('div');
-  scrollDiv.style.overflowX = 'auto';
-  scrollDiv.appendChild(tbl);
-  printWrap.appendChild(scrollDiv);
-
-  const totalBar = document.createElement('div');
-  totalBar.style.cssText = 'margin-top:10px;padding:10px;background:#1e293b;border-radius:10px;display:flex;justify-content:space-between;';
-  totalBar.innerHTML = '<strong>' + (isAr ? 'الإجمالي الكلي:' : 'Grand Total:') + '</strong><strong style="color:#22c55e;font-size:18px;">' + grandTotal + ' Pi</strong>';
-  printWrap.appendChild(totalBar);
-  res.appendChild(printWrap);
-
-  const specsWrap = document.createElement('div');
-  specsWrap.id = 'specs-panel-wrap';
-  specsWrap.style.cssText = 'display:none;margin-top:10px;padding:12px;background:#0b1120;border:1px solid #38bdf8;border-radius:10px;font-size:13px;line-height:1.7;';
-  specsWrap.innerHTML = '<div id="printable-specs-only">' + fullSpecsList + '</div>';
-
-  const btnPrintSpecs = document.createElement('button');
-  btnPrintSpecs.style.cssText = 'width:100%;margin-top:10px;background:#0284c7;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:bold;cursor:pointer;';
-  btnPrintSpecs.innerText = '🖨️ ' + (isAr ? 'طباعة المواصفات الفنية' : 'Print Technical Specifications');
-  btnPrintSpecs.onclick = printTechSpecsOnly;
-  specsWrap.appendChild(btnPrintSpecs);
-
-  const btnToggleSpecs = document.createElement('button');
-  btnToggleSpecs.style.cssText = 'width:100%;margin-top:10px;background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;padding:11px;border-radius:10px;font-weight:bold;cursor:pointer;';
-  btnToggleSpecs.innerText = '📋 ' + (isAr ? 'المواصفات الفنية الكاملة لكل مكونات اللوحة' : 'Full Technical Specifications of Components');
-  btnToggleSpecs.onclick = function() {
-    specsWrap.style.display = (specsWrap.style.display === 'none') ? 'block' : 'none';
-  };
-
-  res.appendChild(btnToggleSpecs);
-  res.appendChild(specsWrap);
-
-  const actionsGrid = document.createElement('div');
-  actionsGrid.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;';
-
-  const btnPrint = document.createElement('button');
-  btnPrint.style.cssText = 'background:#0284c7;color:#fff;border:none;padding:11px;border-radius:10px;font-weight:bold;cursor:pointer;';
-  btnPrint.innerText = '🖨️ ' + (isAr ? 'طباعة المقايسة' : 'Print BOM');
-  btnPrint.onclick = printPanelQuote;
-
-  const btnShare = document.createElement('button');
-  btnShare.style.cssText = 'background:#16a34a;color:#fff;border:none;padding:11px;border-radius:10px;font-weight:bold;cursor:pointer;';
-  btnShare.innerText = '📤 ' + (isAr ? 'مشاركة / نسخ' : 'Share / Copy');
-  btnShare.onclick = sharePanelQuote;
-
-  actionsGrid.appendChild(btnPrint);
-  actionsGrid.appendChild(btnShare);
-  res.appendChild(actionsGrid);
-}
-
-function printPanelQuote() {
-  const dir = curLang === 'ar' ? 'rtl' : 'ltr';
-  const align = curLang === 'ar' ? 'right' : 'left';
-  const win = window.open('', '', 'width=850,height=650');
-  const style = '<style>body{font-family:Tahoma,sans-serif;padding:20px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #ccc;padding:8px;text-align:' + align + ';}</style>';
-  win.document.write('<html dir="' + dir + '"><head><title>Magid Shop BOM</title>' + style + '</head><body><h2>⚡ Magid Shop</h2>' + document.getElementById('printable-panel').innerHTML + '</body></html>');
-  win.document.close();
-  win.print();
-}
-
-function printTechSpecsOnly() {
-  const dir = curLang === 'ar' ? 'rtl' : 'ltr';
-  const win = window.open('', '', 'width=850,height=650');
-  const style = '<style>body{font-family:Tahoma,sans-serif;padding:20px;line-height:1.8;}</style>';
-  win.document.write('<html dir="' + dir + '"><head><title>Technical Specs - Magid Shop</title>' + style + '</head><body><h2>⚡ Magid Shop - Technical Specifications</h2>' + document.getElementById('printable-specs-only').innerHTML + '</body></html>');
-  win.document.close();
-  win.print();
-}
-
-function sharePanelQuote() {
-  navigator.clipboard.writeText(window.lastPanelShareText || '');
-  alert(curLang === 'ar' ? 'تم نسخ المقايسة والطرازات بالكامل!' : 'Panel BOM & Models copied to clipboard!');
 }
 </script>
 </body>
