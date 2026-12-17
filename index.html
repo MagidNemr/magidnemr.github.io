@@ -121,7 +121,14 @@
     <div style="font-size:20px; font-weight:bold; color:#f59e0b;">⚡ Magid Shop</div>
     <div style="display:flex; gap:8px; align-items:center;">
       <span id="user-badge" style="color:#22c55e; font-size:13px; font-weight:bold;"></span>
-      <button class="lang-pill" id="store-lang-btn" onclick="switchLanguage()" style="align-self:auto;">AR 🌐</button>
+     <select id="store-lang-select" onchange="changeAppLang(this.value)" style="background:#1e293b; color:#f59e0b; border:1px solid #d4af37; padding:6px 12px; border-radius:20px; font-weight:bold; cursor:pointer; font-size:13px; outline:none;">
+        <option value="ar">🌐 العربية</option>
+        <option value="en">🌐 English</option>
+        <option value="fr">🌐 Français</option>
+        <option value="es">🌐 Español</option>
+        <option value="zh">🌐 中文</option>
+        <option value="hi">🌐 हिन्दी</option>
+      </select>
     </div>
   </header>
 
@@ -346,9 +353,128 @@ const i18n = {
     pnl_br: 'Preferred Brand:',
     pnl_tp: 'Starter Type:',
     pnl_calc: 'Calculate Components & Price'
+  },
+  fr: {
+    sub: 'Équipements électriques certifiés, tableaux et catalogues en un seul endroit',
+    s1_title: 'Équipements Électriques Certifiés',
+    s1_1: 'Parcourez des centaines de disjoncteurs, contacteurs, câbles et moteurs',
+    s1_2: 'Marques mondiales (Schneider, SIEMENS, ABB, El Sewedy, INFRA, SELET)',
+    s1_3: 'Fiches techniques officielles pour chaque produit',
+    s2_title: 'Calculateur de Tableaux Électriques',
+    s2_1: 'Calculez les composants selon la puissance (CV / HP)',
+    s2_2: 'Dimensionnement automatique des disjoncteurs et armoires',
+    s2_3: 'Tarification instantanée en Pi',
+    s3_title: 'Connexion avec Pi',
+    s3_desc: 'Plateforme intégrée pour les équipements électriques.',
+    terms_warn: 'Veuillez accepter les conditions d’utilisation et la politique de confidentialité.',
+    btn_pi_login: 'Se connecter avec Pi',
+    btn_browse: 'Parcourir la boutique',
+    agree_txt: 'J’accepte les conditions d’utilisation et la politique de confidentialité',
+    privacy: 'Confidentialité',
+    terms: 'Conditions',
+    btn_next: 'Suivant',
+    btn_search: 'Rechercher',
+    btn_panels: '⚡ Constructeur de Tableaux',
+    btn_catalogs: '📚 Catalogues Officiels',
+    lbl_cats: 'Catégorie:',
+    lbl_brands: 'Marque:',
+    btn_close: 'Fermer ✖'
+  },
+  es: {
+    sub: 'Equipos eléctricos certificados, tableros y catálogos en un solo lugar',
+    s1_title: 'Equipos Eléctricos Certificados',
+    s1_1: 'Explore cientos de interruptores, contactores, cables y motores',
+    s1_2: 'Marcas globales (Schneider, SIEMENS, ABB, El Sewedy, INFRA, SELET)',
+    s1_3: 'Fichas técnicas oficiales para cada producto',
+    s2_title: 'Constructor de Tableros',
+    s2_1: 'Calcule componentes por potencia (HP)',
+    s2_2: 'Dimensionamiento automático de interruptores y gabinetes',
+    s2_3: 'Precios transparentes en Pi',
+    s3_title: 'Iniciar sesión con Pi',
+    s3_desc: 'Plataforma integral de equipos eléctricos.',
+    terms_warn: 'Debe aceptar los Términos y la Política de Privacidad primero.',
+    btn_pi_login: 'Entrar con Pi',
+    btn_browse: 'Explorar tienda',
+    agree_txt: 'Acepto los Términos de Servicio y Política de Privacidad',
+    privacy: 'Privacidad',
+    terms: 'Términos',
+    btn_next: 'Siguiente',
+    btn_search: 'Buscar',
+    btn_panels: '⚡ Constructor de Tableros',
+    btn_catalogs: '📚 Catálogos Oficiales',
+    lbl_cats: 'Categoría:',
+    lbl_brands: 'Marca:',
+    btn_close: 'Cerrar ✖'
+  },
+  zh: {
+    sub: '认证电气设备、控制面板与技术目录一站式平台',
+    s1_title: '认证电气设备',
+    s1_1: '浏览数百种断路器、接触器、电缆和电机',
+    s1_2: '国际品牌 (Schneider, SIEMENS, ABB, El Sewedy, INFRA, SELET)',
+    s1_3: '每款产品均提供官方技术规格书',
+    s2_title: '智能配电柜计算器',
+    s2_1: '按马力 (HP) 计算控制柜组件',
+    s2_2: '自动匹配断路器、接触器及箱体尺寸',
+    s2_3: 'Pi 币实时透明报价',
+    s3_title: '使用 Pi 账号登录',
+    s3_desc: '安全透明的电气设备与配电柜平台。',
+    terms_warn: '请先同意服务条款和隐私政策。',
+    btn_pi_login: 'Pi 账号登录',
+    btn_browse: '直接浏览商店',
+    agree_txt: '我同意服务条款和隐私政策',
+    privacy: '隐私政策',
+    terms: '服务条款',
+    btn_next: '下一步',
+    btn_search: '搜索',
+    btn_panels: '⚡ 配电柜组装计算器',
+    btn_catalogs: '📚 官方技术目录',
+    lbl_cats: '选择分类:',
+    lbl_brands: '选择品牌:',
+    btn_close: '关闭 ✖'
+  },
+  hi: {
+    sub: 'प्रमाणित विद्युत उपकरण, कंट्रोल पैनल और कैटलॉग एक ही स्थान पर',
+    s1_title: 'प्रमाणित विद्युत उपकरण',
+    s1_1: 'सैकड़ों ब्रेकर, कॉन्टैक्टर, केबल और मोटर देखें',
+    s1_2: 'विश्वसनीय ब्रांड (Schneider, SIEMENS, ABB, El Sewedy, INFRA, SELET)',
+    s1_3: 'हर उत्पाद के लिए आधिकारिक तकनीकी कैटलॉग',
+    s2_title: 'स्मार्ट पैनल बिल्डर',
+    s2_1: 'हॉर्सपावर (HP) के अनुसार पैनल के पुर्जों की गणना करें',
+    s2_2: 'ब्रेकर, कॉन्टैक्टर और बॉक्स साइज का स्वचालित चयन',
+    s2_3: 'Pi में पारदर्शी मूल्य निर्धारण',
+    s3_title: 'Pi से लॉगिन करें',
+    s3_desc: 'विद्युत उपकरणों और पैनलों के लिए एक सुरक्षित मंच।',
+    terms_warn: 'कृपया पहले सेवा की शर्तों और गोपनीयता नीति से सहमत हों।',
+    btn_pi_login: 'Pi से लॉगिन करें',
+    btn_browse: 'सीधे स्टोर देखें',
+    agree_txt: 'मैं सेवा की शर्तों और गोपनीयता नीति से सहमत हूँ',
+    privacy: 'गोपनीयता नीति',
+    terms: 'सेवा की शर्तें',
+    btn_next: 'आगे बढ़ें',
+    btn_search: 'खोजें',
+    btn_panels: '⚡ इलेक्ट्रिकल पैनल बिल्डर',
+    btn_catalogs: '📚 आधिकारिक कैटलॉग',
+    lbl_cats: 'श्रेणी चुनें:',
+    lbl_brands: 'ब्रांड चुनें:',
+    btn_close: 'बंद करें ✖'
   }
 };
 
+function changeAppLang(lang) {
+  curLang = lang || 'ar';
+  document.documentElement.dir = (curLang === 'ar') ? 'rtl' : 'ltr';
+  const s1 = document.getElementById('ob-lang-select');
+  const s2 = document.getElementById('store-lang-select');
+  if (s1) s1.value = curLang;
+  if (s2) s2.value = curLang;
+  const dict = i18n[curLang] || i18n['en'];
+  const fallback = i18n['en'];
+  document.getElementById('search-input').placeholder = dict.btn_search || 'Search';
+  document.querySelectorAll('[data-t]').forEach(el => {
+    const key = el.getAttribute('data-t');
+    el.innerText = dict[key] || fallback[key] || el.innerText;
+  });
+}
 function switchLanguage() {
   curLang = curLang === 'ar' ? 'en' : 'ar';
   document.documentElement.dir = curLang === 'ar' ? 'rtl' : 'ltr';
