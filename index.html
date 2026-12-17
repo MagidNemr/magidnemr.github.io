@@ -55,7 +55,14 @@
 
 <!-- شاشات الخطوات التعريفية والدخول (مثل تطبيق الحلال) -->
 <div id="onboarding-screen">
-  <button class="lang-pill" id="ob-lang-btn" onclick="switchLanguage()">AR 🌐</button>
+  <select id="ob-lang-select" onchange="changeAppLang(this.value)" style="align-self:flex-end; background:#1e293b; color:#f59e0b; border:1px solid #d4af37; padding:8px 14px; border-radius:20px; font-weight:bold; cursor:pointer; font-size:14px; outline:none;">
+    <option value="ar">🌐 العربية (Arabic)</option>
+    <option value="en">🌐 English</option>
+    <option value="fr">🌐 Français</option>
+    <option value="es">🌐 Español</option>
+    <option value="zh">🌐 中文 (Chinese)</option>
+    <option value="hi">🌐 हिन्दी (Hindi)</option>
+  </select>
 
   <div style="width:100%; max-width:440px;">
     <div class="logo-badge">⚡</div>
