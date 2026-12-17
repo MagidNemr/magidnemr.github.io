@@ -306,32 +306,34 @@ function getProductVisual(item) {
 }
 
 // 2. دالة فتح المواصفات وتشغيل رابط الـ PDF بشكل مضمون
-function openProductSpecs(sku) {
-  var x = db.find(item => item.s === sku);
+function openProductSpecs(idx) {
+  var x = db.find(item => String(item.i) === String(idx)) || db[idx];
   if (!x) return;
 
-  document.getElementById('modalTitle').innerText = x.t || "منتج كهربائي";
-  document.getElementById('modalBrand').innerText = "الماركة: " + (x.b || "عام") + " | الكود: " + x.s;
-  
-  var details = `
+  document.getElementById('modalTitle').innerText = x.t || 'منتج كهربائي';
+  document.getElementById('modalBrand').innerText = 'الماركة: ' + (x.b || '-') + ' | الكود: ' + (x.c || '-');
+  document.getElementById('modalSpecsContent').innerHTML = `
     <p><strong>الوصف الفني:</strong> ${x.d || '-'}</p>
-    <p><strong>المواصفة 1 (${x.k1 || 'القدرة'}):</strong> ${x.v1 || '-'}</p>
-    <p><strong>المواصفة 2 (${x.k2 || 'الجهد'}):</strong> ${x.v2 || '-'}</p>
-    <p><strong>التصنيف:</strong> ${x.c || '-'}</p>
+    <p><strong>${x.m1 || 'المواصفة 1'}:</strong> ${x.v1 || '-'}</p>
+    <p><strong>${x.m2 || 'المواصفة 2'}:</strong> ${x.v2 || '-'}</p>
+    <p><strong>التصنيف:</strong> ${x.cat || '-'}</p>
   `;
-  document.getElementById('modalSpecsContent').innerHTML = details;
-  
-  // تجهيز رابط بحث مباشر عن ملفات PDF الرسمية للموديل
-  var pdfQuery = encodeURIComponent((x.b || "") + " " + (x.s || "") + " " + (x.t || "") + " datasheet filetype:pdf");
-  var finalPdfUrl = (x.cat && x.cat.startsWith("http")) ? x.cat : ("https://google.com" + pdfQuery);
+
+  var brand = (x.b || '').toLowerCase();
+  var q = encodeURIComponent((x.b || '') + ' ' + (x.t || '') + ' datasheet pdf');
+  var finalUrl = 'https://google.com' + q;
+
+  if (x.url && x.url.startsWith('http')) finalUrl = x.url;
+  else if (brand.includes('infra')) finalUrl = 'https://infrainternational.com';
+  else if (brand.includes('selet') || brand.includes('سيلت') || brand.includes('سيليت')) finalUrl = 'https://selet.it';
+  else if (brand.includes('schneider') || brand.includes('شنايدر')) finalUrl = 'https://se.com';
+  else if (brand.includes('siemens') || brand.includes('سيمنز')) finalUrl = 'https://siemens.com';
+  else if (brand.includes('abb')) finalUrl = 'https://abb.com';
+  else if (brand.includes('elsewedy') || brand.includes('السويدي')) finalUrl = 'https://elsewedyelectric.com';
 
   const catBtn = document.getElementById('modalCatalogLink');
-  catBtn.href = finalPdfUrl;
-  catBtn.onclick = function(e) {
-    e.preventDefault();
-    window.open(finalPdfUrl, '_blank', 'noopener,noreferrer');
-  };
-  catBtn.style.display = "block";
+  catBtn.href = finalUrl;
+  catBtn.style.display = 'block';
   document.getElementById('specsModal').style.display = 'flex';
 }
 function render(list) {
