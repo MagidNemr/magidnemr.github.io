@@ -27,22 +27,23 @@ function translateProductText(txt) {
     .replace(/كونتاكتورات صناعية/g, 'كونتاكتورات')
     .replace(/صناعية/g, '')
     .replace(/صناعي/g, '')
+    .replace(/قدرة /g, '')
+    .replace(/بوبينة /g, '')
     .replace(/\s+/g, ' ')
     .trim();
   if (curLang === 'ar') return clean;
   const rep = [
-    ['كونتاكتور 3 فاز قدرة', '3-Phase Contactor'], ['كونتاكتور', 'Contactor'],
+    ['كونتاكتور 3 فاز', '3-Phase Contactor'], ['كونتاكتور', 'Contactor'],
     ['قاطع رئيسي', 'Main Circuit Breaker'], ['قاطع فرعي', 'Sub Breaker'], ['قاطع', 'Circuit Breaker'],
     ['أوفرلود حراري', 'Thermal Overload Relay'], ['أوفرلود', 'Overload Relay'],
-    ['كابل نحاس', 'Copper Cable'], ['كابل', 'Cable'], ['سلك', 'Wire'],
+    ['كابل باور نحاس', 'Copper Power Cable'], ['كابل نحاس', 'Copper Cable'], ['كابل', 'Cable'], ['سلك نحاس مرن', 'Flexible Copper Wire'], ['سلك', 'Wire'],
     ['محرك كهربائي', 'Electric Motor'], ['محرك', 'Motor'], ['مضخة', 'Pump'],
-    ['محول', 'Transformer'], ['حساس', 'Sensor'], ['لوحة', 'Panel'],
-    ['أمبير', 'A'], ['فولت', 'V'], ['حصان', 'HP'], ['3 فاز', '3-Phase'], ['1 فاز', '1-Phase']
+    ['محول', 'Transformer'], ['حساس تقاربي حثي', 'Inductive Proximity Sensor'], ['حساس تقاربي سعوي', 'Capacitive Proximity Sensor'], ['حساس ضوئي عاكس', 'Photoelectric Sensor'], ['حساس', 'Sensor'],
+    ['لوحة', 'Panel'], ['أمبير', 'A'], ['فولت', 'V'], ['حصان', 'HP'], ['3 فاز', '3-Phase'], ['1 فاز', '1-Phase']
   ];
   rep.forEach(([ar, en]) => { clean = clean.split(ar).join(en); });
   return clean;
 }
-
 function smartLetterSearch() {
   const input = document.getElementById('search-input');
   const dd = document.getElementById('search-dropdown');
@@ -67,10 +68,10 @@ function smartLetterSearch() {
       const div = document.createElement('div');
       div.className = 'dd-item';
       div.onclick = () => pickSingleProduct(m.t, m.b, m.s);
-      const sp = document.createElement('span');
-      const modelTxt = m.s ? (' | ' + (curLang === 'ar' ? 'طراز: ' : 'Model: ') + m.s) : '';
-      const brandTxt = m.b ? (' [' + translateProductText(m.b) + ']') : '';
-      sp.innerText = translateProductText(m.t || '') + modelTxt + brandTxt;
+     const sp = document.createElement('span');
+      const brandTxt = m.b ? (' — ' + translateProductText(m.b)) : '';
+      const modelTxt = m.s ? (' [' + m.s + ']') : '';
+      sp.innerText = translateProductText(m.t || '') + brandTxt + modelTxt;
       const st = document.createElement('strong');
       st.style.cssText = 'color:#f59e0b; white-space:nowrap; margin-inline-start:8px;';
       st.innerText = (m.p || 0) + ' Pi';
