@@ -6,9 +6,12 @@ function getAllProducts() {
   if (enrichedProductsCache) return enrichedProductsCache;
   const base = (window.storeDatabase && window.storeDatabase.length > 0) ? window.storeDatabase : (window.db || []);
   const validBrands = ['schneider', 'siemens', 'abb', 'chint', 'lovato', 'infra', 'selet', 'السويدي', 'elsewedy'];
+  const extraCats = ['solar', 'transformers', 'motors', 'panels', 'lighting', 'smart', 'generators', 'tools', 'wiring'];
   enrichedProductsCache = base.filter(item => {
     const b = (item.b || '').toLowerCase();
-    return validBrands.some(vb => b.includes(vb));
+    const c = (item.c || item.cat || '').toLowerCase();
+    if (validBrands.some(vb => b.includes(vb))) return true;
+    return extraCats.some(ec => c.includes(ec));
   });
   return enrichedProductsCache;
 }
