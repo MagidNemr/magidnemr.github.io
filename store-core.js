@@ -5,19 +5,7 @@ let enrichedProductsCache = null;
 function getAllProducts() {
   if (enrichedProductsCache) return enrichedProductsCache;
   const base = (window.storeDatabase && window.storeDatabase.length > 0) ? window.storeDatabase : (window.db || []);
-  const extraBrandItems = [
-    { t: 'كونتاكتور 3 فاز 18 أمبير', b: 'CHINT', s: 'NXC-18 (220V AC)', c: 'power', p: 14, d: 'كونتاكتور قدرة للتحكم في المحركات فئة AC-3 مع نقطة مساعدة 1NO+1NC', m1: 'التيار المقنن', v1: '18 أمبير', m2: 'بلد المنشأ', v2: 'الصين - درجة أولى' },
-    { t: 'قاطع فرعي 3 فاز 32 أمبير', b: 'CHINT', s: 'NXB-63 3P C32', c: 'breakers', p: 9, d: 'قاطع حماية حراري ومغناطيسي سعة قطع 6kA مطابق لمواصفات IEC 60898', m1: 'سعة القطع', v1: '6kA', m2: 'بلد المنشأ', v2: 'الصين - درجة أولى' },
-    { t: 'أوفرلود حراري 12-18 أمبير', b: 'CHINT', s: 'NXR-25 (12-18A)', c: 'power', p: 11, d: 'ريليه حماية حرارية للمحركات ضد زيادة الحمل وسقوط الفازة', m1: 'مدى الضبط', v1: '12 - 18 أمبير', m2: 'بلد المنشأ', v2: 'الصين - درجة أولى' },
-    { t: 'كونتاكتور 3 فاز 25 أمبير', b: 'LOVATO', s: 'BF2500A230 (220V)', c: 'power', p: 24, d: 'كونتاكتور إيطالي عالي الاعتمادية للخدمة الشاقة AC-3', m1: 'التيار المقنن', v1: '25 أمبير', m2: 'بلد المنشأ', v2: 'إيطاليا (Italy)' },
-    { t: 'جهاز قياس رقمي متعدد الوظائف', b: 'LOVATO', s: 'DMG210 Digital Meter', c: 'auto', p: 55, d: 'عداد قياس الفولت والأمبير والتردد ومعامل القدرة للوحات التوزيع', m1: 'الجهد', v1: '100-440V AC', m2: 'بلد المنشأ', v2: 'إيطاليا (Italy)' },
-    { t: 'ريليه مراقبة الفازات والجهد', b: 'LOVATO', s: 'PMV50A440 Phase Relay', c: 'auto', p: 28, d: 'حماية شاملة ضد انعكاس وسقوط الفازات وارتفاع وانخفاض الجهد', m1: 'الوظيفة', v1: 'Phase Sequence & Loss', m2: 'بلد المنشأ', v2: 'إيطاليا (Italy)' },
-    { t: 'حساس تقاربي حثي M18', b: 'INFRA', s: 'IFM18-08NO Inductive Sensor', c: 'auto', p: 19, d: 'حساس تقاربي معدني إيطالي مدى استشعار 8مم خرج NPN/PNP درجة حماية IP67', m1: 'مدى الاستشعار', v1: '8 مم (Flush)', m2: 'بلد المنشأ', v2: 'إيطاليا (INFRA Srl)' },
-    { t: 'حساس ضوئي عاكس (Photoelectric)', b: 'INFRA', s: 'IFR-200P Retro-Reflective', c: 'auto', p: 23, d: 'حساس ضوئي لخطوط الإنتاج والتعبئة بمدى 4 أمتار وخرج ترانزستور سريع', m1: 'الجهد', v1: '10-30V DC', m2: 'بلد المنشأ', v2: 'إيطاليا (INFRA Srl)' },
-    { t: 'حساس تقاربي سعوي M30', b: 'SELET', s: 'K01G30NO Capacitive Sensor', c: 'auto', p: 26, d: 'حساس سعوي إيطالي لاستشعار السوائل والبلاستيك والحبيبات بمدى 15مم', m1: 'مدى الاستشعار', v1: '15 مم قابل للضبط', m2: 'بلد المنشأ', v2: 'إيطاليا (SELET)' },
-    { t: 'إنكودر دوار لقياس السرعة (Rotary Encoder)', b: 'SELET', s: 'E58S-1000PPR Incremental', c: 'auto', p: 48, d: 'إنكودر إيطالي دقيق 1000 نبضة/لفة للتحكم في سرعة المحركات والماكينات', m1: 'الدقة', v1: '1000 PPR', m2: 'بلد المنشأ', v2: 'إيطاليا (SELET)' }
-  ];
-  enrichedProductsCache = base.concat(extraBrandItems);
+  enrichedProductsCache = base;
   return enrichedProductsCache;
 }
 
@@ -44,31 +32,35 @@ function translateProductText(txt) {
   rep.forEach(([ar, en]) => { clean = clean.split(ar).join(en); });
   return clean;
 }
+
 function smartLetterSearch() {
   const input = document.getElementById('search-input');
   const dd = document.getElementById('search-dropdown');
   const q = (input.value || '').trim().toLowerCase();
   if (!q) { dd.style.display = 'none'; dd.innerHTML = ''; return; }
   const matches = getAllProducts().filter(item => {
-    const t = (item.t || '').toLowerCase();
+    const t = translateProductText(item.t || '').toLowerCase();
     const b = (item.b || '').toLowerCase();
     const s = (item.s || '').toLowerCase();
-    const c = (item.c || '').toLowerCase();
-    return t.startsWith(q) || t.includes(q) || b.includes(q) || s.includes(q) || c.includes(q);
-  }).slice(0, 15);
+    if (q.length === 1) {
+      return t.startsWith(q) || b.startsWith(q) || s.startsWith(q);
+    }
+    return t.startsWith(q) || t.includes(q) || b.includes(q) || s.includes(q);
+  }).slice(0, 20);
+
   dd.innerHTML = '';
   if (matches.length === 0) {
     const div = document.createElement('div');
     div.className = 'dd-item';
     div.style.color = '#94a3b8';
-    div.innerText = curLang === 'ar' ? 'لا توجد نتائج' : 'No results';
+    div.innerText = curLang === 'ar' ? 'لا توجد نتائج مطابقة لهذا الحرف' : 'No matching items';
     dd.appendChild(div);
   } else {
     matches.forEach(m => {
       const div = document.createElement('div');
       div.className = 'dd-item';
       div.onclick = () => pickSingleProduct(m.t, m.b, m.s);
-     const sp = document.createElement('span');
+      const sp = document.createElement('span');
       const brandTxt = m.b ? (' — ' + translateProductText(m.b)) : '';
       const modelTxt = m.s ? (' [' + m.s + ']') : '';
       sp.innerText = translateProductText(m.t || '') + brandTxt + modelTxt;
@@ -88,7 +80,7 @@ function pickSingleProduct(title, brand, model) {
   document.getElementById('search-dropdown').style.display = 'none';
   if (!item) return;
   lastSelection = { type: 'single', list: [item] };
-  document.getElementById('search-input').value = translateProductText(item.t) + (item.b ? ' (' + item.b + ')' : '');
+  document.getElementById('search-input').value = translateProductText(item.t) + (item.b ? ' — ' + item.b : '');
   document.getElementById('results-info').innerText = curLang === 'ar' ? 'المنتج المختار:' : 'Selected Product:';
   renderCards([item]);
 }
@@ -162,6 +154,19 @@ function renderCards(list) {
   });
 }
 
+function getOfficialBrandCatalogUrl(brandStr) {
+  const b = (brandStr || '').toLowerCase();
+  if (b.includes('schneider') || b.includes('شنايدر')) return 'https://se.com';
+  if (b.includes('siemens') || b.includes('سيمنز')) return 'https://siemens.com';
+  if (b.includes('abb')) return 'https://abb.com';
+  if (b.includes('sewedy') || b.includes('السويدي')) return 'https://elsewedyelectric.com';
+  if (b.includes('infra') || b.includes('إنفرا') || b.includes('انفرا')) return 'https://infrainternational.com';
+  if (b.includes('selet') || b.includes('سيليت') || b.includes('سيلت')) return 'https://selet.it';
+  if (b.includes('chint') || b.includes('شينت')) return 'https://chintglobal.com';
+  if (b.includes('lovato') || b.includes('لوفاتو')) return 'https://lovatoelectric.com';
+  return 'https://se.com';
+}
+
 function openSpecsByTitle(title, brand, model) {
   const x = getAllProducts().find(item => (item.t || '') === title && (item.b || '') === (brand || '') && (item.s || '') === (model || '')) || getAllProducts().find(item => (item.t || '') === title);
   if (!x) return;
@@ -184,12 +189,13 @@ function openSpecsByTitle(title, brand, model) {
 
   const body = document.createElement('div');
   body.style.cssText = 'background:#070d19; padding:14px; border-radius:10px; line-height:1.9; font-size:14px; border:1px solid #1e293b;';
+  const activeBrand = x.b || ((lastSelection && lastSelection.type === 'brand') ? lastSelection.en : 'Schneider Electric');
   const allRows = [
-    [(curLang === 'ar' ? 'الماركة / التصنيف:' : 'Brand / Category:'), translateProductText(x.b || x.c || '-')],
+    [(curLang === 'ar' ? 'الماركة:' : 'Brand:'), translateProductText(activeBrand)],
     [(curLang === 'ar' ? 'الطراز / الكود:' : 'Model / Code:'), x.s || x.code || 'IEC Standard'],
     [(curLang === 'ar' ? 'الوصف الفني الكامل:' : 'Full Description:'), translateProductText(x.d || '-')],
     [translateProductText(x.m1 || (curLang === 'ar' ? 'المواصفة الأولى' : 'Primary Spec')) + ':', translateProductText(x.v1 || '-')],
-    [translateProductText(x.m2 || (curLang === 'ar' ? 'جهد التشغيل' : 'Operating Voltage')) + ':', translateProductText(x.v2 || '-')],
+    [translateProductText(x.m2 || (curLang === 'ar' ? 'جهد التشغيل / المنشأ' : 'Voltage / Origin')) + ':', translateProductText(x.v2 || '-')],
     [(curLang === 'ar' ? 'المعيار الهندسي:' : 'Engineering Standard:'), 'IEC 60947 / CE Certified'],
     [(curLang === 'ar' ? 'السعر المعتمد:' : 'Official Price:'), (x.p || 0) + ' Pi']
   ];
@@ -205,13 +211,11 @@ function openSpecsByTitle(title, brand, model) {
   });
   box.appendChild(body);
 
-  const activeBrand = (lastSelection && lastSelection.type === 'brand') ? lastSelection.en : (x.b || 'Schneider Siemens ABB');
-  const gBase = 'https://google.com' + '/search?q=';
   const catLink = document.createElement('a');
-  catLink.href = gBase + encodeURIComponent(activeBrand + ' ' + (x.s || x.t || '') + ' datasheet filetype:pdf');
+  catLink.href = getOfficialBrandCatalogUrl(activeBrand);
   catLink.target = '_blank';
   catLink.style.cssText = 'display:block; text-align:center; margin-top:12px; background:#0284c7; color:#fff; padding:11px; border-radius:10px; text-decoration:none; font-weight:bold;';
-  catLink.innerText = curLang === 'ar' ? '📄 فتح الكتالوج الفني للمنتج (PDF)' : '📄 Open Technical Datasheet (PDF)';
+  catLink.innerText = curLang === 'ar' ? ('📄 فتح الكتالوج الرسمي لشركة ' + activeBrand) : ('📄 Open Official ' + activeBrand + ' Catalog');
   box.appendChild(catLink);
 
   modal.style.display = 'flex';
