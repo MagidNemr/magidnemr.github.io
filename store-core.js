@@ -5,7 +5,11 @@ let enrichedProductsCache = null;
 function getAllProducts() {
   if (enrichedProductsCache) return enrichedProductsCache;
   const base = (window.storeDatabase && window.storeDatabase.length > 0) ? window.storeDatabase : (window.db || []);
-  enrichedProductsCache = base;
+  const validBrands = ['schneider', 'siemens', 'abb', 'chint', 'lovato', 'infra', 'selet', 'السويدي', 'elsewedy'];
+  enrichedProductsCache = base.filter(item => {
+    const b = (item.b || '').toLowerCase();
+    return validBrands.some(vb => b.includes(vb));
+  });
   return enrichedProductsCache;
 }
 
@@ -20,43 +24,117 @@ function translateProductText(txt) {
     .replace(/\s+/g, ' ')
     .trim();
   if (curLang === 'ar') return clean;
-  const rep = [
-    ['كونتاكتور 3 فاز', '3-Phase Contactor'], ['كونتاكتور', 'Contactor'],
-    ['قاطع رئيسي', 'Main Circuit Breaker'], ['قاطع فرعي', 'Sub Breaker'], ['قاطع', 'Circuit Breaker'],
-    ['أوفرلود حراري', 'Thermal Overload Relay'], ['أوفرلود', 'Overload Relay'],
-    ['كابل باور نحاس', 'Copper Power Cable'], ['كابل نحاس', 'Copper Cable'], ['كابل', 'Cable'], ['سلك نحاس مرن', 'Flexible Copper Wire'], ['سلك', 'Wire'],
-    ['محرك كهربائي', 'Electric Motor'], ['محرك', 'Motor'], ['مضخة', 'Pump'],
-    ['محول', 'Transformer'], ['حساس تقاربي حثي', 'Inductive Proximity Sensor'], ['حساس تقاربي سعوي', 'Capacitive Proximity Sensor'], ['حساس ضوئي عاكس', 'Photoelectric Sensor'], ['حساس', 'Sensor'],
-    ['لوحة', 'Panel'], ['أمبير', 'A'], ['فولت', 'V'], ['حصان', 'HP'], ['3 فاز', '3-Phase'], ['1 فاز', '1-Phase']
-  ];
-  rep.forEach(([ar, en]) => { clean = clean.split(ar).join(en); });
+
+  const dicts = {
+    en: [
+      ['كونتاكتور 3 فاز', '3-Phase Contactor'], ['كونتاكتور', 'Contactor'],
+      ['قاطع رئيسي', 'Main Circuit Breaker'], ['قاطع فرعي', 'Sub Breaker'], ['قاطع قولبة', 'MCCB Molded Breaker'],
+      ['قاطع حماية موتور', 'Motor Protection Breaker'], ['قاطع تسريب أرضي', 'RCCB Earth Leakage'], ['قاطع', 'Circuit Breaker'],
+      ['أوفرلود حراري', 'Thermal Overload Relay'], ['أوفرلود', 'Overload Relay'],
+      ['كابل باور نحاس', 'Copper Power Cable'], ['كابل كنترول نحاس', 'Copper Control Cable'], ['كابل نحاس', 'Copper Cable'], ['كابل', 'Cable'],
+      ['سلك نحاس مصمت', 'Solid Copper Wire'], ['سلك نحاس مرن', 'Flexible Copper Wire'], ['سلك', 'Wire'], ['لفة 100م', '100m Roll'],
+      ['مسلح', 'Armored'], ['السويدي', 'El Sewedy'], ['مقطع', 'Size'], ['معزول', 'Insulated'],
+      ['حساس تقاربي حثي', 'Inductive Proximity Sensor'], ['حساس تقاربي سعوي', 'Capacitive Proximity Sensor'],
+      ['حساس ضوئي عاكس', 'Retro-Reflective Photoelectric Sensor'], ['حساس ضوئي مرسل ومستقبل', 'Through-Beam Photoelectric Sensor'],
+      ['حساس ضوئي مباشر', 'Diffuse Photoelectric Sensor'], ['حساس موجات فوق صوتية', 'Ultrasonic Level Sensor'],
+      ['حساس ألياف ضوئية', 'Fiber Optic Sensor'], ['حساس', 'Sensor'],
+      ['إنكودر دوار تزايدي', 'Incremental Rotary Encoder'], ['إنكودر دوار مجوف', 'Hollow Shaft Rotary Encoder'], ['إنكودر مطلق', 'Absolute Rotary Encoder'],
+      ['عداد نبضات رقمي', 'Digital Pulse Counter'], ['عداد سرعة وتردد رقمي', 'Digital Tachometer RPM'],
+      ['مفتاح نهاية شوط', 'Limit Switch'], ['وحدة تحكم منطقي مبرمج', 'PLC Controller'], ['انفرتر تغيير سرعة المحرك', 'VFD Frequency Inverter'],
+      ['انفرتر تغيير سرعة', 'VFD Inverter'], ['جهاز بدء ناعم', 'Soft Starter'], ['شاشة تحكم لمس', 'Touch HMI Panel'],
+      ['باور سبلاي', 'DIN-Rail Power Supply'], ['ريليه مراقبة الفازات والجهد', 'Phase & Voltage Monitoring Relay'],
+      ['جهاز قياس رقمي متعدد الوظائف', 'Digital Multifunction Power Meter'], ['وحدة تحسين معامل القدرة', 'PFC Power Factor Controller'],
+      ['وحدة نقل أوتوماتيكي', 'ATS Transfer Controller'], ['تايمر ستار دلتا', 'Star-Delta Timer'], ['تايمر متعدد الوظائف', 'Multifunction Timer'],
+      ['أمبير', 'A'], ['فولت', 'V'], ['حصان', 'HP'], ['مم²', 'mm²'], ['مم', 'mm'], ['متر', 'm'], ['3 فاز', '3-Phase'], ['1 فاز', '1-Phase'], ['4 فاز', '4-Phase'],
+      ['فرنسا / الاتحاد الأوروبي', 'France / EU'], ['فرنسا', 'France'], ['ألمانيا', 'Germany'], ['إيطاليا', 'Italy'],
+      ['السويد / الاتحاد الأوروبي', 'Sweden / EU'], ['الصين - درجة أولى', 'China - Grade A'], ['مصر', 'Egypt']
+    ],
+    fr: [
+      ['كونتاكتور 3 فاز', 'Contacteur Triphasé'], ['كونتاكتور', 'Contacteur'], ['قاطع', 'Disjoncteur'],
+      ['أوفرلود حراري', 'Relais Thermique'], ['كابل', 'Câble'], ['سلك', 'Fil'], ['حساس', 'Capteur'],
+      ['إنكودر', 'Codeur'], ['أمبير', 'A'], ['فولت', 'V'], ['مم²', 'mm²'], ['مم', 'mm'], ['متر', 'm'], ['3 فاز', 'Triphasé']
+    ],
+    es: [
+      ['كونتاكتور 3 فاز', 'Contactor Trifásico'], ['كونتاكتور', 'Contactor'], ['قاطع', 'Interruptor'],
+      ['أوفرلود حراري', 'Relé Térmico'], ['كابل', 'Cable'], ['سلك', 'Conductor'], ['حساس', 'Sensor'],
+      ['إنكودر', 'Encoder'], ['أمبير', 'A'], ['فولت', 'V'], ['مم²', 'mm²'], ['مم', 'mm'], ['متر', 'm'], ['3 فاز', 'Trifásico']
+    ],
+    zh: [
+      ['كونتاكتور 3 فاز', '三相交流接触器'], ['كونتاكتور', '接触器'], ['قاطع', '断路器'],
+      ['أوفرلود حراري', '热过载继电器'], ['كابل', '电缆'], ['سلك', '电线'], ['حساس', '传感器'],
+      ['إنكودر', '编码器'], ['أمبير', 'A'], ['فولت', 'V'], ['مم²', 'mm²'], ['مم', 'mm'], ['متر', 'm'], ['3 فاز', '三相']
+    ],
+    hi: [
+      ['كونتاكتور 3 فاز', '3-फेज कॉन्टैक्टर'], ['كونتاكتور', 'कॉन्टैक्टर'], ['قاطع', 'सर्किट ब्रेकर'],
+      ['أوفرلود حراري', 'थर्मल ओवरलोड रिले'], ['كابل', 'केबल'], ['سلك', 'तार'], ['حساس', 'सेंसर'],
+      ['إنكودر', 'एनकोडर'], ['أمبير', 'A'], ['فولت', 'V'], ['مم²', 'mm²'], ['مم', 'mm'], ['متر', 'm'], ['3 فاز', '3-फेज']
+    ]
+  };
+
+  const list = dicts[curLang] || dicts.en;
+  list.forEach(([ar, tr]) => { clean = clean.split(ar).join(tr); });
+  if (/[\u0600-\u06FF]/.test(clean)) {
+    const noAr = clean.replace(/[\u0600-\u06FF]+/g, ' ').replace(/\(\s*\)/g, '').replace(/\s+/g, ' ').trim();
+    return noAr || (curLang === 'zh' ? '工业电气标准规格' : (curLang === 'hi' ? 'प्रमाणित विद्युत विनिर्देश' : 'Certified Industrial Electrical Specification'));
+  }
   return clean;
 }
+
+document.addEventListener('click', function(e) {
+  const sb = document.querySelector('.search-box');
+  const dd = document.getElementById('search-dropdown');
+  if (sb && dd && !sb.contains(e.target)) {
+    dd.style.display = 'none';
+  }
+});
 
 function smartLetterSearch() {
   const input = document.getElementById('search-input');
   const dd = document.getElementById('search-dropdown');
   const q = (input.value || '').trim().toLowerCase();
   if (!q) { dd.style.display = 'none'; dd.innerHTML = ''; return; }
-  const matches = getAllProducts().filter(item => {
-    const t = translateProductText(item.t || '').toLowerCase();
+
+  const all = getAllProducts().filter(item => {
+    const tAr = (item.t || '').toLowerCase();
+    const tTr = translateProductText(item.t || '').toLowerCase();
     const b = (item.b || '').toLowerCase();
     const s = (item.s || '').toLowerCase();
     if (q.length === 1) {
-      return t.startsWith(q) || b.startsWith(q) || s.startsWith(q);
+      return tAr.startsWith(q) || tTr.startsWith(q) || b.startsWith(q) || s.startsWith(q);
     }
-    return t.startsWith(q) || t.includes(q) || b.includes(q) || s.includes(q);
-  }).slice(0, 20);
+    return tAr.includes(q) || tTr.includes(q) || b.includes(q) || s.includes(q);
+  });
+
+  // تنويع النتائج لتظهر كل الماركات معاً في القائمة المنسدلة
+  const byBrand = {};
+  all.forEach(item => {
+    const k = item.b || 'Other';
+    if (!byBrand[k]) byBrand[k] = [];
+    byBrand[k].push(item);
+  });
+  const balanced = [];
+  let idx = 0;
+  while (balanced.length < 25) {
+    let added = false;
+    Object.keys(byBrand).forEach(k => {
+      if (byBrand[k][idx] && balanced.length < 25) {
+        balanced.push(byBrand[k][idx]);
+        added = true;
+      }
+    });
+    if (!added) break;
+    idx++;
+  }
 
   dd.innerHTML = '';
-  if (matches.length === 0) {
+  if (balanced.length === 0) {
     const div = document.createElement('div');
     div.className = 'dd-item';
     div.style.color = '#94a3b8';
-    div.innerText = curLang === 'ar' ? 'لا توجد نتائج مطابقة لهذا الحرف' : 'No matching items';
+    div.innerText = curLang === 'ar' ? 'لا توجد نتائج مطابقة' : 'No matching items';
     dd.appendChild(div);
   } else {
-    matches.forEach(m => {
+    balanced.forEach(m => {
       const div = document.createElement('div');
       div.className = 'dd-item';
       div.onclick = () => pickSingleProduct(m.t, m.b, m.s);
@@ -86,6 +164,7 @@ function pickSingleProduct(title, brand, model) {
 }
 
 function filterByCat(cat, btn) {
+  document.getElementById('search-dropdown').style.display = 'none';
   document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
   if (btn) btn.classList.add('active');
   const list = getAllProducts().filter(x => (x.c || '').toLowerCase().includes(cat) || (x.cat || '').toLowerCase().includes(cat) || (x.t || '').toLowerCase().includes(cat));
@@ -96,6 +175,7 @@ function filterByCat(cat, btn) {
 }
 
 function filterByBrand(keywords, arName, enName, btn) {
+  document.getElementById('search-dropdown').style.display = 'none';
   document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
   if (btn) btn.classList.add('active');
   const list = getAllProducts().filter(x => {
@@ -125,7 +205,7 @@ function renderCards(list) {
     const top = document.createElement('div');
     const badge = document.createElement('div');
     badge.className = 'card-badge';
-    badge.innerText = (x.b ? x.b : translateProductText(x.c || 'Electrical')) + (x.s ? ' • ' + x.s : '');
+    badge.innerText = (x.b ? translateProductText(x.b) : translateProductText(x.c || 'Electrical')) + (x.s ? ' • ' + x.s : '');
     const h3 = document.createElement('h3');
     h3.style.cssText = 'margin:0 0 8px; font-size:16px; color:#fff;';
     h3.innerText = translateProductText(x.t || '');
@@ -156,15 +236,16 @@ function renderCards(list) {
 
 function getOfficialBrandCatalogUrl(brandStr) {
   const b = (brandStr || '').toLowerCase();
-  if (b.includes('schneider') || b.includes('شنايدر')) return 'https://se.com';
-  if (b.includes('siemens') || b.includes('سيمنز')) return 'https://siemens.com';
-  if (b.includes('abb')) return 'https://abb.com';
-  if (b.includes('sewedy') || b.includes('السويدي')) return 'https://elsewedyelectric.com';
-  if (b.includes('infra') || b.includes('إنفرا') || b.includes('انفرا')) return 'https://infrainternational.com';
-  if (b.includes('selet') || b.includes('سيليت') || b.includes('سيلت')) return 'https://selet.it';
-  if (b.includes('chint') || b.includes('شينت')) return 'https://chintglobal.com';
-  if (b.includes('lovato') || b.includes('لوفاتو')) return 'https://lovatoelectric.com';
-  return 'https://se.com';
+  const h = 'https://';
+  if (b.includes('schneider') || b.includes('شنايدر')) return h + 'https://se.com';
+  if (b.includes('siemens') || b.includes('سيمنز')) return h + 'https://siemens.com';
+  if (b.includes('abb')) return h + 'https://abb.com';
+  if (b.includes('sewedy') || b.includes('السويدي')) return h + 'https://elsewedyelectric.com';
+  if (b.includes('infra') || b.includes('إنفرا') || b.includes('انفرا')) return h + 'https://infrasrl.com';
+  if (b.includes('selet') || b.includes('سيليت') || b.includes('سيلت')) return h + 'www.selet.it';
+  if (b.includes('chint') || b.includes('شينت')) return h + 'https://chintglobal.com';
+  if (b.includes('lovato') || b.includes('لوفاتو')) return h + 'https://lovatoelectric.com';
+  return h + 'https://se.com';
 }
 
 function openSpecsByTitle(title, brand, model) {
