@@ -125,10 +125,58 @@ const i18n = {
     opt_sd: 'Star-Delta Starter',
     pnl_calc: 'Calculate Components & Price'
   },
-  fr: { btn_next: 'Suivant', btn_back: '⬅ Retour', btn_search: 'Rechercher', btn_panels: '⚡ Constructeur de Tableaux', btn_catalogs: '📚 Catalogues Officiels', btn_close: 'Fermer ✖' },
-  es: { btn_next: 'Siguiente', btn_back: '⬅ Volver', btn_search: 'Buscar', btn_panels: '⚡ Constructor de Tableros', btn_catalogs: '📚 Catálogos Oficiales', btn_close: 'Cerrar ✖' },
-  zh: { btn_next: '下一步', btn_back: '⬅ 返回', btn_search: '搜索', btn_panels: '⚡ 配电柜计算器', btn_catalogs: '📚 官方技术目录', btn_close: '关闭 ✖' },
-  hi: { btn_next: 'आगे बढ़ें', btn_back: '⬅ वापस', btn_search: 'खोजें', btn_panels: '⚡ पैनल बिल्डर', btn_catalogs: '📚 आधिकारिक कैटलॉग', btn_close: 'बंद करें ✖' }
+  ffr: {
+    sub: 'Équipements électriques certifiés, tableaux et catalogues en un seul endroit',
+    s1_title: 'Équipements Électriques Certifiés', s1_1: 'Parcourez des centaines de disjoncteurs, contacteurs, câbles et moteurs', s1_2: 'Marques mondiales (Schneider, SIEMENS, ABB, El Sewedy, INFRA, SELET)', s1_3: 'Fiches techniques officielles pour chaque produit',
+    s2_title: 'Calculateur de Tableaux Électriques', s2_1: 'Calculez les composants selon la puissance (CV / HP)', s2_2: 'Dimensionnement automatique des disjoncteurs et armoires', s2_3: 'Tarification instantanée en Pi',
+    s3_title: 'Connexion avec Pi', s3_desc: 'Plateforme intégrée pour les équipements électriques.', terms_warn: 'Veuillez accepter les conditions d’utilisation.', btn_pi_login: 'Se connecter avec Pi', btn_browse: 'Parcourir la boutique', agree_txt: 'J’accepte les conditions d’utilisation et la politique de confidentialité', privacy: 'Confidentialité', terms: 'Conditions',
+    btn_next: 'Suivant', btn_back: '⬅ Retour', btn_search: 'Rechercher', btn_panels: '⚡ Constructeur de Tableaux', btn_catalogs: '📚 Catalogues Officiels',
+    lbl_cats: 'Choisir la catégorie:', lbl_brands: 'Choisir la marque:',
+    cat_power: 'Puissance & Contacteurs', cat_breakers: 'Disjoncteurs & Sectionneurs', cat_cables: 'Câbles & Fils', cat_auto: 'Automatisme & Capteurs', cat_motors: 'Moteurs & Pompes', cat_trans: 'Transformateurs & MT', cat_solar: 'Énergie Solaire', cat_panels: 'Tableaux, Terre & Éclairage',
+    br_schneider: 'Schneider', br_siemens: 'SIEMENS', br_sewedy: 'El Sewedy', br_chint: 'CHINT', br_lovato: 'LOVATO', br_infra: 'INFRA', br_selet: 'SELET',
+    btn_close: 'Fermer ✖', cat_modal_title: '📚 Catalogues Techniques Officiels',
+    cat_sch: '🟢 Catalogues Schneider Electric', cat_sie: '🔵 Catalogues SIEMENS', cat_abb: '🔴 Catalogues ABB', cat_sew: '🟠 Catalogues El Sewedy', cat_inf: '🟡 Catalogues INFRA Srl', cat_sel: '🔷 Catalogues SELET', cat_chi: '🟣 Catalogues CHINT', cat_lov: '🟢 Catalogues LOVATO',
+    pnl_title: '⚡ Constructeur de Tableaux', pnl_hp: 'Puissance Moteur (HP):', pnl_br: 'Marque Souhaitée:', pnl_tp: 'Type de Démarrage:', opt_dol: 'Démarrage Direct (DOL)', opt_sd: 'Étoile-Triangle (Star-Delta)', pnl_calc: 'Calculer les Composants & Prix'
+  },
+  es: {
+    sub: 'Equipos eléctricos certificados, tableros y catálogos en un solo lugar',
+    s1_title: 'Equipos Eléctricos Certificados', s1_1: 'Explore cientos de interruptores, contactores, cables y motores', s1_2: 'Marcas globales (Schneider, SIEMENS, ABB, El Sewedy, INFRA, SELET)', s1_3: 'Fichas técnicas oficiales para cada producto',
+    s2_title: 'Constructor de Tableros', s2_1: 'Calcule componentes por potencia (HP)', s2_2: 'Dimensionamiento automático de interruptores y gabinetes', s2_3: 'Precios transparentes en Pi',
+    s3_title: 'Iniciar sesión con Pi', s3_desc: 'Plataforma integral de equipos eléctricos.', terms_warn: 'Debe aceptar los Términos primero.', btn_pi_login: 'Entrar con Pi', btn_browse: 'Explorar tienda', agree_txt: 'Acepto los Términos de Servicio y Política de Privacidad', privacy: 'Privacidad', terms: 'Términos',
+    btn_next: 'Siguiente', btn_back: '⬅ Volver', btn_search: 'Buscar', btn_panels: '⚡ Constructor de Tableros', btn_catalogs: '📚 Catálogos Oficiales',
+    lbl_cats: 'Seleccionar Categoría:', lbl_brands: 'Seleccionar Marca:',
+    cat_power: 'Potencia y Contactores', cat_breakers: 'Interruptores y Seccionadores', cat_cables: 'Cables y Conductores', cat_auto: 'Automatización y Sensores', cat_motors: 'Motores y Bombas', cat_trans: 'Transformadores y MT', cat_solar: 'Energía Solar', cat_panels: 'Tableros, Tierra e Iluminación',
+    br_schneider: 'Schneider', br_siemens: 'SIEMENS', br_sewedy: 'El Sewedy', br_chint: 'CHINT', br_lovato: 'LOVATO', br_infra: 'INFRA', br_selet: 'SELET',
+    btn_close: 'Cerrar ✖', cat_modal_title: '📚 Catálogos Técnicos Oficiales',
+    cat_sch: '🟢 Catálogos Schneider Electric', cat_sie: '🔵 Catálogos SIEMENS', cat_abb: '🔴 Catálogos ABB', cat_sew: '🟠 Catálogos El Sewedy', cat_inf: '🟡 Catálogos INFRA Srl', cat_sel: '🔷 Catálogos SELET', cat_chi: '🟣 Catálogos CHINT', cat_lov: '🟢 Catálogos LOVATO',
+    pnl_title: '⚡ Constructor de Tableros', pnl_hp: 'Potencia del Motor (HP):', pnl_br: 'Marca Preferida:', pnl_tp: 'Tipo de Arranque:', opt_dol: 'Arranque Directo (DOL)', opt_sd: 'Estrella-Triángulo (Star-Delta)', pnl_calc: 'Calcular Componentes y Precio'
+  },
+  zh: {
+    sub: '认证电气设备、控制面板与技术目录一站式平台',
+    s1_title: '认证电气设备', s1_1: '浏览数百种断路器、接触器、电缆和电机', s1_2: '国际品牌 (Schneider, SIEMENS, ABB, El Sewedy, INFRA, SELET)', s1_3: '每款产品均提供官方技术规格书',
+    s2_title: '智能配电柜计算器', s2_1: '按马力 (HP) 计算控制柜组件', s2_2: '自动匹配断路器、接触器及箱体尺寸', s2_3: 'Pi 币实时透明报价',
+    s3_title: '使用 Pi 账号登录', s3_desc: '安全透明的电气设备与配电柜平台。', terms_warn: '请先同意服务条款和隐私政策。', btn_pi_login: 'Pi 账号登录', btn_browse: '直接浏览商店', agree_txt: '我同意服务条款和隐私政策', privacy: '隐私政策', terms: '服务条款',
+    btn_next: '下一步', btn_back: '⬅ 返回', btn_search: '搜索', btn_panels: '⚡ 配电柜组装计算器', btn_catalogs: '📚 官方技术目录',
+    lbl_cats: '选择分类:', lbl_brands: '选择品牌:',
+    cat_power: '电力与接触器', cat_breakers: '断路器与隔离开关', cat_cables: '电缆与电线', cat_auto: '自动化与传感器', cat_motors: '电机与水泵', cat_trans: '变压器与中压设备', cat_solar: '太阳能系统', cat_panels: '配电箱、接地与照明',
+    br_schneider: '施耐德 Schneider', br_siemens: '西门子 SIEMENS', br_sewedy: 'El Sewedy 电缆', br_chint: '正泰 CHINT', br_lovato: 'LOVATO', br_infra: 'INFRA 传感器', br_selet: 'SELET 传感器',
+    btn_close: '关闭 ✖', cat_modal_title: '📚 官方技术目录',
+    cat_sch: '🟢 施耐德电气官方目录', cat_sie: '🔵 西门子官方目录', cat_abb: '🔴 ABB 低压官方目录', cat_sew: '🟠 El Sewedy 电缆目录', cat_inf: '🟡 INFRA 意大利传感器目录', cat_sel: '🔷 SELET 意大利传感器目录', cat_chi: '🟣 正泰 CHINT 官方目录', cat_lov: '🟢 LOVATO 官方目录',
+    pnl_title: '⚡ 配电柜组装计算器', pnl_hp: '电机功率 (HP 马力):', pnl_br: '选择品牌:', pnl_tp: '启动方式:', opt_dol: '直接启动 (DOL)', opt_sd: '星三角启动 (Star-Delta)', pnl_calc: '计算组件与价格'
+  },
+  hi: {
+    sub: 'प्रमाणित विद्युत उपकरण, कंट्रोल पैनल और कैटलॉग एक ही स्थान पर',
+    s1_title: 'प्रमाणित विद्युत उपकरण', s1_1: 'सैकड़ों ब्रेकर, कॉन्टैक्टर, केबल और मोटर देखें', s1_2: 'विश्वसनीय ब्रांड (Schneider, SIEMENS, ABB, El Sewedy, INFRA, SELET)', s1_3: 'हर उत्पाद के लिए आधिकारिक तकनीकी कैटलॉग',
+    s2_title: 'स्मार्ट पैनल बिल्डर', s2_1: 'हॉर्सपावर (HP) के अनुसार पैनल के पुर्जों की गणना करें', s2_2: 'ब्रेकर, कॉन्टैक्टर और बॉक्स साइज का स्वचालित चयन', s2_3: 'Pi में पारदर्शी मूल्य निर्धारण',
+    s3_title: 'Pi से लॉगिन करें', s3_desc: 'विद्युत उपकरणों और पैनलों के लिए एक सुरक्षित मंच।', terms_warn: 'कृपया पहले सेवा की शर्तों और गोपनीयता नीति से सहमत हों।', btn_pi_login: 'Pi से लॉगिन करें', btn_browse: 'सीधे स्टोर देखें', agree_txt: 'मैं सेवा की शर्तों और गोपनीयता नीति से सहमत हूँ', privacy: 'गोपनीयता नीति', terms: 'सेवा की शर्तें',
+    btn_next: 'आगे बढ़ें', btn_back: '⬅ वापस', btn_search: 'खोजें', btn_panels: '⚡ इलेक्ट्रिकल पैनल बिल्डर', btn_catalogs: '📚 आधिकारिक कैटलॉग',
+    lbl_cats: 'श्रेणी चुनें:', lbl_brands: 'ब्रांड चुनें:',
+    cat_power: 'पावर और कॉन्टैक्टर', cat_breakers: 'ब्रेकर और आइसोलेटर', cat_cables: 'केबल और तार', cat_auto: 'ऑटोमेशन और सेंसर', cat_motors: 'मोटर और पंप', cat_trans: 'ट्रांसफार्मर और MV', cat_solar: 'सौर ऊर्जा', cat_panels: 'पैनल, अर्थिंग और लाइटिंग',
+    br_schneider: 'श्नाइडर Schneider', br_siemens: 'सीमेंस SIEMENS', br_sewedy: 'El Sewedy', br_chint: 'चिंट CHINT', br_lovato: 'लोवाटो LOVATO', br_infra: 'इन्फ्रा INFRA', br_selet: 'सेलेट SELET',
+    btn_close: 'बंद करें ✖', cat_modal_title: '📚 आधिकारिक तकनीकी कैटलॉग',
+    cat_sch: '🟢 Schneider Electric कैटलॉग', cat_sie: '🔵 SIEMENS कैटलॉग', cat_abb: '🔴 ABB कैटलॉग', cat_sew: '🟠 El Sewedy कैटलॉग', cat_inf: '🟡 INFRA Srl सेंसर कैटलॉग', cat_sel: '🔷 SELET सेंसर कैटलॉग', cat_chi: '🟣 CHINT कैटलॉग', cat_lov: '🟢 LOVATO कैटलॉग',
+    pnl_title: '⚡ इलेक्ट्रिकल पैनल बिल्डर', pnl_hp: 'मोटर पावर (HP):', pnl_br: 'पसंदीदा ब्रांड:', pnl_tp: 'स्टार्टर प्रकार:', opt_dol: 'डायरेक्ट ऑन-लाइन (DOL)', opt_sd: 'स्टार-डेल्टा (Star-Delta)', pnl_calc: 'पुर्जे और कीमत की गणना करें'
+  }
 };
 
 function changeAppLang(lang) {
