@@ -1,74 +1,52 @@
-// pi-payments.js - ملف نظام مدفوعات باي الشامل لجميع الأزرار
+// pi-payments.js - نظام الدفع المعتمد بعملة Pi لمتجر Magid Shop
+try {
+  if (typeof Pi !== 'undefined') {
+    Pi.init({ version: "2.0", sandbox: false });
+  }
+} catch (e) {}
 
-// 1. تهيئة مكتبة Pi وتحديد النسخة المستهدفة (بيئة الاختبار)
-Pi.init({ version: "2.0", sandbox: true });
-
-// 2. تفعيل تسجيل دخول المستخدم تلقائياً عند فتح التطبيق
-async function authUser() {
-    try {
-        const scopes = ['username', 'payments'];
-        const authResult = await Pi.authenticate(scopes, onIncompletePaymentFound);
-        console.log("تم تسجيل دخول المستخدم بنجاح:", authResult.user.username);
-    } catch (error) {
-        console.error("خطأ في تسجيل الدخول عبر شبكة باي:", error);
-    }
-}
-
-// 3. دالة معالجة المدفوعات المعلقة التي لم تكتمل سابقاً
 function onIncompletePaymentFound(payment) {
-    console.log("تم العثور على دفعة معلقة، جاري تسويتها:", payment);
+  console.log("Incomplete Pi payment found:", payment);
 }
 
-// 4. الدالة الرئيسية لإنشاء وإتمام عملية الدفع عند الضغط على أي زر
-function requestPiPayment(buttonCallback) {
-    Pi.createPayment({
-        amount: 0.1, // السعر التجريبي بالـ Test-Pi لكل ضغطة زر
-        memo: "رسوم استخدام ميزات حاسبة المستشار الكهربائي الذكي",
-        metadata: { action: "button_click_access" }
-    }, {
+function buyProductWithPi(itemName, itemPrice) {
+  const isAr = (typeof curLang !== 'undefined' && curLang === 'ar');
+  if (typeof Pi === 'undefined') {
+    alert(isAr
+      ? '⚠️ لإتمام الشراء والدفع بعملة Pi، يرجى فتح المتجر من داخل متصفح Pi Browser.'
+      : '⚠️ To purchase and pay with Pi, please open Magid Shop inside Pi Browser.');
+    return;
+  }
+
+  const amountVal = parseFloat(itemPrice) || 1;
+  const memoText = (isAr ? 'شراء من متجر Magid Shop: ' : 'Purchase from Magid Shop: ') + itemName;
+
+  Pi.authenticate(['username', 'payments'], onIncompletePaymentFound)
+    .then(function(auth) {
+      Pi.createPayment({
+        amount: amountVal,
+        memo: memoText,
+        metadata: { product: itemName, buyer: auth.user.username, store: "Magid Shop" }
+      }, {
         onReadyForServerApproval: function(paymentId) {
-            console.log("الدفعة جاهزة للموافقة، معرف الدفع:", paymentId);
+          console.log("Ready for server approval:", paymentId);
         },
         onReadyForServerCompletion: function(paymentId, txid) {
-            console.log("اكتملت المعاملة بنجاح، رقم الحركة:", txid);
-            // بعد نجاح الدفع، نقوم بتنفيذ الوظيفة الأصلية للزر
-            buttonCallback();
+          alert(isAr
+            ? ('✅ تم إتمام الدفع بنجاح عبر شبكة Pi!\nرقم المعاملة: ' + txid)
+            : ('✅ Pi Payment completed successfully!\nTxID: ' + txid));
         },
         onCancel: function(paymentId) {
-            alert("تم إلغاء عملية الدفع، لا يمكنك استخدام هذه الميزة بدون الدفع.");
+          console.log("Payment cancelled:", paymentId);
         },
         onError: function(error, payment) {
-            console.error("حدث خطأ أثناء معالجة الدفع:", error);
-            alert("فشلت عملية الدفع، يرجى المحاولة مجدداً.");
+          alert(isAr
+            ? '⚠️ تعذر إتمام المعاملة حالياً، تأكد من رصيد المحفظة أو إعدادات التطبيق.'
+            : '⚠️ Payment could not be completed. Please check your wallet or app setup.');
         }
+      });
+    })
+    .catch(function(err) {
+      alert(isAr ? 'يرجى تسجيل الدخول بحساب Pi أولاً.' : 'Please sign in with Pi first.');
     });
 }
-
-// 5. ربط الكود بجميع أزرار التطبيق تلقائياً بمجرد تحميل الصفحة
-document.addEventListener("DOMContentLoaded", () => {
-    // تشغيل تسجيل الدخول فوراً
-    authUser();
-
-    // جلب جميع أزرار وعناصر الضغط في الصفحة
-    const allButtons = document.querySelectorAll("button, .btn, [role='button']");
-
-    allButtons.forEach(button => {
-        // حفظ الوظيفة الأصلية للزر 
-        const originalClick = button.onclick;
-
-        // اعتراض حدث الضغط وتغييره لطلب الدفع أولاً
-        button.addEventListener("click", function(event) {
-            event.preventDefault();
-            event.stopPropagation();
-
-            // طلب الدفع من محفظة المستخدم
-            requestPiPayment(() => {
-                if (originalClick) {
-                    originalClick.call(button, event);
-                } else {
-                    alert("تم تأكيد الدفع بنجاح! جاري تشغيل الميزة الفنية الآن.");
-                }
-            });
-        }, true); 
-    });
-});
