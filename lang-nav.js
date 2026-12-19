@@ -271,15 +271,23 @@ function startLiveClock() {
   if (!storeDiv || document.getElementById('live-clock-bar')) return;
   const bar = document.createElement('div');
   bar.id = 'live-clock-bar';
-  bar.style.cssText = 'background:#0b1120; border-bottom:1px solid #1e293b; color:#cbd5e1; font-size:12px; padding:6px 14px; text-align:center; font-weight:bold; letter-spacing:0.5px;';
+  bar.style.cssText = 'background:linear-gradient(90deg, #090e1a, #131c31, #090e1a); border-bottom:1px solid rgba(245,158,11,0.35); padding:7px 12px; display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap; font-size:12px;';
+
+  const dateSpan = document.createElement('span');
+  dateSpan.style.cssText = 'color:#e2e8f0; font-weight:600;';
+
+  const timeSpan = document.createElement('span');
+  timeSpan.style.cssText = 'background:#1e293b; color:#fbbf24; border:1px solid #d4af37; padding:2px 10px; border-radius:8px; font-family:monospace; font-size:13px; font-weight:bold; letter-spacing:1px; box-shadow:0 0 8px rgba(251,191,36,0.25);';
+
+  bar.appendChild(dateSpan);
+  bar.appendChild(timeSpan);
   storeDiv.insertBefore(bar, storeDiv.children[1]);
 
   function updateClock() {
     const now = new Date();
     const locale = (typeof curLang !== 'undefined' && curLang === 'ar') ? 'ar-EG' : 'en-GB';
-    const dateStr = now.toLocaleDateString(locale, { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' });
-    const timeStr = now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    bar.innerText = '📅 ' + dateStr + '   |   ⏰ ' + timeStr;
+    dateSpan.innerText = '📅 ' + now.toLocaleDateString(locale, { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' });
+    timeSpan.innerText = '⏰ ' + now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   }
   updateClock();
   setInterval(updateClock, 1000);
