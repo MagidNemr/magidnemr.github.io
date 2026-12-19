@@ -246,10 +246,18 @@ async function handlePiLogin() {
   if (!document.getElementById('agree-terms').checked) { document.getElementById('terms-warning').style.display = 'block'; return; }
   document.getElementById('terms-warning').style.display = 'none';
   try {
-    if (typeof Pi === 'undefined') { alert(curLang === 'ar' ? 'يرجى فتح المتجر داخل متصفح Pi Browser لتسجيل الدخول بحساب Pi.' : 'Open inside Pi Browser to sign in with Pi.'); return; }
-    const auth = await Pi.authenticate(['username', 'payments'], function(p) {});
-    if (auth && auth.user && auth.user.username) openStoreView(auth.user.username);
-  } catch (e) { alert(curLang === 'ar' ? 'تعذر الدخول بحساب Pi.' : 'Cannot sign in with Pi.'); }
+    if (typeof window.Pi === 'undefined') {
+      alert(curLang === 'ar' ? '⚠️ جاري تحميل اتصال Pi، انتظر ثانيتين واضغط مرة أخرى.' : '⚠️ Loading Pi SDK, wait 2 seconds and tap again.');
+      return;
+    }
+    try { window.Pi.init({ version: "2.0" }); } catch (e) {}
+    const auth = await window.Pi.authenticate(['username', 'payments'], function(p) {});
+    if (auth && auth.user && auth.user.username) {
+      openStoreView(auth.user.username);
+    }
+  } catch (e) {
+    alert(curLang === 'ar' ? ('⚠️ تعذر الدخول: ' + (e.message || 'تأكد من فتح التطبيق داخل Pi Browser')) : ('⚠️ Login failed: ' + (e.message || 'Open inside Pi Browser')));
+  }
 }
 
 function enterGuestMode() {
@@ -257,3 +265,24 @@ function enterGuestMode() {
   document.getElementById('terms-warning').style.display = 'none';
   openStoreView('');
 }
+
+function startLiveClock() {
+  const storeDiv = document.getElementById('main-store');
+  if (!storeDiv || document.getElementById('live-clock-bar')) return;
+  const bar = document.createElement('div');
+  bar.id = 'live-clock-bar';
+  bar.style.cssText = 'background:#0b1120; border-bottom:1px solid #1e293b; color:#cbd5e1; font-size:12px; padding:6px 14px; text-align:center; font-weight:bold; letter-spacing:0.5px;';
+  storeDiv.insertBefore(bar, storeDiv.children[1]);
+
+  function updateClock() {
+    const now = new Date();
+    const locale = (typeof curLang !== 'undefined' && curLang === 'ar') ? 'ar-EG' : 'en-GB';
+    const dateStr = now.toLocaleDateString(locale, { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' });
+    const timeStr = now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    bar.innerText = '📅 ' + dateStr + '   |   ⏰ ' + timeStr;
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+}
+
+window.addEventListener('DOMContentLoaded', startLiveClock);
