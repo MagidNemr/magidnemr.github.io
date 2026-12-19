@@ -1,29 +1,32 @@
-// pi-payments.js - نظام الدفع المعتمد بعملة Pi لمتجر Magid Shop
-try {
-  if (typeof Pi !== 'undefined') {
-    Pi.init({ version: "2.0", sandbox: false });
+function ensurePiReady() {
+  if (typeof window.Pi !== 'undefined') {
+    try { window.Pi.init({ version: "2.0" }); } catch (e) {}
+    return true;
   }
-} catch (e) {}
+  return false;
+}
+
+ensurePiReady();
 
 function onIncompletePaymentFound(payment) {
-  console.log("Incomplete Pi payment found:", payment);
+  console.log("Incomplete payment:", payment);
 }
 
 function buyProductWithPi(itemName, itemPrice) {
   const isAr = (typeof curLang !== 'undefined' && curLang === 'ar');
-  if (typeof Pi === 'undefined') {
+  if (!ensurePiReady()) {
     alert(isAr
-      ? '⚠️ لإتمام الشراء والدفع بعملة Pi، يرجى فتح المتجر من داخل متصفح Pi Browser.'
-      : '⚠️ To purchase and pay with Pi, please open Magid Shop inside Pi Browser.');
+      ? '⚠️ جاري تحميل اتصال شبكة Pi، يرجى الانتظار ثانيتين والضغط على شراء مرة أخرى.'
+      : '⚠️ Loading Pi Network connection, please wait 2 seconds and tap Buy again.');
     return;
   }
 
   const amountVal = parseFloat(itemPrice) || 1;
   const memoText = (isAr ? 'شراء من متجر Magid Shop: ' : 'Purchase from Magid Shop: ') + itemName;
 
-  Pi.authenticate(['username', 'payments'], onIncompletePaymentFound)
+  window.Pi.authenticate(['username', 'payments'], onIncompletePaymentFound)
     .then(function(auth) {
-      Pi.createPayment({
+      window.Pi.createPayment({
         amount: amountVal,
         memo: memoText,
         metadata: { product: itemName, buyer: auth.user.username, store: "Magid Shop" }
@@ -41,12 +44,12 @@ function buyProductWithPi(itemName, itemPrice) {
         },
         onError: function(error, payment) {
           alert(isAr
-            ? '⚠️ تعذر إتمام المعاملة حالياً، تأكد من رصيد المحفظة أو إعدادات التطبيق.'
-            : '⚠️ Payment could not be completed. Please check your wallet or app setup.');
+            ? ('⚠️ تنبيه من شبكة Pi: ' + (error && error.message ? error.message : 'تعذر إتمام المعاملة حالياً'))
+            : ('⚠️ Pi Network notice: ' + (error && error.message ? error.message : 'Payment error')));
         }
       });
     })
     .catch(function(err) {
-      alert(isAr ? 'يرجى تسجيل الدخول بحساب Pi أولاً.' : 'Please sign in with Pi first.');
+      alert(isAr ? '⚠️ يرجى التأكد من فتح الرابط داخل متصفح Pi Browser والموافقة على الصلاحيات.' : '⚠️ Please open inside Pi Browser and grant permissions.');
     });
 }
