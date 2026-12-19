@@ -228,8 +228,16 @@ function renderCards(list) {
     btn.style.cssText = 'background:#0284c7; color:#fff; border:none; padding:7px 14px; border-radius:8px; cursor:pointer; font-weight:bold;';
     btn.innerText = curLang === 'ar' ? 'المواصفات' : 'Specs';
     btn.onclick = () => openSpecsByTitle(x.t, x.b, x.s);
+    const btnWrap = document.createElement('div');
+    btnWrap.style.cssText = 'display:flex; gap:6px;';
+    const buyBtn = document.createElement('button');
+    buyBtn.style.cssText = 'background:#16a34a; color:#fff; border:none; padding:7px 12px; border-radius:8px; cursor:pointer; font-weight:bold;';
+    buyBtn.innerText = curLang === 'ar' ? '🛒 شراء' : '🛒 Buy';
+    buyBtn.onclick = () => buyProductWithPi(translateProductText(x.t || ''), x.p || 1);
+    btnWrap.appendChild(btn);
+    btnWrap.appendChild(buyBtn);
     footer.appendChild(price);
-    footer.appendChild(btn);
+    footer.appendChild(btnWrap);
 
     card.appendChild(top);
     card.appendChild(footer);
